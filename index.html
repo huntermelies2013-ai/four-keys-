@@ -57,6 +57,18 @@ dialog .row{display:flex;gap:10px}
 .lb li:first-child{color:#ffc857;font-weight:700}
 .lb span{color:var(--muted)}
 .lb li:first-child span{color:#ffc857}
+#sugg{max-width:640px;margin-bottom:72px}
+#sugg button:disabled{opacity:.5;cursor:default}
+#sugg textarea,#sugg input[type=text]{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0e1530;color:var(--text);margin:4px 0 12px}
+#sugg textarea{resize:vertical}
+#sugg .note{color:var(--muted);margin:10px 0}
+#sugg>div{margin-bottom:14px}
+.scard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:12px}
+.scard p{margin:0 0 6px}
+.scard .by{color:var(--muted);font-size:.9rem}
+.scard .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scard button.on{background:var(--ice);color:#0b1020;border-color:var(--ice)}
+.snote{background:#1a2547;border:1px solid var(--ice);border-radius:10px;padding:8px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 </style>
 </head>
 <body>
@@ -92,20 +104,7 @@ dialog .row{display:flex;gap:10px}
 
     <article class="card">
       <a class="thumb" href="tic-tac-toe.html" tabindex="-1" aria-hidden="true">
-        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="#2f3f78" stroke-width="3" stroke-linecap="round">
-            <path d="M125 30v120M195 30v120M85 70h150M85 110h150"/>
-          </g>
-          <g fill="none" stroke-width="6" stroke-linecap="round">
-            <path d="M96 40l18 20M114 40L96 60" stroke="#ff7a59"/>
-            <path d="M206 80l18 20M224 80l-18 20" stroke="#ff7a59"/>
-            <path d="M136 120l18 20M154 120l-18 20" stroke="#ff7a59"/>
-            <circle cx="160" cy="50" r="11" stroke="#8ab4ff"/>
-            <circle cx="105" cy="90" r="11" stroke="#8ab4ff"/>
-            <circle cx="214" cy="130" r="11" stroke="#8ab4ff"/>
-          </g>
-          <path d="M92 34L236 146" stroke="#ff7a59" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>
-        </svg>
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><rect x="98" y="30" width="36" height="36" rx="7" fill="#141e45"/><rect x="140" y="30" width="36" height="36" rx="7" fill="#141e45"/><rect x="182" y="30" width="36" height="36" rx="7" fill="#141e45"/><rect x="98" y="72" width="36" height="36" rx="7" fill="#141e45"/><rect x="140" y="72" width="36" height="36" rx="7" fill="#141e45"/><rect x="182" y="72" width="36" height="36" rx="7" fill="#141e45"/><rect x="98" y="114" width="36" height="36" rx="7" fill="#141e45"/><rect x="140" y="114" width="36" height="36" rx="7" fill="#141e45"/><rect x="182" y="114" width="36" height="36" rx="7" fill="#141e45"/><rect x="98" y="26" width="36" height="36" rx="7" fill="#3a4f8c"/><rect x="140" y="26" width="36" height="36" rx="7" fill="#223063"/><rect x="182" y="26" width="36" height="36" rx="7" fill="#223063"/><rect x="98" y="68" width="36" height="36" rx="7" fill="#223063"/><rect x="140" y="68" width="36" height="36" rx="7" fill="#3a4f8c"/><rect x="182" y="68" width="36" height="36" rx="7" fill="#223063"/><rect x="98" y="110" width="36" height="36" rx="7" fill="#223063"/><rect x="140" y="110" width="36" height="36" rx="7" fill="#223063"/><rect x="182" y="110" width="36" height="36" rx="7" fill="#3a4f8c"/><g fill="none" stroke-width="5" stroke-linecap="round"><path d="M106 34L126 54M126 34L106 54" stroke="#ff7a59"/><path d="M148 76L168 96M168 76L148 96" stroke="#ff7a59"/><path d="M190 118L210 138M210 118L190 138" stroke="#ff7a59"/><circle cx="158" cy="44" r="11" stroke="#8ab4ff"/><circle cx="116" cy="86" r="11" stroke="#8ab4ff"/><circle cx="158" cy="128" r="11" stroke="#8ab4ff"/></g></svg>
       </a>
       <div class="info">
         <h3>Tic-Tac-Toe</h3>
@@ -143,6 +142,10 @@ dialog .row{display:flex;gap:10px}
 <h2>Leaderboard</h2>
   <p class="sub">Top players on this device. Sign in and win games to earn coins.</p>
   <ol class="lb" id="lb"></ol>
+
+  <h2>Suggestions</h2>
+  <p class="sub">Got an idea for a new game or a fix? Send it in, and vote on other players’ ideas.</p>
+  <div id="sugg"><p class="note">Loading suggestions...</p></div>
 </main>
 
 <footer>Four Keys Games</footer>
@@ -240,6 +243,8 @@ document.getElementById("save").onclick=()=>{
 nameInput.addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("save").click(); });
 signout.onclick=()=>{ store("player-name",null); refresh(); };
 refresh();
+
 </script>
+<script type="module" src="suggestions.js"></script>
 </body>
 </html>
