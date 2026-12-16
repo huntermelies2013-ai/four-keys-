@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-Toe</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:16px 0}
+#board button{aspect-ratio:1;font-size:2.6rem;background:var(--card);color:var(--ink);box-shadow:none}
+#board button.win{background:var(--yellow);color:#14213d}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">Back to all games</a>
+  <h1>Tic-Tac-Toe</h1>
+  <p id="status"></p>
+  <div id="board"></div>
+  <button id="reset">New game</button>
+</main>
+<script>
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let cells, turn, over;
+const board=document.getElementById("board"), status=document.getElementById("status");
+
+function start(){
+  cells=Array(9).fill(""); turn="X"; over=false;
+  board.innerHTML="";
+  for(let i=0;i<9;i++){
+    const b=document.createElement("button");
+    b.setAttribute("aria-label","Square "+(i+1));
+    b.onclick=()=>play(i,b);
+    board.appendChild(b);
+  }
+  status.textContent="X goes first.";
+}
+
+function play(i,b){
+  if(over||cells[i]) return;
+  cells[i]=turn; b.textContent=turn;
+  const line=wins.find(w=>w.every(k=>cells[k]===turn));
+  if(line){
+    over=true;
+    line.forEach(k=>board.children[k].classList.add("win"));
+    status.textContent=turn+" wins!";
+  } else if(cells.every(c=>c)){
+    over=true; status.textContent="It's a draw.";
+  } else {
+    turn=turn==="X"?"O":"X";
+    status.textContent=turn+"'s turn.";
+  }
+}
+
+document.getElementById("reset").onclick=start;
+start();
+</script>
+</body>
+</html>

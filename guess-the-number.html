@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the Number</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">Back to all games</a>
+  <h1>Guess the Number</h1>
+  <p>I'm thinking of a number from 1 to 100.</p>
+  <p><input id="guess" type="number" min="1" max="100" aria-label="Your guess"> <button id="go">Guess</button></p>
+  <p id="status"></p>
+  <p id="best"></p>
+  <button id="reset">New game</button>
+</main>
+<script>
+let secret, tries;
+const guess=document.getElementById("guess"), status=document.getElementById("status"), best=document.getElementById("best");
+
+function showBest(){
+  let b=null;
+  try{ b=localStorage.getItem("guess-best"); }catch(e){}
+  best.textContent=b?"Your best: "+b+" guesses":"";
+}
+
+function start(){
+  secret=Math.floor(Math.random()*100)+1; tries=0;
+  guess.value=""; status.textContent="Make your first guess."; guess.disabled=false;
+  showBest();
+}
+
+function check(){
+  const n=Number(guess.value);
+  if(!n||n<1||n>100){ status.textContent="Enter a whole number from 1 to 100."; return; }
+  tries++;
+  if(n<secret) status.textContent=n+" is too low.";
+  else if(n>secret) status.textContent=n+" is too high.";
+  else {
+    status.textContent="Correct! You got it in "+tries+" guesses.";
+    guess.disabled=true;
+    try{
+      const b=Number(localStorage.getItem("guess-best"));
+      if(!b||tries<b) localStorage.setItem("guess-best",tries);
+    }catch(e){}
+    showBest();
+  }
+  guess.value=""; guess.focus();
+}
+
+document.getElementById("go").onclick=check;
+guess.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
+document.getElementById("reset").onclick=start;
+start();
+</script>
+</body>
+</html>
