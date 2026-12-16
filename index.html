@@ -51,24 +51,14 @@ dialog .row{display:flex;gap:10px}
 .card,.go,.play,button{transition:border-color .15s,transform .15s}
 .go:hover,.play:hover{transform:translateY(-1px)}
 .coinsnav{color:#ffc857;font-weight:700}
-.lb{list-style:none;padding:0;margin:0 0 72px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lb{list-style:none;padding:0;margin:0 0 28px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .lb li{display:flex;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
 .lb li:last-child{border-bottom:0}
 .lb li:first-child{color:#ffc857;font-weight:700}
 .lb span{color:var(--muted)}
 .lb li:first-child span{color:#ffc857}
-#sugg{max-width:640px;margin-bottom:72px}
-#sugg button:disabled{opacity:.5;cursor:default}
-#sugg textarea,#sugg input[type=text]{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:#0e1530;color:var(--text);margin:4px 0 12px}
-#sugg textarea{resize:vertical}
-#sugg .note{color:var(--muted);margin:10px 0}
-#sugg>div{margin-bottom:14px}
-.scard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:12px}
-.scard p{margin:0 0 6px}
-.scard .by{color:var(--muted);font-size:.9rem}
-.scard .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.scard button.on{background:var(--ice);color:#0b1020;border-color:var(--ice)}
-.snote{background:#1a2547;border:1px solid var(--ice);border-radius:10px;padding:8px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.contact{margin:0 0 72px;font-size:.95rem;color:var(--muted)}
+.contact a{color:var(--ice);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -143,9 +133,7 @@ dialog .row{display:flex;gap:10px}
   <p class="sub">Top players on this device. Sign in and win games to earn coins.</p>
   <ol class="lb" id="lb"></ol>
 
-  <h2>Suggestions</h2>
-  <p class="sub">Got an idea for a new game or a fix? Send it in, and vote on other players’ ideas.</p>
-  <div id="sugg"><p class="note">Loading suggestions...</p></div>
+  <p class="contact">Email for any suggestions: <a href="mailto:huntermelies2013@gmail.com">huntermelies2013@gmail.com</a></p>
 </main>
 
 <footer>Four Keys Games</footer>
@@ -245,6 +233,5 @@ signout.onclick=()=>{ store("player-name",null); refresh(); };
 refresh();
 
 </script>
-<script type="module" src="suggestions.js"></script>
 </body>
 </html>
