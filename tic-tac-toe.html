@@ -4,56 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tic-Tac-Toe</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
 <style>
-#board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:16px 0}
-#board button{aspect-ratio:1;font-size:2.6rem;background:var(--card);color:var(--ink);box-shadow:none}
-#board button.win{background:var(--yellow);color:#14213d}
+.scene{perspective:800px;margin:26px auto 14px;width:min(80vw,330px)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;background:#17224a;border-radius:14px;transform:rotateX(38deg) rotateZ(-6deg);transform-style:preserve-3d;box-shadow:0 10px 0 #0c1431,0 36px 30px -12px rgba(0,0,0,.7)}
+.cell{aspect-ratio:1;padding:0;font-size:clamp(2.2rem,11vw,3.4rem);border:0;border-radius:10px;background:#223063;box-shadow:0 6px 0 #141e45;transition:transform .12s;color:var(--text)}
+.cell:empty{cursor:pointer}
+.cell:empty:hover{transform:translateZ(16px)}
+.cell.x{color:var(--coral);text-shadow:1px 1px 0 #b3472b,2px 2px 0 #b3472b,3px 3px 0 #b3472b,4px 6px 8px rgba(0,0,0,.5)}
+.cell.o{color:var(--ice);text-shadow:1px 1px 0 #4468b0,2px 2px 0 #4468b0,3px 3px 0 #4468b0,4px 6px 8px rgba(0,0,0,.5)}
+.cell.win{background:#3a4f8c;transform:translateZ(22px)}
+@media (prefers-reduced-motion:no-preference){.cell.win{animation:lift .7s infinite alternate}}
+@keyframes lift{from{transform:translateZ(14px)}to{transform:translateZ(30px)}}
 </style>
 </head>
 <body>
-<main>
-  <a class="back" href="index.html">Back to all games</a>
+<div class="bar"><a href="index.html">Back to games</a><span class="coins" id="coins"></span></div>
+<main class="stage" id="stage">
   <h1>Tic-Tac-Toe</h1>
-  <p id="status"></p>
-  <div id="board"></div>
-  <button id="reset">New game</button>
+  <div class="seg" id="modes">
+    <button data-m="easy">Easy</button><button data-m="normal" class="on">Normal</button><button data-m="hard">Hard</button><button data-m="two">2 players</button>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="scene"><div class="board" id="board"></div></div>
+  <div class="hud"><div><b id="sx">0</b><small>X wins</small></div><div><b id="sd">0</b><small>Draws</small></div><div><b id="so">0</b><small>O wins</small></div></div>
+  <button id="reset" class="solid">New game</button>
+  <p class="note">Win vs the bot: Easy 5 coins, Normal 10, Hard 30. A draw pays 1, 3, and 15. You play X.</p>
+  <p class="note" id="note"></p>
 </main>
+<script src="shared.js"></script>
 <script>
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let cells, turn, over;
-const board=document.getElementById("board"), status=document.getElementById("status");
+const pay={easy:{w:5,d:1},normal:{w:10,d:3},hard:{w:30,d:15}};
+const $=id=>document.getElementById(id);
+const boardEl=$("board"),hint=$("hint"),stage=$("stage");
+let cells,turn,over,busy,mode="normal",score={x:0,o:0,d:0};
+const bot=()=>mode!=="two";
+const lineOf=(c,p)=>wins.find(w=>w.every(k=>c[k]===p));
 
-function start(){
-  cells=Array(9).fill(""); turn="X"; over=false;
-  board.innerHTML="";
-  for(let i=0;i<9;i++){
+function minimax(c,p){
+  if(lineOf(c,"O"))return 1; if(lineOf(c,"X"))return -1; if(c.every(Boolean))return 0;
+  const s=[];
+  c.forEach((v,i)=>{if(!v){c[i]=p;s.push(minimax(c,p==="O"?"X":"O"));c[i]=""}});
+  return p==="O"?Math.max(...s):Math.min(...s);
+}
+function botMove(){
+  const empty=cells.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  if(Math.random()<{easy:.7,normal:.25,hard:0}[mode])return empty[Math.floor(Math.random()*empty.length)];
+  let best=-2,pick=empty[0];
+  empty.forEach(i=>{cells[i]="O";const s=minimax(cells,"X");cells[i]="";if(s>best){best=s;pick=i}});
+  return pick;
+}
+function render(){
+  boardEl.innerHTML="";
+  cells.forEach((v,i)=>{
     const b=document.createElement("button");
-    b.setAttribute("aria-label","Square "+(i+1));
-    b.onclick=()=>play(i,b);
-    board.appendChild(b);
-  }
-  status.textContent="X goes first.";
+    b.className="cell"+(v?" "+v.toLowerCase():"");
+    b.textContent=v;
+    b.setAttribute("aria-label","Square "+(i+1)+(v?", "+v:", empty"));
+    b.onclick=()=>click(i);
+    boardEl.appendChild(b);
+  });
 }
-
-function play(i,b){
-  if(over||cells[i]) return;
-  cells[i]=turn; b.textContent=turn;
-  const line=wins.find(w=>w.every(k=>cells[k]===turn));
-  if(line){
-    over=true;
-    line.forEach(k=>board.children[k].classList.add("win"));
-    status.textContent=turn+" wins!";
-  } else if(cells.every(c=>c)){
-    over=true; status.textContent="It's a draw.";
-  } else {
-    turn=turn==="X"?"O":"X";
-    status.textContent=turn+"'s turn.";
-  }
+function upd(){$("sx").textContent=score.x;$("so").textContent=score.o;$("sd").textContent=score.d;FK.refresh($("coins"),$("note"))}
+function start(){
+  cells=Array(9).fill("");turn="X";over=false;busy=false;
+  hint.textContent=bot()?"Your move.":"X goes first.";
+  render();upd();
 }
-
-document.getElementById("reset").onclick=start;
+function click(i){
+  if(over||busy||cells[i])return;
+  place(i,turn);
+  if(!over&&bot()&&turn==="O"){busy=true;setTimeout(()=>{place(botMove(),"O");busy=false},450)}
+}
+function place(i,p){
+  cells[i]=p;
+  const line=lineOf(cells,p);
+  if(line)return finish(p,line);
+  if(cells.every(Boolean))return finish(null);
+  turn=p==="X"?"O":"X";
+  hint.textContent=bot()?(turn==="X"?"Your move.":"Bot is thinking..."):turn+"'s turn.";
+  render();
+}
+function finish(p,line){
+  over=true;render();
+  if(line)line.forEach(k=>boardEl.children[k].classList.add("win"));
+  if(p)score[p.toLowerCase()]++;else score.d++;
+  hint.textContent=p?(bot()?(p==="X"?"You win!":"Bot wins."):p+" wins!"):"It's a draw.";
+  if(bot()){
+    const r=p==="X"?pay[mode].w:p===null?pay[mode].d:0;
+    if(r&&FK.add(r))FK.pop(stage,"+"+r+" coins");
+  }
+  upd();
+}
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;
+  document.querySelectorAll("#modes button").forEach(x=>x.classList.toggle("on",x===b));
+  start();
+});
+$("reset").onclick=start;
 start();
 </script>
 </body>

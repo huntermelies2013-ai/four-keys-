@@ -50,6 +50,13 @@ dialog .note{font-size:.85rem;color:var(--muted);margin:0 0 16px}
 dialog .row{display:flex;gap:10px}
 .card,.go,.play,button{transition:border-color .15s,transform .15s}
 .go:hover,.play:hover{transform:translateY(-1px)}
+.coinsnav{color:#ffc857;font-weight:700}
+.lb{list-style:none;padding:0;margin:0 0 72px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lb li{display:flex;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.lb li:last-child{border-bottom:0}
+.lb li:first-child{color:#ffc857;font-weight:700}
+.lb span{color:var(--muted)}
+.lb li:first-child span{color:#ffc857}
 </style>
 </head>
 <body>
@@ -59,6 +66,7 @@ dialog .row{display:flex;gap:10px}
     <div class="links">
       <a href="#games">Games</a>
       <span id="who"></span>
+      <span id="coins" class="coinsnav"></span>
       <button id="signin" class="solid">Sign in</button>
       <button id="signout" hidden>Sign out</button>
     </div>
@@ -132,6 +140,9 @@ dialog .row{display:flex;gap:10px}
     </article>
 
   </div>
+<h2>Leaderboard</h2>
+  <p class="sub">Top players on this device. Sign in and win games to earn coins.</p>
+  <ol class="lb" id="lb"></ol>
 </main>
 
 <footer>Four Keys Games</footer>
@@ -147,6 +158,7 @@ dialog .row{display:flex;gap:10px}
   </div>
 </dialog>
 
+<script src="shared.js"></script>
 <script>
 // ---- Falling W A S D keys in the header ----
 (function(){
@@ -212,6 +224,10 @@ function refresh(){
   signout.hidden=!n;
   const best=load("guess-best");
   document.getElementById("best").textContent=best?"Best: "+best+" guesses":"";
+  document.getElementById("coins").textContent=n?FK.coins()+" coins":"";
+  const lb=document.getElementById("lb"), rows=FK.board();
+  lb.innerHTML=rows.length?"":"<li>No players yet. Sign in and win a game.</li>";
+  rows.forEach(([name,c],i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+name;const sp=document.createElement("span");sp.textContent=c+" coins";li.appendChild(sp);lb.appendChild(li)});
 }
 
 signin.onclick=()=>{ nameInput.value=""; dlg.showModal(); nameInput.focus(); };
@@ -219,7 +235,7 @@ document.getElementById("cancel").onclick=()=>dlg.close();
 document.getElementById("save").onclick=()=>{
   const n=nameInput.value.trim();
   if(!n) return;
-  store("player-name",n); dlg.close(); refresh();
+  store("player-name",n); FK.add(0); dlg.close(); refresh();
 };
 nameInput.addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("save").click(); });
 signout.onclick=()=>{ store("player-name",null); refresh(); };

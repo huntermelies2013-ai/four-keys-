@@ -4,56 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guess the Number</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+<style>
+.big{font-size:clamp(4rem,18vw,6.5rem);font-weight:700;line-height:1;margin:14px 0;text-shadow:2px 2px 0 #4468b0,4px 4px 0 #2a3d78,6px 8px 14px rgba(0,0,0,.6)}
+.track{height:14px;max-width:420px;margin:14px auto 4px;background:#17224a;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+#fill{height:100%;background:var(--ice);transition:margin-left .25s,width .25s}
+.range{color:var(--muted);margin:0 0 16px}
+</style>
 </head>
 <body>
-<main>
-  <a class="back" href="index.html">Back to all games</a>
+<div class="bar"><a href="index.html">Back to games</a><span class="coins" id="coins"></span></div>
+<main class="stage" id="stage">
   <h1>Guess the Number</h1>
-  <p>I'm thinking of a number from 1 to 100.</p>
-  <p><input id="guess" type="number" min="1" max="100" aria-label="Your guess"> <button id="go">Guess</button></p>
-  <p id="status"></p>
-  <p id="best"></p>
+  <p class="hint" id="hint"></p>
+  <div class="big" id="big">?</div>
+  <div class="track"><div id="fill"></div></div>
+  <p class="range" id="range"></p>
+  <p><input id="guess" type="number" min="1" max="100" aria-label="Your guess"> <button id="go" class="solid">Guess</button></p>
+  <div class="hud"><div><b id="tries">0</b><small>Guesses</small></div><div><b id="bestv">-</b><small>Best</small></div></div>
   <button id="reset">New game</button>
+  <p class="note">Coins for a win: 20 for a 1-guess win, 2 less for each extra guess, 2 at the least.</p>
+  <p class="note" id="note"></p>
 </main>
+<script src="shared.js"></script>
 <script>
-let secret, tries;
-const guess=document.getElementById("guess"), status=document.getElementById("status"), best=document.getElementById("best");
-
-function showBest(){
-  let b=null;
-  try{ b=localStorage.getItem("guess-best"); }catch(e){}
-  best.textContent=b?"Your best: "+b+" guesses":"";
+const $=id=>document.getElementById(id);
+let secret,tries,lo,hi;
+function bestVal(){try{return localStorage.getItem("guess-best")}catch(e){return null}}
+function draw(){
+  $("tries").textContent=tries;
+  $("range").textContent="The number is between "+lo+" and "+hi+".";
+  $("fill").style.marginLeft=(lo-1)+"%";$("fill").style.width=(hi-lo+1)+"%";
+  $("bestv").textContent=bestVal()||"-";
+  FK.refresh($("coins"),$("note"));
 }
-
 function start(){
-  secret=Math.floor(Math.random()*100)+1; tries=0;
-  guess.value=""; status.textContent="Make your first guess."; guess.disabled=false;
-  showBest();
+  secret=Math.floor(Math.random()*100)+1;tries=0;lo=1;hi=100;
+  $("big").textContent="?";$("hint").textContent="Pick a number from 1 to 100.";
+  $("guess").disabled=false;$("go").disabled=false;$("guess").value="";
+  draw();
 }
-
 function check(){
-  const n=Number(guess.value);
-  if(!n||n<1||n>100){ status.textContent="Enter a whole number from 1 to 100."; return; }
-  tries++;
-  if(n<secret) status.textContent=n+" is too low.";
-  else if(n>secret) status.textContent=n+" is too high.";
-  else {
-    status.textContent="Correct! You got it in "+tries+" guesses.";
-    guess.disabled=true;
-    try{
-      const b=Number(localStorage.getItem("guess-best"));
-      if(!b||tries<b) localStorage.setItem("guess-best",tries);
-    }catch(e){}
-    showBest();
+  const n=Number($("guess").value);
+  if(!Number.isInteger(n)||n<1||n>100){$("hint").textContent="Enter a whole number from 1 to 100.";return}
+  tries++;$("big").textContent=n;
+  if(n<secret){lo=Math.max(lo,n+1);$("hint").textContent="Too low. Go higher."}
+  else if(n>secret){hi=Math.min(hi,n-1);$("hint").textContent="Too high. Go lower."}
+  else{
+    const r=Math.max(2,22-tries*2);
+    $("hint").textContent="Correct! You got it in "+tries+" guesses.";
+    $("guess").disabled=true;$("go").disabled=true;
+    try{const b=Number(localStorage.getItem("guess-best"));if(!b||tries<b)localStorage.setItem("guess-best",tries)}catch(e){}
+    if(FK.add(r))FK.pop($("stage"),"+"+r+" coins");
   }
-  guess.value=""; guess.focus();
+  $("guess").value="";if(!$("guess").disabled)$("guess").focus();
+  draw();
 }
-
-document.getElementById("go").onclick=check;
-guess.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
-document.getElementById("reset").onclick=start;
+$("go").onclick=check;
+$("guess").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
+$("reset").onclick=start;
 start();
 </script>
 </body>
