@@ -51,6 +51,12 @@ dialog .row{display:flex;gap:10px}
 .card,.go,.play,button{transition:border-color .15s,transform .15s}
 .go:hover,.play:hover{transform:translateY(-1px)}
 .coinsnav{color:#ffc857;font-weight:700}
+.lvlnav{display:inline-flex;align-items:center;gap:8px;color:var(--text)}
+.lvlnav b{font-weight:700;color:#3ddc97}
+.lvlnav i{display:block;width:60px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.lvlnav em{display:block;height:100%;background:#3ddc97;width:0}
+.lb .lv{color:#3ddc97;margin-left:8px;font-size:.9rem}
+@media (max-width:640px){.lvlnav i{display:none}.links{gap:10px;font-size:.92rem}}
 .lb{list-style:none;padding:0;margin:0 0 28px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .lb li{display:flex;justify-content:space-between;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
 .lb li:last-child{border-bottom:0}
@@ -69,7 +75,9 @@ dialog .row{flex-wrap:wrap}
     <a class="logo" href="index.html">Four Keys Games</a>
     <div class="links">
       <a href="#games">Games</a>
+      <a href="shop.html">Locker</a>
       <span id="who"></span>
+      <span id="lvl" class="lvlnav" hidden><b id="lvlnum"></b><i><em id="lvlbar"></em></i></span>
       <span id="coins" class="coinsnav"></span>
       <button id="signin" class="solid">Sign in</button>
       <button id="signout" hidden>Sign out</button>
@@ -81,7 +89,7 @@ dialog .row{flex-wrap:wrap}
   <canvas id="fx" aria-hidden="true"></canvas>
   <div class="wrap">
     <h1>Four Keys Games</h1>
-    <p>Fast browser games you can play right now. No downloads, no waiting, any screen.</p>
+    <p>Fast browser games you can play right now. Level up as you play, earn coins, and spend them on gear for your character in the Locker.</p>
     <a class="go" href="#games">Browse games</a>
   </div>
 </header>
@@ -106,7 +114,7 @@ dialog .row{flex-wrap:wrap}
       <div class="info">
         <h3>Sumo Smash</h3>
         <p>Shove everyone off a floating platform that keeps shrinking. Dash into rivals to send them flying.</p>
-        <div class="tags"><span>3D</span><span>1 to 4 players</span><span>Online rooms</span><span>Bots</span></div>
+        <div class="tags"><span>3D</span><span>1 to 4 players</span><span>Online rooms</span><span>3 maps</span></div>
         <div class="foot"><a class="play" href="sumo.html">Play</a></div>
       </div>
     </article>
@@ -124,7 +132,7 @@ dialog .row{flex-wrap:wrap}
       <div class="info">
         <h3>Coin Rush</h3>
         <p>Race around the arena grabbing coins for 60 seconds. Bump rivals to knock their coins loose.</p>
-        <div class="tags"><span>3D</span><span>1 to 4 players</span><span>Online rooms</span><span>Bots</span></div>
+        <div class="tags"><span>3D</span><span>1 to 4 players</span><span>Online rooms</span><span>3 maps</span></div>
         <div class="foot"><a class="play" href="coin-rush.html">Play</a></div>
       </div>
     </article>
@@ -143,7 +151,7 @@ dialog .row{flex-wrap:wrap}
       <div class="info">
         <h3>Blaster Arena</h3>
         <p>Run, dodge, and blast your rivals. Most knockouts after 90 seconds wins.</p>
-        <div class="tags"><span>3D</span><span>1 to 4 players</span><span>Online rooms</span><span>Bots</span></div>
+        <div class="tags"><span>3D</span><span>1 to 4 players</span><span>Online rooms</span><span>3 maps</span></div>
         <div class="foot"><a class="play" href="blaster.html">Play</a></div>
       </div>
     </article>
@@ -162,11 +170,54 @@ dialog .row{flex-wrap:wrap}
       </a>
       <div class="info">
         <h3>Sky Runner</h3>
-        <p>Dash along a path in the clouds. Switch lanes, jump gaps, and see how far you can get.</p>
-        <div class="tags"><span>3D</span><span>1 player</span><span>Gets faster</span></div>
+        <p>Dash along a path in the sky. Switch lanes, jump gaps, slide under bars, and see how far you can get.</p>
+        <div class="tags"><span>3D</span><span>1 player</span><span>3 maps</span></div>
         <div class="foot"><a class="play" href="sky-runner.html">Play</a></div>
       </div>
     </article>
+
+    <article class="card">
+      <a class="thumb" href="track-race.html" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#1a2350"/>
+<rect y="0" width="320" height="70" fill="#2a3a7a"/><g fill="#ffc857" opacity=".9"><rect x="30" y="20" width="22" height="8"/><rect x="268" y="20" width="22" height="8"/></g>
+<g fill="#3a4a8a"><rect y="52" width="320" height="10"/><rect y="62" width="320" height="10" fill="#2f3f7f"/></g>
+<g><circle cx="8" cy="56" r="3.5" fill="#ff7a59"/><circle cx="20" cy="64" r="3.5" fill="#8ab4ff"/><circle cx="32" cy="56" r="3.5" fill="#3ddc97"/><circle cx="44" cy="64" r="3.5" fill="#ffc857"/><circle cx="56" cy="56" r="3.5" fill="#ffffff"/><circle cx="68" cy="64" r="3.5" fill="#ff7a59"/><circle cx="80" cy="56" r="3.5" fill="#8ab4ff"/><circle cx="92" cy="64" r="3.5" fill="#3ddc97"/><circle cx="104" cy="56" r="3.5" fill="#ffc857"/><circle cx="116" cy="64" r="3.5" fill="#ffffff"/><circle cx="128" cy="56" r="3.5" fill="#ff7a59"/><circle cx="140" cy="64" r="3.5" fill="#8ab4ff"/><circle cx="152" cy="56" r="3.5" fill="#3ddc97"/><circle cx="164" cy="64" r="3.5" fill="#ffc857"/><circle cx="176" cy="56" r="3.5" fill="#ffffff"/><circle cx="188" cy="64" r="3.5" fill="#ff7a59"/><circle cx="200" cy="56" r="3.5" fill="#8ab4ff"/><circle cx="212" cy="64" r="3.5" fill="#3ddc97"/><circle cx="224" cy="56" r="3.5" fill="#ffc857"/><circle cx="236" cy="64" r="3.5" fill="#ffffff"/><circle cx="248" cy="56" r="3.5" fill="#ff7a59"/><circle cx="260" cy="64" r="3.5" fill="#8ab4ff"/><circle cx="272" cy="56" r="3.5" fill="#3ddc97"/><circle cx="284" cy="64" r="3.5" fill="#ffc857"/><circle cx="296" cy="56" r="3.5" fill="#ffffff"/><circle cx="308" cy="64" r="3.5" fill="#ff7a59"/><circle cx="320" cy="56" r="3.5" fill="#8ab4ff"/></g>
+<rect y="72" width="320" height="108" fill="#2f7a3a"/>
+<path d="M0 180 L320 180 L320 96 L0 96 Z" fill="#c2452f"/>
+<g stroke="#f4f0e8" stroke-width="2"><path d="M0 96H320M0 123H320M0 150H320M0 178H320"/></g>
+<g stroke="#ffffff" stroke-width="3"><path d="M120 110v-12M150 110v-12M120 102h30"/><path d="M210 137v-14M244 137v-14M210 128h34" /></g>
+<g stroke="#e8342c" stroke-width="4"><path d="M120 102h30M210 128h34"/></g>
+<g transform="translate(92 120) rotate(14) scale(0.85)"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".25"/><rect x="-13" y="-40" width="26" height="40" rx="13" fill="#ff7a59"/><ellipse cx="0" cy="-28" rx="9.5" ry="5.8" fill="#f4f7ff"/><circle cx="-3.6" cy="-28" r="1.7" fill="#1a2040"/><circle cx="3.6" cy="-28" r="1.7" fill="#1a2040"/></g><g transform="translate(185 148) rotate(10) scale(0.95)"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".25"/><rect x="-13" y="-40" width="26" height="40" rx="13" fill="#8ab4ff"/><ellipse cx="0" cy="-28" rx="9.5" ry="5.8" fill="#f4f7ff"/><circle cx="-3.6" cy="-28" r="1.7" fill="#1a2040"/><circle cx="3.6" cy="-28" r="1.7" fill="#1a2040"/></g><g transform="translate(262 174) rotate(8) scale(1.05)"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".25"/><rect x="-13" y="-40" width="26" height="40" rx="13" fill="#3ddc97"/><ellipse cx="0" cy="-28" rx="9.5" ry="5.8" fill="#f4f7ff"/><circle cx="-3.6" cy="-28" r="1.7" fill="#1a2040"/><circle cx="3.6" cy="-28" r="1.7" fill="#1a2040"/></g>
+<g stroke="#eef2ff" stroke-width="2.5" stroke-linecap="round" opacity=".6"><path d="M62 108h-14M66 116h-18M155 138h-16M158 146h-20M232 164h-16M235 172h-20"/></g></svg>
+      </a>
+      <div class="info">
+        <h3>Track Race</h3>
+        <p>A hurdle race just like gym class. Tap A and D as fast as you can to sprint, and jump the hurdles.</p>
+        <div class="tags"><span>3D</span><span>1 to 4 players</span><span>Online rooms</span><span>3 maps</span></div>
+        <div class="foot"><a class="play" href="track-race.html">Play</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <a class="thumb" href="basketball.html" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb0f5"/><stop offset="1" stop-color="#d8efff"/></linearGradient></defs>
+<rect width="320" height="128" fill="url(#hs)"/><circle cx="270" cy="30" r="14" fill="#fff0aa"/>
+<g fill="#2f7a4a"><circle cx="20" cy="118" r="16"/><circle cx="48" cy="112" r="18"/><circle cx="80" cy="120" r="14"/><circle cx="300" cy="116" r="18"/></g>
+<rect y="124" width="320" height="56" fill="#4a505c"/><g stroke="#fff" stroke-opacity=".8" stroke-width="2" fill="none"><path d="M0 128H320"/><ellipse cx="160" cy="152" rx="26" ry="10"/><path d="M160 128V180"/></g>
+<rect x="268" y="40" width="5" height="88" fill="#3a3f4a"/><rect x="258" y="38" width="8" height="34" fill="#fff"/><rect x="259" y="52" width="6" height="10" fill="none" stroke="#e8453c" stroke-width="1.5"/>
+<path d="M236 62h22" stroke="#ff6a1a" stroke-width="4"/><g stroke="#fff" stroke-width="1" opacity=".85"><path d="M236 62l4 14M242 62l2 14M248 62l-1 14M254 62l-3 14M258 62l-5 14"/></g>
+<g transform="translate(222 96) rotate(-8) scale(1.05)"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".25"/><rect x="-13" y="-40" width="26" height="40" rx="13" fill="#ff7a59"/><ellipse cx="0" cy="-28" rx="9.5" ry="5.8" fill="#f4f7ff"/><circle cx="-3.6" cy="-28" r="1.7" fill="#1a2040"/><circle cx="3.6" cy="-28" r="1.7" fill="#1a2040"/></g><circle cx="236" cy="54" r="6.5" fill="#e8642a"/><path d="M230 54h13M236 47.5v13" stroke="#5a1e05" stroke-width="1"/>
+<g transform="translate(186 150) rotate(0) scale(0.95)"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".25"/><rect x="-13" y="-40" width="26" height="40" rx="13" fill="#8ab4ff"/><ellipse cx="0" cy="-28" rx="9.5" ry="5.8" fill="#f4f7ff"/><circle cx="-3.6" cy="-28" r="1.7" fill="#1a2040"/><circle cx="3.6" cy="-28" r="1.7" fill="#1a2040"/></g><g transform="translate(118 158) rotate(0) scale(0.9)"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".25"/><rect x="-13" y="-40" width="26" height="40" rx="13" fill="#3ddc97"/><ellipse cx="0" cy="-28" rx="9.5" ry="5.8" fill="#f4f7ff"/><circle cx="-3.6" cy="-28" r="1.7" fill="#1a2040"/><circle cx="3.6" cy="-28" r="1.7" fill="#1a2040"/></g><g transform="translate(70 154) rotate(0) scale(0.88)"><ellipse cx="0" cy="2" rx="14" ry="4" fill="#000" opacity=".25"/><rect x="-13" y="-40" width="26" height="40" rx="13" fill="#ffc857"/><ellipse cx="0" cy="-28" rx="9.5" ry="5.8" fill="#f4f7ff"/><circle cx="-3.6" cy="-28" r="1.7" fill="#1a2040"/><circle cx="3.6" cy="-28" r="1.7" fill="#1a2040"/></g>
+<g fill="#ffd84a"><rect x="248" y="74" width="4" height="4"/><rect x="214" y="70" width="3" height="3"/><rect x="258" y="86" width="3" height="3"/></g></svg>
+      </a>
+      <div class="info">
+        <h3>Basketball Dunk</h3>
+        <p>2 on 2 street ball. Drive to the hoop and dunk, pull up for threes, block shots, and steal.</p>
+        <div class="tags"><span>2D</span><span>2 on 2</span><span>Online rooms</span><span>3 courts</span></div>
+        <div class="foot"><a class="play" href="basketball.html">Play</a></div>
+      </div>
+    </article>
+
 
 
     <article class="card">
@@ -321,11 +372,13 @@ function refresh(){
   const best=load("guess-best");
   document.getElementById("best").textContent=best?"Best: "+best+" guesses":"";
   document.getElementById("coins").textContent=n?FK.coins()+" coins":"";
+  const lv=document.getElementById("lvl");lv.hidden=!n;
+  if(n){const info=FK.levelInfo(FK.xp());document.getElementById("lvlnum").textContent="Lv "+info.level;document.getElementById("lvlbar").style.width=Math.round(info.into/info.need*100)+"%";lv.title=info.into+" / "+info.need+" XP to level "+(info.level+1)}
   const sb=load("snake-best");
   document.getElementById("snakebest").textContent=sb?"Best: "+sb:"";
   const lb=document.getElementById("lb"), rows=FK.board();
   lb.innerHTML=rows.length?"":"<li>No players yet. Sign in and win a game.</li>";
-  rows.forEach(([name,c],i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+name;const sp=document.createElement("span");sp.textContent=c+" coins";li.appendChild(sp);lb.appendChild(li)});
+  rows.forEach(([name,c,l],i)=>{const li=document.createElement("li");const left=document.createElement("div");left.textContent=(i+1)+". "+name;const lvs=document.createElement("span");lvs.className="lv";lvs.textContent="Lv "+l;left.appendChild(lvs);li.appendChild(left);const sp=document.createElement("span");sp.textContent=c+" coins";li.appendChild(sp);lb.appendChild(li)});
 }
 
 const pwInput=document.getElementById("pw"), authErr=document.getElementById("autherr");

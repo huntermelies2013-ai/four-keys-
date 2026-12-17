@@ -65,6 +65,7 @@ function over(){
   const coins=Math.min(30,score);
   $("hint").textContent="Game over. You scored "+score+".";
   if(coins&&FK.add(coins))FK.pop($("stage"),"+"+coins+" coins");
+  FK.addXP(5+Math.min(40,score*2));
   $("start").textContent="Play again";
   upd();draw(true);
 }

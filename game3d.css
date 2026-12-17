@@ -47,3 +47,8 @@ input{font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase
 .knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(138,180,255,.65)}
 .actbtn{position:absolute;right:26px;bottom:38px;width:100px;height:100px;border-radius:50%;background:rgba(255,122,89,.8);border-color:transparent;color:#0b1020;font-size:1.05rem}
 @media (max-width:600px){.board{min-width:0;font-size:.85rem}.timer{font-size:1.15rem}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.seg button{padding:5px 12px;font-size:.92rem;font-weight:500}
+.seg button.on{background:var(--ice);border-color:var(--ice);color:#0b1020;font-weight:700}
+.panel .lvlup{color:var(--mint,#3ddc97);font-weight:700;font-size:1.15rem;margin:6px 0}
+.panel h2+.seg{margin-top:4px}

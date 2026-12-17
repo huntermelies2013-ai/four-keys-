@@ -36,7 +36,7 @@ form{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
 
   <div id="panel" hidden>
     <h2>Players</h2>
-    <table><thead><tr><th>Name</th><th>Coins</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th>Name</th><th>Level</th><th>Coins</th><th></th></tr></thead><tbody id="rows"></tbody></table>
     <h2>Banned names</h2>
     <ul id="banned"></ul>
     <form id="banform"><input id="banname" maxlength="20" placeholder="Name to ban" aria-label="Name to ban"><button class="danger">Ban</button></form>
@@ -73,15 +73,16 @@ function wipe(name){
   for(const k of Object.keys(c)) if(k.toLowerCase()===low) delete c[k];
   FK.set("fk-coins",c);
   const a=FK.get("fk-accounts",{}); delete a[low]; FK.set("fk-accounts",a);
+  for(const key of ["fk-xp","fk-cos","fk-botpref"]){const d=FK.get(key,{});for(const k of Object.keys(d))if(k.toLowerCase()===low)delete d[k];FK.set(key,d)}
   try{if((localStorage.getItem("player-name")||"").toLowerCase()===low)localStorage.removeItem("player-name")}catch(e){}
 }
 function del(name){
-  if(!confirm("Delete "+name+"? Their account and coins on this device will be erased, but they could make a new account."))return;
+  if(!confirm("Delete "+name+"? Their account, coins, level, and cosmetics on this device will be erased, but they could make a new account."))return;
   wipe(name);render();
 }
 function ban(name){
   const n=name.trim(); if(!n)return;
-  if(!confirm("Ban "+n+"? Their account and coins on this device will be erased, and that name can’t be used to sign in here again."))return;
+  if(!confirm("Ban "+n+"? Their account, coins, level, and cosmetics on this device will be erased, and that name can’t be used to sign in here again."))return;
   wipe(n);
   const b=FK.get("fk-banned",[]); if(!b.includes(n.toLowerCase()))b.push(n.toLowerCase()); FK.set("fk-banned",b);
   render();
@@ -91,15 +92,15 @@ function unban(k){FK.set("fk-banned",FK.get("fk-banned",[]).filter(x=>x!==k));re
 function render(){
   const rows=$("rows"); rows.replaceChildren();
   const list=players();
-  if(!list.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=3;td.textContent="No players on this device.";tr.append(td);rows.append(tr)}
+  if(!list.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=4;td.textContent="No players on this device.";tr.append(td);rows.append(tr)}
   list.forEach(p=>{
     const tr=document.createElement("tr");
     const n=document.createElement("td");n.textContent=p.name;
-    const c=document.createElement("td");c.textContent=p.coins;
+    const lvc=document.createElement("td");lvc.textContent=FK.levelOf(p.name);const c=document.createElement("td");c.textContent=p.coins;
     const act=document.createElement("td");act.className="act";
     const d=document.createElement("button");d.textContent="Delete";d.onclick=()=>del(p.name);
     const b=document.createElement("button");b.textContent="Ban";b.className="danger";b.onclick=()=>ban(p.name);
-    act.append(d,b);tr.append(n,c,act);rows.append(tr);
+    act.append(d,b);tr.append(n,lvc,c,act);rows.append(tr);
   });
   const ul=$("banned"); ul.replaceChildren();
   const banned=FK.get("fk-banned",[]);
