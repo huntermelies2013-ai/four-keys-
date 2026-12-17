@@ -133,7 +133,7 @@ export const rand=(a,b)=>a+Math.random()*(b-a);
 /* ---------- characters and cosmetics ---------- */
 export function makeLabel(text,color){
   const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");
-  let fs=30;g.font="700 30px 'Space Grotesk',system-ui,sans-serif";while(fs>16&&g.measureText(text).width>236){fs-=2;g.font="700 "+fs+"px 'Space Grotesk',system-ui,sans-serif"}g.textAlign="center";g.textBaseline="middle";
+  let fs=30;g.font="700 30px 'Archivo',system-ui,sans-serif";while(fs>16&&g.measureText(text).width>236){fs-=2;g.font="700 "+fs+"px 'Archivo',system-ui,sans-serif"}g.textAlign="center";g.textBaseline="middle";
   g.lineWidth=7;g.strokeStyle="rgba(6,9,22,.9)";g.strokeText(text,128,34);
   g.fillStyle=hex(new THREE.Color(color).lerp(new THREE.Color(0xffffff),.35));g.fillText(text,128,34);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Snake</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="game.css">
 <style>
 .field{width:min(100%,400px);margin:14px auto}
-canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 0 0 4px #0e1530,0 24px 40px -12px rgba(0,0,0,.8);touch-action:none}
+canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 0 0 4px #12151b,0 24px 40px -12px rgba(0,0,0,.8);touch-action:none}
 .pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center;margin:16px auto}
-.pad button{padding:0;font-size:1.1rem;box-shadow:0 4px 0 #0c1431;touch-action:manipulation}
+.pad button{padding:0;font-size:1.1rem;box-shadow:0 4px 0 #0b0d11;touch-action:manipulation}
 .pad .w{grid-column:2}.pad .a{grid-column:1;grid-row:2}.pad .s{grid-column:2;grid-row:2}.pad .d{grid-column:3;grid-row:2}
 </style>
 </head>
@@ -73,16 +73,16 @@ function over(){
 
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function draw(dead){
-  ctx.fillStyle="#0a1226";ctx.fillRect(0,0,400,400);
-  ctx.strokeStyle="rgba(138,180,255,.07)";ctx.lineWidth=1;
+  ctx.fillStyle="#101318";ctx.fillRect(0,0,400,400);
+  ctx.strokeStyle="rgba(235,231,222,.04)";ctx.lineWidth=1;
   for(let i=1;i<N;i++){ctx.beginPath();ctx.moveTo(i*S+.5,0);ctx.lineTo(i*S+.5,400);ctx.moveTo(0,i*S+.5);ctx.lineTo(400,i*S+.5);ctx.stroke()}
-  ctx.save();ctx.shadowColor="#ff7a59";ctx.shadowBlur=16;ctx.fillStyle="#ff7a59";
+  ctx.save();ctx.shadowColor="#de6b4f";ctx.shadowBlur=16;ctx.fillStyle="#de6b4f";
   ctx.beginPath();ctx.arc(food[0]*S+S/2,food[1]*S+S/2,7,0,7);ctx.fill();ctx.restore();
   snake.forEach((s,i)=>{
     const t=i/snake.length,x=s[0]*S+1,y=s[1]*S+1;
-    ctx.fillStyle=dead?"#2b3454":"#2a3d78";rr(x,y+3,S-2,S-2,5);ctx.fill();
-    ctx.save();ctx.shadowColor="#8ab4ff";ctx.shadowBlur=i===0?14:6;
-    ctx.fillStyle=dead?"#6a7599":i===0?"#dfeaff":"rgb("+(138-t*60|0)+","+(180-t*60|0)+",255)";
+    ctx.fillStyle=dead?"#2a2d33":"#5a3e14";rr(x,y+3,S-2,S-2,5);ctx.fill();
+    ctx.save();ctx.shadowColor="#e9a23b";ctx.shadowBlur=i===0?14:6;
+    ctx.fillStyle=dead?"#6a6f7a":i===0?"#fff1d6":"rgb("+(233-t*70|0)+","+(162-t*60|0)+","+(59-t*20|0)+")";
     rr(x,y,S-2,S-2,i===0?7:5);ctx.fill();ctx.restore();
   });
 }

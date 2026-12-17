@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Locker</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="shared.js"></script>
 <style>
-:root{--bg:#0b1020;--panel:#121a33;--line:#25305a;--text:#eef2ff;--muted:#9aa7cf;--ice:#8ab4ff;--coral:#ff7a59;--gold:#ffc857;--mint:#3ddc97}
+:root{--bg:#0f1217;--panel:#161a21;--line:#272d38;--text:#ebe7de;--muted:#959cab;--ice:#e9a23b;--coral:#de6b4f;--gold:#d9b46a;--mint:#7fbf9a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Archivo",system-ui,sans-serif;font-size:16px;line-height:1.5}
 a{color:inherit}
 nav{border-bottom:1px solid var(--line)}
 nav .wrap,main{max-width:1100px;margin:0 auto;padding:0 20px}
@@ -19,29 +19,29 @@ nav a{text-decoration:none;font-weight:700}
 .stat{display:flex;gap:16px;align-items:center;font-weight:700}
 .stat .lv{color:var(--mint)}.stat .c{color:var(--gold)}
 main{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:28px;padding-top:28px;padding-bottom:60px}
-h1{margin:0 0 4px;font-size:2rem;letter-spacing:-.01em}
+h1{margin:0 0 4px;font-size:2.4rem;letter-spacing:-.02em;font-stretch:115%;font-weight:800}
 .sub{color:var(--muted);margin:0 0 18px}
-.stage{position:sticky;top:20px;align-self:start;background:radial-gradient(circle at 50% 35%,#2a3a7a,#121a33 70%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage{position:sticky;top:20px;align-self:start;background:radial-gradient(circle at 50% 35%,#2a2c33,#14171d 72%);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #view{display:block;width:100%;aspect-ratio:1}
 .wear{padding:14px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;min-height:3.2em}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
-.tabs button,.item button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#1b2850;color:var(--text);padding:7px 16px}
-.tabs button.on{background:var(--ice);border-color:var(--ice);color:#0b1020}
+.tabs button,.item button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#1d222b;color:var(--text);padding:7px 16px}
+.tabs button.on{background:var(--ice);border-color:var(--ice);color:#0f1217}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
-.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
 .item:hover,.item.sel{border-color:var(--ice)}
-.item canvas{width:100%;aspect-ratio:1.15;background:#0e1530;border-radius:8px}
+.item canvas{width:100%;aspect-ratio:1.15;background:#12151b;border-radius:8px}
 .item .nm{font-weight:700}
 .item .meta{color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between}
 .item .meta .pr{color:var(--gold);font-weight:700}
 .item.locked{opacity:.55}
 .item .eq{color:var(--mint);font-weight:700}
 .item button{padding:6px 10px;font-size:.92rem}
-.item button.buy{background:var(--gold);border-color:var(--gold);color:#0b1020}
-.item button.use{background:var(--ice);border-color:var(--ice);color:#0b1020}
+.item button.buy{background:var(--gold);border-color:var(--gold);color:#0f1217}
+.item button.use{background:var(--ice);border-color:var(--ice);color:#0f1217}
 .msg{min-height:1.5em;color:#ff9b85;margin:10px 0}
 .msg.ok{color:var(--mint)}
-.signin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.signin{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-bottom:16px}
 button:focus-visible,a:focus-visible,.item:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
 @media (max-width:760px){main{grid-template-columns:1fr}.stage{position:relative;top:0;max-width:420px}}
 </style>
@@ -74,9 +74,9 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);cam.p
 scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
 scene.add(new THREE.HemisphereLight(0xd4e2ff,0x2b2152,.6));
 const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(3,6,5);sun.castShadow=true;scene.add(sun);
-const rim=new THREE.DirectionalLight(0x8ab4ff,1.4);rim.position.set(-4,3,-4);scene.add(rim);
-const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.35,.3,48),new THREE.MeshStandardMaterial({color:0x2f4489,roughness:.4,metalness:.2}));ped.position.y=-.15;ped.receiveShadow=true;scene.add(ped);
-const edge=new THREE.Mesh(new THREE.TorusGeometry(1.27,.04,8,80),new THREE.MeshStandardMaterial({color:0x8ab4ff,emissive:0x8ab4ff,emissiveIntensity:1.5}));edge.rotation.x=Math.PI/2;scene.add(edge);
+const rim=new THREE.DirectionalLight(0xe9c48a,1.2);rim.position.set(-4,3,-4);scene.add(rim);
+const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.35,.3,48),new THREE.MeshStandardMaterial({color:0x2a2e36,roughness:.4,metalness:.2}));ped.position.y=-.15;ped.receiveShadow=true;scene.add(ped);
+const edge=new THREE.Mesh(new THREE.TorusGeometry(1.27,.04,8,80),new THREE.MeshStandardMaterial({color:0xe9a23b,emissive:0xe9a23b,emissiveIntensity:1.5}));edge.rotation.x=Math.PI/2;scene.add(edge);
 let ch=null;
 function rebuild(){
   if(ch)scene.remove(ch.g);

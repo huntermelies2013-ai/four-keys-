@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Basketball Dunk</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="game3d.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -209,7 +209,7 @@ startGame({
       g.globalAlpha=.3;g.fillStyle="#000";g.beginPath();g.ellipse(X(rx),Y(0)+2,sc*.5*(1-Math.min(.5,ry2*.2)),sc*.1,0,0,7);g.fill();g.globalAlpha=1;
       g.fillStyle=hexStr(TEAM_COL[team(i)]);g.beginPath();g.ellipse(X(rx),Y(0)+2,sc*.55,sc*.12,0,0,7);g.globalAlpha=.55;g.fill();g.globalAlpha=1;
       drawChar(g,{x:X(rx),y:Y(ry2),s:sc,color:COLORS[i],cos:p.cos,face:e.face,t:v.t,run:Math.min(1,Math.abs(e.vx)/5),air:ry2>.05,hold:s.ball.held===i,noShadow:true});
-      g.font="700 "+Math.max(11,sc*.3)+"px 'Space Grotesk',system-ui,sans-serif";g.textAlign="center";g.lineWidth=4;g.strokeStyle="rgba(6,9,22,.85)";
+      g.font="700 "+Math.max(11,sc*.3)+"px 'Archivo',system-ui,sans-serif";g.textAlign="center";g.lineWidth=4;g.strokeStyle="rgba(6,9,22,.85)";
       const tw=g.measureText(p.name).width;let ly=Y(ry2+2.35);
       for(let tries=0;tries<4&&placed.some(q=>Math.abs(q.x-X(rx))<(q.w+tw)/2+4&&Math.abs(q.y-ly)<Math.max(14,sc*.34));tries++)ly-=Math.max(15,sc*.36);
       placed.push({x:X(rx),y:ly,w:tw});g.strokeText(p.name,X(rx),ly);g.fillStyle=i===me?"#ffffff":hexStr(COLORS[i]);g.fillText(p.name,X(rx),ly);
@@ -224,18 +224,18 @@ startGame({
     g.strokeStyle="#5a1e05";g.lineWidth=1.3;g.beginPath();g.arc(X(bx0),Y(by0),br,0,7);g.moveTo(X(bx0)-br,Y(by0));g.lineTo(X(bx0)+br,Y(by0));g.moveTo(X(bx0),Y(by0)-br);g.lineTo(X(bx0),Y(by0)+br);g.stroke();
     // particles and pop-up words
     v.parts=v.parts.filter(p=>{p.l-=dt;p.vy-=9*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.globalAlpha=Math.max(0,Math.min(1,p.l*2));g.fillStyle=p.c;g.fillRect(X(p.x)-3,Y(p.y)-3,6,6);return p.l>0});
-    v.texts=v.texts.filter(t=>{t.l-=dt;t.y+=dt*.8;g.globalAlpha=Math.max(0,Math.min(1,t.l*2));g.font="800 "+Math.max(18,sc*.8)+"px 'Space Grotesk',system-ui,sans-serif";g.textAlign="center";g.lineWidth=6;g.strokeStyle="rgba(6,9,22,.9)";g.strokeText(t.s,X(t.x),Y(t.y));g.fillStyle=t.c;g.fillText(t.s,X(t.x),Y(t.y));return t.l>0});
+    v.texts=v.texts.filter(t=>{t.l-=dt;t.y+=dt*.8;g.globalAlpha=Math.max(0,Math.min(1,t.l*2));g.font="800 "+Math.max(18,sc*.8)+"px 'Archivo',system-ui,sans-serif";g.textAlign="center";g.lineWidth=6;g.strokeStyle="rgba(6,9,22,.9)";g.strokeText(t.s,X(t.x),Y(t.y));g.fillStyle=t.c;g.fillText(t.s,X(t.x),Y(t.y));return t.l>0});
     g.globalAlpha=1;
     // scoreboard
     const myT=team(me),y0=Math.max(64,H*.1);
-    g.font="700 "+Math.max(14,sc*.42)+"px 'Space Grotesk',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+    g.font="700 "+Math.max(14,sc*.42)+"px 'Archivo',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
     const txt=TEAM_NAME[0]+"  "+s.score[0]+"  :  "+s.score[1]+"  "+TEAM_NAME[1];const tw=g.measureText(txt).width+40;
     g.fillStyle="rgba(14,21,48,.85)";g.beginPath();g.roundRect(W/2-tw/2,y0,tw,Math.max(30,sc*.8),10);g.fill();
     g.fillStyle=hexStr(TEAM_COL[0]);g.textAlign="right";g.fillText(TEAM_NAME[0]+"  "+s.score[0],W/2-12,y0+Math.max(30,sc*.8)/2);
     g.fillStyle="#eef2ff";g.textAlign="center";g.fillText(":",W/2,y0+Math.max(30,sc*.8)/2);
     g.fillStyle=hexStr(TEAM_COL[1]);g.textAlign="left";g.fillText(s.score[1]+"  "+TEAM_NAME[1],W/2+12,y0+Math.max(30,sc*.8)/2);
     g.textBaseline="alphabetic";
-    g.font="500 "+Math.max(12,sc*.32)+"px 'Space Grotesk',system-ui,sans-serif";g.fillStyle="#cfd8f5";g.textAlign="center";
+    g.font="500 "+Math.max(12,sc*.32)+"px 'Archivo',system-ui,sans-serif";g.fillStyle="#cfd8f5";g.textAlign="center";
     g.fillText("You're on "+TEAM_NAME[myT]+". Shoot at the "+(myT===0?"right":"left")+" hoop.",W/2,y0+Math.max(30,sc*.8)+18);
   }
 });
