@@ -59,6 +59,8 @@ dialog .row{display:flex;gap:10px}
 .lb li:first-child span{color:#ffc857}
 .contact{margin:0 0 72px;font-size:.95rem;color:var(--muted)}
 .contact a{color:var(--ice);text-decoration:underline}
+dialog .err{color:#ff9b85;font-size:.9rem;min-height:1.4em;margin:0 0 8px}
+dialog .row{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -128,6 +130,27 @@ dialog .row{display:flex;gap:10px}
       </div>
     </article>
 
+    <article class="card">
+      <a class="thumb" href="snake.html" tabindex="-1" aria-hidden="true">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#1b2850" stroke-width="1">
+            <path d="M0 45H320M0 90H320M0 135H320M80 0V180M160 0V180M240 0V180"/>
+          </g>
+          <path d="M50 140H130V100H210V60H245" fill="none" stroke="#2a3d78" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 5)"/>
+          <path d="M50 140H130V100H210V60H245" fill="none" stroke="#8ab4ff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="245" cy="60" r="13" fill="#dfeaff"/>
+          <circle cx="290" cy="60" r="9" fill="#ff7a59"/>
+          <circle cx="290" cy="60" r="16" fill="none" stroke="#ff7a59" stroke-opacity=".35" stroke-width="4"/>
+        </svg>
+      </a>
+      <div class="info">
+        <h3>Snake</h3>
+        <p>Steer with W, A, S, and D, eat apples, and don&rsquo;t run into yourself. It gets faster as you grow.</p>
+        <div class="tags"><span>1 player</span><span>WASD or arrows</span><span>Earns coins</span></div>
+        <div class="foot"><a class="play" href="snake.html">Play</a><span class="best" id="snakebest"></span></div>
+      </div>
+    </article>
+
   </div>
 <h2>Leaderboard</h2>
   <p class="sub">Top players on this device. Sign in and win games to earn coins.</p>
@@ -140,13 +163,19 @@ dialog .row{display:flex;gap:10px}
 
 <dialog id="dlg">
   <h2>Sign in</h2>
-  <label for="name">Player name</label>
-  <input id="name" maxlength="20" autocomplete="nickname">
-  <p class="note">Your name is saved only in this browser. There&rsquo;s no password, so this isn&rsquo;t a full account yet.</p>
-  <div class="row">
-    <button id="save" class="solid">Save</button>
-    <button id="cancel">Cancel</button>
-  </div>
+  <form id="authform">
+    <label for="name">Player name</label>
+    <input id="name" maxlength="20" autocomplete="username">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <p class="err" id="autherr" role="alert"></p>
+    <p class="note">Your account is saved only in this browser. You stay signed in on this device until you sign out. It can’t be recovered if you forget the password, so don’t reuse one from anywhere else.</p>
+    <div class="row">
+      <button class="solid" type="submit">Sign in</button>
+      <button id="create" type="button">Create account</button>
+      <button id="cancel" type="button">Cancel</button>
+    </div>
+  </form>
 </dialog>
 
 <script src="shared.js"></script>
@@ -216,19 +245,44 @@ function refresh(){
   const best=load("guess-best");
   document.getElementById("best").textContent=best?"Best: "+best+" guesses":"";
   document.getElementById("coins").textContent=n?FK.coins()+" coins":"";
+  const sb=load("snake-best");
+  document.getElementById("snakebest").textContent=sb?"Best: "+sb:"";
   const lb=document.getElementById("lb"), rows=FK.board();
   lb.innerHTML=rows.length?"":"<li>No players yet. Sign in and win a game.</li>";
   rows.forEach(([name,c],i)=>{const li=document.createElement("li");li.textContent=(i+1)+". "+name;const sp=document.createElement("span");sp.textContent=c+" coins";li.appendChild(sp);lb.appendChild(li)});
 }
 
-signin.onclick=()=>{ nameInput.value=""; dlg.showModal(); nameInput.focus(); };
+const pwInput=document.getElementById("pw"), authErr=document.getElementById("autherr");
+function newSalt(){ return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))); }
+async function hashPw(pw,salt){
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:100000,hash:"SHA-256"},key,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+function finishSignIn(n){ store("player-name",n); FK.add(0); pwInput.value=""; dlg.close(); refresh(); }
+async function auth(create){
+  const n=nameInput.value.trim(), pw=pwInput.value, k=n.toLowerCase();
+  authErr.textContent="";
+  if(!n||!pw){ authErr.textContent="Enter a name and a password."; return; }
+  if(!window.crypto||!crypto.subtle){ authErr.textContent="This browser can’t protect passwords here."; return; }
+  const all=FK.get("fk-accounts",{}), acc=all[k];
+  if(create){
+    if(acc){ authErr.textContent="That name is taken on this device. Try signing in."; return; }
+    if(pw.length<6){ authErr.textContent="Use a password with at least 6 characters."; return; }
+    const salt=newSalt();
+    all[k]={name:n,salt,hash:await hashPw(pw,salt)};
+    FK.set("fk-accounts",all);
+    finishSignIn(n);
+  }else{
+    if(!acc){ authErr.textContent="No account with that name on this device. Choose Create account."; return; }
+    if(await hashPw(pw,acc.salt)!==acc.hash){ authErr.textContent="Wrong password."; return; }
+    finishSignIn(acc.name);
+  }
+}
+signin.onclick=()=>{ nameInput.value=""; pwInput.value=""; authErr.textContent=""; dlg.showModal(); nameInput.focus(); };
+document.getElementById("authform").onsubmit=e=>{ e.preventDefault(); auth(false); };
+document.getElementById("create").onclick=()=>auth(true);
 document.getElementById("cancel").onclick=()=>dlg.close();
-document.getElementById("save").onclick=()=>{
-  const n=nameInput.value.trim();
-  if(!n) return;
-  store("player-name",n); FK.add(0); dlg.close(); refresh();
-};
-nameInput.addEventListener("keydown",e=>{ if(e.key==="Enter") document.getElementById("save").click(); });
 signout.onclick=()=>{ store("player-name",null); refresh(); };
 refresh();
 
