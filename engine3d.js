@@ -26,6 +26,12 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 const ord=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
 
 /* ---------- controls ---------- */
+// Block double-tap and pinch zoom on phones so quick tapping never zooms the game.
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+let lastTouchEnd=0;
+document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTouchEnd<350&&!(e.target.closest&&e.target.closest(".panel")))e.preventDefault();lastTouchEnd=now},{passive:false});
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 const keys={};const touch={x:0,z:0,act:false};
 let tapSide=0,taps=0,jumps=0;
 addEventListener("keydown",e=>{

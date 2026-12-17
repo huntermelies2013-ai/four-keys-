@@ -72,3 +72,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:2.2e
 .rules{margin:0;padding-left:1.2em}.rules li{margin-bottom:4px}
 .tapopt{display:flex;gap:8px;align-items:center;margin:10px 0 2px;cursor:pointer;color:var(--text)}
 .tapopt input{width:auto;accent-color:var(--ice)}
+
+/* Stop phones from zooming in when buttons are tapped quickly */
+html,body,button,a,canvas,.ui,.stage,input{touch-action:manipulation}
+#game,#game canvas,.joy,.tappad button,.actbtn{touch-action:none}
+button{-webkit-tap-highlight-color:transparent}
