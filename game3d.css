@@ -1,0 +1,49 @@
+:root{--bg:#0b1020;--panel:#121a33;--line:#25305a;--text:#eef2ff;--muted:#9aa7cf;--ice:#8ab4ff;--coral:#ff7a59;--gold:#ffc857}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-user-select:none;user-select:none}
+#game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+.ui{position:absolute;inset:0;pointer-events:none}
+.hidden{display:none!important}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.back,.coins,.board,.timer{background:rgba(14,21,48,.82);border:1px solid var(--line);border-radius:10px;backdrop-filter:blur(4px)}
+.back{pointer-events:auto;color:var(--text);text-decoration:none;font-weight:500;padding:6px 12px}
+.back:hover{border-color:var(--ice)}
+.coins{padding:6px 12px;font-weight:700;color:var(--gold)}
+.board{list-style:none;margin:0;padding:8px 12px;min-width:190px}
+.board li{display:flex;align-items:center;gap:8px;padding:1px 0}
+.board li.me{font-weight:700}
+.board li.dim{opacity:.45}
+.board .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.board .val{font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.timer{padding:4px 16px;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.banner{position:absolute;top:28%;left:50%;transform:translateX(-50%);font-size:clamp(1.6rem,6vw,3rem);font-weight:700;text-align:center;text-shadow:0 3px 18px rgba(0,0,0,.8);white-space:nowrap}
+.panel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,460px);max-height:92vh;overflow:auto;background:rgba(14,21,48,.94);border:1px solid var(--line);border-radius:16px;padding:24px 26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);-webkit-user-select:text;user-select:text}
+.panel h1{margin:0 0 8px;font-size:2rem;line-height:1.1;letter-spacing:-.01em}
+.panel h2{margin:20px 0 4px;font-size:1.15rem}
+.panel p{margin:0 0 10px}
+.panel .keys{color:var(--ice)}
+.panel .muted{color:var(--muted);font-size:.95rem}
+.panel .err{color:#ff9b85;min-height:1.4em;margin:8px 0 0}
+.panel .earn{color:var(--gold);font-weight:700;font-size:1.1rem;margin-top:12px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.join{display:flex;gap:10px;margin-top:10px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#1b2850;color:var(--text);padding:8px 18px}
+button:hover{border-color:var(--ice)}
+button.solid{background:var(--ice);border-color:var(--ice);color:#0b1020}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+input{font:inherit;font-weight:700;letter-spacing:.15em;text-transform:uppercase;width:8.5em;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#0e1530;color:var(--text)}
+.code{font-size:2.8rem;font-weight:700;letter-spacing:.22em;color:var(--gold);line-height:1.1;margin-bottom:8px}
+.slots{list-style:none;padding:0;margin:12px 0 0}
+.slots li{display:flex;align-items:center;gap:10px;padding:7px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:#101836}
+.slots li.empty{color:var(--muted)}
+.slots li.me{border-color:var(--ice)}
+.slots .val{margin-left:auto;color:var(--muted)}
+.joy,.actbtn{display:none;pointer-events:auto;touch-action:none}
+.ui.playing .joy,.ui.playing .actbtn{display:block}
+.joy{position:absolute;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:rgba(138,180,255,.14);border:2px solid rgba(138,180,255,.4)}
+.knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(138,180,255,.65)}
+.actbtn{position:absolute;right:26px;bottom:38px;width:100px;height:100px;border-radius:50%;background:rgba(255,122,89,.8);border-color:transparent;color:#0b1020;font-size:1.05rem}
+@media (max-width:600px){.board{min-width:0;font-size:.85rem}.timer{font-size:1.15rem}}

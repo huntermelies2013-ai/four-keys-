@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Blaster Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game3d.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="shared.js"></script>
+</head>
+<body>
+<div id="game"></div>
+<script type="module">
+import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,makeEnvironment,addRocks,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,lerpAngle,norm} from "./engine3d.js";
+const H=15,SPEED=7.5,CR=.6,DUR=90,WIN=10,BSP=24;
+const PIL=[[0,0,1.8],[-6.5,0,1.1],[6.5,0,1.1],[0,-7,1.1],[0,7,1.1],[-10,-10,1],[10,10,1],[-10,10,1],[10,-10,1]];
+const SP=[[-12.5,-12.5],[12.5,12.5],[-12.5,12.5],[12.5,-12.5]];
+const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+function angDiff(a,b){return Math.abs(((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI)}
+function assist(s,i,ry){
+  const e=s.e[i];let best=ry,bd=.6;
+  s.e.forEach((o,j)=>{if(j===i||o.dead>0)return;const dx=o.x-e.x,dz=o.z-e.z,d=Math.hypot(dx,dz);if(d>22)return;const a=Math.atan2(dx,dz),df=angDiff(ry,a);if(df<bd){bd=df;best=a}});
+  return best;
+}
+function respawn(s,e){
+  let best=SP[0],bs=-1;
+  for(const p of SP){const d=Math.min(...s.e.filter(o=>o!==e&&o.dead<=0).map(o=>Math.hypot(o.x-p[0],o.z-p[1])),99);if(d>bs){bs=d;best=p}}
+  e.x=best[0];e.z=best[1];e.vx=e.vz=0;e.hp=3;e.inv=1.5;e.dead=0;
+}
+
+startGame({
+  id:"blaster",title:"Blaster Arena",maxPlayers:4,online:true,actLabel:"Fire",
+  howTo:"Run around the arena and blast your rivals. Three hits knocks someone out, and they come back a moment later. Most knockouts after 90 seconds wins, or be the first to 10.",
+  controls:"Move with W A S D or the arrow keys. Press Space to fire. Shots lock onto rivals in front of you.",
+  setup(ctx){
+    const env=makeEnvironment(ctx,{sky:0x16224a});
+    addRocks(ctx,26,{rMin:27,rMax:64,yMin:-20,yMax:3,top:0x8ab4ff});
+    return env;
+  },
+  init(players){return{t:0,over:false,nid:1,b:[],e:players.map((p,i)=>({x:SP[i][0],z:SP[i][1],ry:Math.atan2(-SP[i][0],-SP[i][1]),vx:0,vz:0,stun:0,dash:0,cd:0,hp:3,kills:0,deaths:0,dead:0,inv:2,ft:0,la:0,hf:0,think:0,sd:1}))}},
+  step(s,dt,ins){
+    s.t+=dt;
+    if(s.t>=3+DUR||s.e.some(e=>e.kills>=WIN)){s.over=true;return}
+    s.e.forEach((e,i)=>{
+      if(e.hf>0)e.hf-=dt;
+      if(e.dead>0){e.dead-=dt;if(e.dead<=0)respawn(s,e);return}
+      const inp=s.t<3?ZERO:ins[i];
+      steer(e,inp,dt,{speed:SPEED,control:11});
+      if(e.ft>0){e.ft-=dt;e.ry=e.la}
+      if(e.inv>0)e.inv-=dt;
+      PIL.forEach(p=>pushOutCircle(e,p[0],p[1],p[2],CR));clampBox(e,H,CR);
+      if(inp.act&&e.cd<=0){
+        const a=typeof inp.aim==="number"?inp.aim:assist(s,i,e.ry);
+        e.la=a;e.ry=a;e.ft=.35;e.cd=.3;
+        const dx=Math.sin(a),dz=Math.cos(a);
+        s.b.push({id:s.nid++,x:e.x+dx*.9,z:e.z+dz*.9,vx:dx*BSP,vz:dz*BSP,o:i,l:1.1});
+      }
+    });
+    collideChars(s.e.filter(e=>e.dead<=0),CR);
+    s.b=s.b.filter(b=>{
+      b.x+=b.vx*dt;b.z+=b.vz*dt;b.l-=dt;
+      if(b.l<=0||Math.abs(b.x)>H||Math.abs(b.z)>H)return false;
+      if(PIL.some(p=>Math.hypot(b.x-p[0],b.z-p[1])<p[2]))return false;
+      for(const [j,e] of s.e.entries()){
+        if(j===b.o||e.dead>0||Math.hypot(b.x-e.x,b.z-e.z)>.8)continue;
+        if(e.inv<=0){
+          e.hp--;e.hf=.15;e.stun=.12;e.vx+=b.vx/BSP*7;e.vz+=b.vz/BSP*7;
+          if(e.hp<=0){e.dead=2.5;e.deaths++;s.e[b.o].kills++}
+        }
+        return false;
+      }
+      return true;
+    });
+  },
+  bot(s,i){
+    const e=s.e[i];if(s.t<3||e.dead>0)return ZERO;
+    let t=null,td=1e9;s.e.forEach((o,j)=>{if(j!==i&&o.dead<=0){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<td){td=d;t=o}}});
+    if(!t)return ZERO;
+    e.think-=1/60;if(e.think<=0){e.think=1.2+Math.random()*1.6;e.sd=Math.random()<.5?1:-1}
+    const dx=(t.x-e.x)/td,dz=(t.z-e.z)/td;let x,z;
+    if(e.hp===1&&td<8){x=-dx;z=-dz}
+    else if(td>10){x=dx;z=dz}
+    else if(td<5){x=-dx-dz*e.sd*.5;z=-dz+dx*e.sd*.5}
+    else{x=-dz*e.sd+dx*.2;z=dx*e.sd+dz*.2}
+    [x,z]=norm(x,z);[x,z]=avoidPillars(e,x,z,PIL);
+    const aim=Math.atan2(t.x+t.vx*.18-e.x,t.z+t.vz*.18-e.z)+(Math.random()-.5)*.2;
+    const clear=!blockedBy(e.x,e.z,t.x,t.z,PIL);
+    return{x,z,act:clear&&td<17&&Math.random()<.07,aim};
+  },
+  focus(s,me){const e=s.e[me],c=v=>Math.max(-H+6,Math.min(H-6,v));return{x:c(e.x),z:c(e.z)}},
+  hud(s,me){
+    const e=s.e[me];
+    return{
+      rows:s.e.map((o,i)=>({slot:i,text:o.kills+" KO",dim:o.dead>0})).sort((a,b)=>parseInt(b.text)-parseInt(a.text)),
+      timer:fmt(s.t<3?DUR:3+DUR-s.t),
+      banner:s.t<3?String(Math.ceil(3-s.t)):s.t<3.7?"Go!":e.dead>0?"Knocked out! Back in "+Math.ceil(e.dead):""
+    };
+  },
+  results(s){return s.e.map((e,i)=>i).sort((a,b)=>s.e[b].kills-s.e[a].kills||s.e[a].deaths-s.e[b].deaths)},
+  resultText(s,i){return s.e[i].kills+" KOs"},
+  reward(s,me,rank){return Math.min(25,s.e[me].kills*3)+(rank===0?10:0)},
+  createView(ctx,players){
+    const g=ctx.match;
+    const cv=document.createElement("canvas");cv.width=cv.height=512;const x=cv.getContext("2d");
+    x.fillStyle="#1c2b5c";x.fillRect(0,0,512,512);
+    x.strokeStyle="rgba(61,220,151,.28)";x.lineWidth=2;
+    for(let a=0;a<=512;a+=32){x.beginPath();x.moveTo(a,0);x.lineTo(a,512);x.moveTo(0,a);x.lineTo(512,a);x.stroke()}
+    x.strokeStyle="rgba(255,122,89,.5)";x.lineWidth=6;x.beginPath();x.arc(256,256,90,0,7);x.stroke();
+    const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+    const side=new THREE.MeshStandardMaterial({color:0x1a2552});
+    const floor=new THREE.Mesh(new THREE.BoxGeometry(H*2,1,H*2),[side,side,new THREE.MeshStandardMaterial({map:tex,roughness:.85}),side,side,side]);
+    floor.position.y=-.5;floor.receiveShadow=true;g.add(floor);
+    const base=new THREE.Mesh(new THREE.ConeGeometry(H*1.3,16,4),new THREE.MeshStandardMaterial({color:0x2c2559,flatShading:true}));
+    base.rotation.set(Math.PI,Math.PI/4,0);base.position.y=-9;g.add(base);
+    const wallM=new THREE.MeshStandardMaterial({color:0x3ddc97,emissive:0x1f9e66,emissiveIntensity:.9});
+    [[0,-H,H*2+.6,.4],[0,H,H*2+.6,.4],[-H,0,.4,H*2],[H,0,.4,H*2]].forEach(([px,pz,sx,sz])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,1,sz),wallM);m.position.set(px,.5,pz);m.castShadow=true;g.add(m)});
+    const pilM=new THREE.MeshStandardMaterial({color:0x2f3c80,roughness:.5}),bandM=new THREE.MeshStandardMaterial({color:0x3ddc97,emissive:0x1f9e66,emissiveIntensity:1});
+    PIL.forEach(p=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(p[2],p[2],2.2,8),pilM);m.position.set(p[0],1.1,p[1]);m.castShadow=m.receiveShadow=true;const b=new THREE.Mesh(new THREE.CylinderGeometry(p[2]*1.04,p[2]*1.04,.18,8),bandM);b.position.set(p[0],1.7,p[1]);g.add(m,b)});
+    const gunG=new THREE.BoxGeometry(.16,.18,.62),gunM=new THREE.MeshStandardMaterial({color:0x1a2040,metalness:.4,roughness:.4});
+    const pipG=new THREE.SphereGeometry(.1,10,8);
+    const chars=players.map((p,i)=>{
+      const c=makeCharacter(COLORS[i],p.name);
+      const gun=new THREE.Mesh(gunG,gunM);gun.position.set(.6,1.05,.45);gun.castShadow=true;c.inner.add(gun);
+      const tip=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),new THREE.MeshBasicMaterial({color:COLORS[i]}));tip.position.set(.6,1.05,.78);c.inner.add(tip);
+      c.pips=[0,1,2].map(k=>{const m=new THREE.Mesh(pipG,new THREE.MeshBasicMaterial({color:0x3ddc97}));m.position.set((k-1)*.3,2.25,0);c.g.add(m);return m});
+      g.add(c.g);return c;
+    });
+    const bulletG=new THREE.SphereGeometry(.2,12,8);
+    const bulletM=COLORS.map(col=>new THREE.MeshBasicMaterial({color:new THREE.Color(col).lerp(new THREE.Color(0xffffff),.3)}));
+    return{chars,bullets:new Map(),bulletG,bulletM};
+  },
+  render(ctx,s,dt,v){
+    const k=1-Math.exp(-(ctx.client?14:40)*dt),now=performance.now()/1000;
+    s.e.forEach((e,i)=>{
+      const c=v.chars[i],p=c.g.position;
+      if(e.dead>0){c.g.visible=false;p.set(e.x,0,e.z);return}
+      c.g.visible=!(e.inv>0&&Math.floor(now*10)%2);
+      p.x+=(e.x-p.x)*k;p.z+=(e.z-p.z)*k;
+      c.g.rotation.y=lerpAngle(c.g.rotation.y,e.ry,Math.min(1,k*1.5));
+      animateCharacter(c,Math.hypot(e.vx,e.vz),dt);
+      c.mat.emissive.setHex(e.hf>0?0xffffff:0x000000);c.mat.emissiveIntensity=e.hf>0?.6:0;
+      c.pips.forEach((m,n)=>{m.visible=n<e.hp;m.material.color.setHex(e.hp===1?0xff7a59:0x3ddc97)});
+    });
+    const seen=new Set();
+    for(const b of s.b){
+      seen.add(b.id);let m=v.bullets.get(b.id);
+      if(!m){m=new THREE.Mesh(v.bulletG,v.bulletM[b.o]);m.scale.set(1,1,2.2);ctx.match.add(m);v.bullets.set(b.id,m);m.position.set(b.x,1.05,b.z)}
+      m.position.x+=(b.x-m.position.x)*Math.min(1,k*2);m.position.z+=(b.z-m.position.z)*Math.min(1,k*2);m.position.y=1.05;
+      m.rotation.y=Math.atan2(b.vx,b.vz);
+    }
+    for(const [id,m] of v.bullets)if(!seen.has(id)){ctx.match.remove(m);v.bullets.delete(id)}
+  }
+});
+</script>
+</body>
+</html>

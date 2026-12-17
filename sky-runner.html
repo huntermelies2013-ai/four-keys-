@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Sky Runner</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game3d.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="shared.js"></script>
+</head>
+<body>
+<div id="game"></div>
+<script type="module">
+import {startGame,THREE,COLORS,makeCharacter,animateCharacter,makeEnvironment,makeCoin} from "./engine3d.js";
+const LANE=2.4,GRAV=28,JV=9.8,TILE=4,POOL=48;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function gen(s){
+  while(s.nz<s.z+160){
+    const r=Math.random(),z=s.nz,gapExtra=s.sp*.25;
+    if(r<.17){
+      const z0=Math.ceil(z/TILE)*TILE;s.gaps.push([z0,z0+TILE]);
+      const l=pick([-1,0,1]);[[z0-.5,1.6],[z0+2,2.8],[z0+4.5,1.6]].forEach(([cz,y])=>s.it.push({id:s.nid++,k:"c",l,z:cz,y}));
+      s.nz=z0+TILE+12+Math.random()*4+gapExtra;
+    }else if(r<.5){
+      const lanes=shuffle([-1,0,1]).slice(0,Math.random()<.45?1:2);
+      lanes.forEach(l=>s.it.push({id:s.nid++,k:"t",l,z}));
+      const free=[-1,0,1].filter(l=>!lanes.includes(l));
+      if(Math.random()<.6){const l=pick(free);[-3,0,3].forEach(d=>s.it.push({id:s.nid++,k:"c",l,z:z+d,y:.9}))}
+      s.nz=z+11+Math.random()*6+gapExtra;
+    }else if(r<.75){
+      const lanes=Math.random()<.5?[-1,0,1]:shuffle([-1,0,1]).slice(0,2);
+      lanes.forEach(l=>s.it.push({id:s.nid++,k:"l",l,z}));
+      s.it.push({id:s.nid++,k:"c",l:pick(lanes),z,y:2.4});
+      s.nz=z+11+Math.random()*5+gapExtra;
+    }else{
+      const l=pick([-1,0,1]);for(let n=0;n<5;n++)s.it.push({id:s.nid++,k:"c",l,z:z+n*2,y:.9});
+      s.nz=z+14+gapExtra;
+    }
+  }
+}
+const best=()=>{try{return+localStorage.getItem("runner-best")||0}catch(e){return 0}};
+
+startGame({
+  id:"runner",title:"Sky Runner",maxPlayers:1,online:false,actLabel:"Jump",
+  howTo:"Race along a path floating in the sky. Switch lanes to dodge tall blocks, jump over low walls and gaps, and grab coins on the way. It keeps getting faster.",
+  controls:"Press A and D (or the arrow keys) to switch lanes. Press W or Space to jump.",
+  idleCam:{r:13,y:6,z:-14},
+  setup(ctx){
+    const env=makeEnvironment(ctx,{sky:0x26306e,fogNear:45,fogFar:150});
+    const cloudM=new THREE.MeshStandardMaterial({color:0xdfe7ff,roughness:1,transparent:true,opacity:.85});
+    const rockM=new THREE.MeshStandardMaterial({color:0x37306e,flatShading:true}),grassM=new THREE.MeshStandardMaterial({color:0x3ddc97,flatShading:true});
+    const deco=[];
+    for(let i=0;i<46;i++){
+      const g=new THREE.Group();
+      if(i%2){for(let n=0;n<3;n++){const m=new THREE.Mesh(new THREE.SphereGeometry(1.4+Math.random()*1.6,14,10),cloudM);m.position.set(n*1.8-1.8,Math.random()*.6,Math.random()-.5);m.scale.y=.6;g.add(m)}}
+      else{const r=1+Math.random()*2.5;const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*2.4,6),rockM);m.rotation.x=Math.PI;m.position.y=-r*1.2;const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,r*.3,6),grassM);g.add(m,c)}
+      const side=Math.random()<.5?-1:1;g.position.set(side*(9+Math.random()*26),-12+Math.random()*20,-Math.random()*170);
+      ctx.scene.add(g);deco.push(g);
+    }
+    env.deco=deco;return env;
+  },
+  init(){const s={t:0,over:false,z:0,x:0,lane:0,y:0,vy:0,sp:12,coins:0,cause:"",fall:false,it:[],gaps:[],nz:34,nid:1,pix:0,pj:false};gen(s);return s},
+  step(s,dt,ins){
+    s.t+=dt;if(s.t<2)return;
+    const inp=ins[0];
+    const ix=inp.x>.5?1:inp.x<-.5?-1:0;
+    if(ix&&ix!==s.pix)s.lane=Math.max(-1,Math.min(1,s.lane+ix));s.pix=ix;
+    const overGap=s.gaps.some(g=>s.z>g[0]+.35&&s.z<g[1]-.35);
+    const j=inp.act||inp.z<-.5;
+    if(j&&!s.pj&&!s.fall&&!overGap&&s.y<=.001)s.vy=JV;
+    s.pj=j;
+    s.sp=Math.min(30,12+(s.t-2)*.22);
+    s.z+=s.sp*dt;
+    s.x+=(s.lane*LANE-s.x)*Math.min(1,14*dt);
+    s.vy-=GRAV*dt;s.y+=s.vy*dt;
+    if(overGap&&s.y<-.3)s.fall=true;
+    if(!s.fall&&s.y<0){s.y=0;s.vy=0}
+    if(s.fall&&s.y<-7){s.over=true;s.cause="fell";return}
+    for(const it of s.it){
+      const dz=it.z-s.z;if(Math.abs(dz)>1.2)continue;
+      const dx=Math.abs(it.l*LANE-s.x);
+      if(it.k==="c"){if(!it.got&&Math.abs(dz)<.9&&dx<1.1&&Math.abs(s.y+.9-it.y)<1.3){it.got=true;s.coins++}}
+      else if(dx<1.15&&Math.abs(dz)<.7&&(it.k==="t"||s.y<.95)){s.over=true;s.cause="crash";return}
+    }
+    s.it=s.it.filter(it=>!it.got&&it.z>s.z-10);
+    s.gaps=s.gaps.filter(g=>g[1]>s.z-30);
+    gen(s);
+  },
+  bot(){return{x:0,z:0,act:false}},
+  focus(s){return{x:s.x,y:0,z:-s.z}},
+  camera(ctx,s,me,dt){
+    const c=ctx.camera,k=1-Math.exp(-6*dt);
+    c.position.x+=(s.x*.55-c.position.x)*k;
+    c.position.y+=((4.8+Math.max(-3,s.y)*.35)-c.position.y)*k;
+    c.position.z=-s.z+9;
+    c.lookAt(s.x*.75,1.3+Math.max(-3,s.y)*.2,-s.z-8);
+    ctx.look.set(s.x,0,-s.z);
+  },
+  hud(s){
+    return{rows:[{slot:0,text:Math.floor(s.z)+" m"}],timer:"Coins grabbed: "+s.coins,
+      banner:s.t<1.2?"Ready…":s.t<2?"Go!":""};
+  },
+  results(){return[0]},
+  summary(s){
+    const m=Math.floor(s.z),b=Math.max(best(),m);
+    try{localStorage.setItem("runner-best",b)}catch(e){}
+    return{title:s.cause==="fell"?"You fell off!":"You crashed!",lines:["Distance: "+m+" m","Coins grabbed: "+s.coins,m>=b&&m>0?"New best distance!":"Best distance: "+b+" m"]};
+  },
+  reward(s){return Math.min(30,s.coins)},
+  createView(ctx,players){
+    const g=ctx.match;
+    const W=LANE*3+1.6;
+    const tm=[new THREE.MeshStandardMaterial({color:0x2f4489,roughness:.7}),new THREE.MeshStandardMaterial({color:0x34509b,roughness:.7})];
+    const lineM=new THREE.MeshStandardMaterial({color:0x8ab4ff,emissive:0x5a86e0,emissiveIntensity:.8});
+    const edgeM=new THREE.MeshStandardMaterial({color:0xff7a59,emissive:0xff5a35,emissiveIntensity:1.1});
+    const tileG=new THREE.BoxGeometry(W,1.2,TILE-.08),lineG=new THREE.BoxGeometry(.08,.02,TILE-.4),edgeG=new THREE.BoxGeometry(.22,.3,TILE-.08);
+    const under=new THREE.ConeGeometry(W*.42,4,6);const underM=new THREE.MeshStandardMaterial({color:0x2c2559,flatShading:true});
+    const tiles=[];
+    for(let i=0;i<POOL;i++){
+      const t=new THREE.Group(),b=new THREE.Mesh(tileG,tm[0]);b.receiveShadow=true;t.add(b);
+      [-LANE/2,LANE/2].forEach(x=>{const l=new THREE.Mesh(lineG,lineM);l.position.set(x,.61,0);t.add(l)});
+      [-W/2,W/2].forEach(x=>{const e=new THREE.Mesh(edgeG,edgeM);e.position.set(x,.7,0);t.add(e)});
+      const u=new THREE.Mesh(under,underM);u.rotation.x=Math.PI;u.position.y=-2.6;t.add(u);
+      t.userData.b=b;g.add(t);tiles.push(t);
+    }
+    const tallG=new THREE.BoxGeometry(1.9,2.6,1.1),tallM=new THREE.MeshStandardMaterial({color:0xff7a59,roughness:.4,emissive:0x5a1a08});
+    const capG=new THREE.BoxGeometry(1.96,.14,1.16),capM=new THREE.MeshStandardMaterial({color:0xffd9c9,emissive:0xff9a7a,emissiveIntensity:.8});
+    const lowG=new THREE.BoxGeometry(2.1,.9,.45),lowM=new THREE.MeshStandardMaterial({color:0xffc857,roughness:.35,emissive:0x4a3000});
+    const c=makeCharacter(COLORS[1],players[0].name);c.label.visible=false;c.shadow.visible=false;g.add(c.g);
+    return{tiles,tm,items:new Map(),c,tallG,tallM,capG,capM,lowG,lowM};
+  },
+  render(ctx,s,dt,v){
+    const k0=Math.floor(s.z/TILE)-4;
+    for(let n=0;n<POOL;n++){
+      const k=k0+n,t=v.tiles[((k%POOL)+POOL)%POOL];
+      t.position.set(0,-.6,-(k*TILE+TILE/2));
+      t.visible=!s.gaps.some(gp=>k*TILE>=gp[0]&&k*TILE<gp[1]);
+      t.userData.b.material=v.tm[((k%2)+2)%2];
+    }
+    const seen=new Set(),now=performance.now()/1000;
+    for(const it of s.it){
+      seen.add(it.id);let m=v.items.get(it.id);
+      if(!m){
+        if(it.k==="c")m=makeCoin(false);
+        else if(it.k==="t"){m=new THREE.Group();const b=new THREE.Mesh(v.tallG,v.tallM);b.position.y=1.3;b.castShadow=true;const cp=new THREE.Mesh(v.capG,v.capM);cp.position.y=2.6;m.add(b,cp)}
+        else{m=new THREE.Group();const b=new THREE.Mesh(v.lowG,v.lowM);b.position.y=.45;b.castShadow=true;m.add(b)}
+        ctx.match.add(m);v.items.set(it.id,m);
+      }
+      m.position.set(it.l*LANE,it.k==="c"?it.y+Math.sin(now*4+it.id)*.1:0,-it.z);
+      if(it.k==="c")m.rotation.y=now*4+it.id;
+    }
+    for(const [id,m] of v.items)if(!seen.has(id)){ctx.match.remove(m);v.items.delete(id)}
+    const c=v.c;c.g.position.set(s.x,s.y,-s.z);c.g.rotation.y=Math.PI+(s.lane*LANE-s.x)*-.12;
+    animateCharacter(c,s.t<2||s.over?0:s.sp*.45,dt,s.y>.05);
+    for(const d of ctx.env.deco)if(d.position.z>-s.z+20)d.position.z-=190;
+  }
+});
+</script>
+</body>
+</html>

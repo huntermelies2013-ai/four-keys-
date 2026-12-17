@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Sumo Smash</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game3d.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="shared.js"></script>
+</head>
+<body>
+<div id="game"></div>
+<script type="module">
+import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,makeEnvironment,addRocks,steer,collideChars,lerpAngle,norm} from "./engine3d.js";
+const R0=13,RMIN=5.5,SPEED=7.5,CR=.62;
+const spawn=i=>{const a=Math.PI/4+i*Math.PI/2;return{x:Math.sin(a)*7,z:Math.cos(a)*7,ry:a+Math.PI}};
+
+startGame({
+  id:"sumo",title:"Sumo Smash",maxPlayers:4,online:true,actLabel:"Dash",
+  howTo:"Shove everyone off the floating platform. Dash into players to send them flying. The platform shrinks as the round goes on, and the last one standing wins.",
+  controls:"Move with W A S D or the arrow keys. Press Space to dash.",
+  setup(ctx){
+    const env=makeEnvironment(ctx,{sky:0x1d1d50});
+    addRocks(ctx,28,{rMin:24,rMax:62,yMin:-20,yMax:3});
+    return env;
+  },
+  init(players){return{t:0,R:R0,over:false,out:[],e:players.map((p,i)=>({...spawn(i),y:0,vx:0,vz:0,vy:0,stun:0,dash:0,cd:0,hit:false,alive:true}))}},
+  step(s,dt,ins){
+    s.t+=dt;
+    if(s.t>15)s.R=Math.max(RMIN,R0-(s.t-15)*.17);
+    s.e.forEach((e,i)=>{
+      if(!e.alive){e.vy-=30*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;e.z+=e.vz*dt;return}
+      const inp=s.t<3?ZERO:ins[i];
+      if(inp.act&&e.cd<=0&&e.stun<=0){e.dash=.22;e.cd=1.1;e.hit=false;e.vx=Math.sin(e.ry)*19;e.vz=Math.cos(e.ry)*19}
+      steer(e,inp,dt,{speed:SPEED,control:9});
+    });
+    collideChars(s.e.filter(e=>e.alive),CR,(a,b,nx,nz)=>{
+      if(a.dash>0&&!a.hit){b.vx+=nx*16;b.vz+=nz*16;b.stun=.55;a.hit=true;a.dash=0;a.vx*=.25;a.vz*=.25}
+      if(b.dash>0&&!b.hit){a.vx-=nx*16;a.vz-=nz*16;a.stun=.55;b.hit=true;b.dash=0;b.vx*=.25;b.vz*=.25}
+    });
+    s.e.forEach((e,i)=>{if(e.alive&&Math.hypot(e.x,e.z)>s.R+.35){e.alive=false;e.vy=3;s.out.push(i)}});
+    if(s.e.filter(e=>e.alive).length<=1||s.t>150)s.over=true;
+  },
+  bot(s,i){
+    const e=s.e[i];if(!e.alive||s.t<3)return ZERO;
+    let best=null,bd=1e9;
+    s.e.forEach((o,j)=>{if(j!==i&&o.alive){const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<bd){bd=d;best=o}}});
+    let x=0,z=0;if(best){x=(best.x-e.x)/bd;z=(best.z-e.z)/bd}
+    const r=Math.hypot(e.x,e.z),safe=s.R-2.8;
+    if(r>safe&&r>0){const w=(r-safe)*2.2;x-=e.x/r*w;z-=e.z/r*w}
+    [x,z]=norm(x,z);
+    let act=false;
+    if(best&&bd<4.2&&e.cd<=0){const dot=(Math.sin(e.ry)*(best.x-e.x)+Math.cos(e.ry)*(best.z-e.z))/bd;if(dot>.85&&Math.random()<.07)act=true}
+    return{x,z,act};
+  },
+  focus(s,me){const e=s.e[me];return e.alive?{x:e.x,z:e.z}:{x:0,z:0}},
+  hud(s,me){
+    const e=s.e[me];
+    return{
+      rows:s.e.map((o,i)=>({slot:i,text:o.alive?"In":"Out",dim:!o.alive})),
+      timer:s.t<15?"Shrinks in "+Math.ceil(15-s.t):"Shrinking!",
+      banner:s.t<3?String(Math.ceil(3-s.t)):s.t<3.7?"Go!":!e.alive?"You're out! Watching the rest":""
+    };
+  },
+  results(s){return[...s.e.map((e,i)=>i).filter(i=>s.e[i].alive),...s.out.slice().reverse()]},
+  resultText(s,i){return s.e[i].alive?"Last one standing":"Knocked out"},
+  reward(s,me,rank){return[25,10,5,0][rank]||0},
+  createView(ctx,players){
+    const g=ctx.match,plat=new THREE.Group();
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(R0,R0*.94,1.2,80),new THREE.MeshStandardMaterial({color:0x2f4489,roughness:.75}));
+    top.position.y=-.6;top.receiveShadow=true;plat.add(top);
+    [[2.2,3],[5.5,6.2],[8.8,9.4]].forEach(([a,b])=>{const r=new THREE.Mesh(new THREE.RingGeometry(a,b,80),new THREE.MeshStandardMaterial({color:0x3a55a8,roughness:.8}));r.rotation.x=-Math.PI/2;r.position.y=.012;r.receiveShadow=true;plat.add(r)});
+    const edge=new THREE.Mesh(new THREE.TorusGeometry(R0,.18,10,128),new THREE.MeshStandardMaterial({color:0xff7a59,emissive:0xff5a35,emissiveIntensity:1.4}));
+    edge.rotation.x=Math.PI/2;edge.position.y=.03;plat.add(edge);
+    const rock=new THREE.Mesh(new THREE.ConeGeometry(R0*.92,15,10),new THREE.MeshStandardMaterial({color:0x2c2559,roughness:.95,flatShading:true}));
+    rock.rotation.x=Math.PI;rock.position.y=-8.7;plat.add(rock);
+    const glow=new THREE.PointLight(0xff7a59,40,30);glow.position.set(0,-4,0);plat.add(glow);
+    g.add(plat);
+    const chars=players.map((p,i)=>{const c=makeCharacter(COLORS[i],p.name);g.add(c.g);return c});
+    return{plat,chars};
+  },
+  render(ctx,s,dt,v){
+    const sc=s.R/R0;v.plat.scale.set(sc,1,sc);
+    const k=1-Math.exp(-(ctx.client?14:40)*dt),now=performance.now();
+    s.e.forEach((e,i)=>{
+      const c=v.chars[i],p=c.g.position;
+      p.x+=(e.x-p.x)*k;p.y+=(e.y-p.y)*k;p.z+=(e.z-p.z)*k;
+      c.g.rotation.y=lerpAngle(c.g.rotation.y,e.ry,k);
+      animateCharacter(c,e.alive?Math.hypot(e.vx,e.vz):0,dt);
+      c.inner.rotation.z=e.stun>0?Math.sin(now/45)*.35:e.alive?0:c.inner.rotation.z+dt*6;
+      c.inner.scale.set(1,e.dash>0?.85:1,e.dash>0?1.25:1);
+      c.shadow.visible=e.alive;c.g.visible=e.y>-45;
+    });
+  }
+});
+</script>
+</body>
+</html>
