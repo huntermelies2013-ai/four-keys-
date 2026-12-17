@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css">
+<style>
+.stage{text-align:left}
+h2{font-size:1.3rem;margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:.9rem}
+td.act{text-align:right;white-space:nowrap}
+td.act button{margin-left:6px;padding:4px 12px}
+button.danger{border-color:var(--coral);color:var(--coral)}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+input{text-align:left;width:14em}
+form{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="bar"><a href="index.html">Back to site</a><span class="coins">Admin</span></div>
+<main class="stage">
+  <h1>Admin</h1>
+  <p class="note">These tools change only the accounts saved in this browser on this device.</p>
+
+  <div id="lock">
+    <p id="locktitle"></p>
+    <form id="lockform"><input id="apw" type="password" autocomplete="current-password" aria-label="Admin password"><button class="solid">Unlock</button></form>
+    <p class="hint" id="lockmsg"></p>
+  </div>
+
+  <div id="panel" hidden>
+    <h2>Players</h2>
+    <table><thead><tr><th>Name</th><th>Coins</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <h2>Banned names</h2>
+    <ul id="banned"></ul>
+    <form id="banform"><input id="banname" maxlength="20" placeholder="Name to ban" aria-label="Name to ban"><button class="danger">Ban</button></form>
+  </div>
+</main>
+<script src="shared.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const admin=FK.get("fk-admin",null);
+$("locktitle").textContent=admin?"Enter the admin password for this device.":"No admin password on this device yet. Choose one with at least 6 characters.";
+
+$("lockform").onsubmit=async e=>{
+  e.preventDefault();
+  const pw=$("apw").value;
+  if(!window.crypto||!crypto.subtle){$("lockmsg").textContent="This browser can’t check passwords here.";return}
+  if(!admin){
+    if(pw.length<6){$("lockmsg").textContent="Use at least 6 characters.";return}
+    const salt=FK.salt();
+    FK.set("fk-admin",{salt,hash:await FK.hash(pw,salt)});
+    unlock();
+  }else if(await FK.hash(pw,admin.salt)===admin.hash) unlock();
+  else $("lockmsg").textContent="Wrong password.";
+};
+function unlock(){$("lock").hidden=true;$("panel").hidden=false;render()}
+
+function players(){
+  const c=FK.get("fk-coins",{}),a=FK.get("fk-accounts",{}),m={};
+  for(const [n,v] of Object.entries(c)) m[n.toLowerCase()]={name:n,coins:v};
+  for(const [k,v] of Object.entries(a)) if(!m[k]) m[k]={name:v.name,coins:0};
+  return Object.values(m).filter(p=>!FK.isBanned(p.name)).sort((x,y)=>y.coins-x.coins);
+}
+function wipe(name){
+  const low=name.toLowerCase(), c=FK.get("fk-coins",{});
+  for(const k of Object.keys(c)) if(k.toLowerCase()===low) delete c[k];
+  FK.set("fk-coins",c);
+  const a=FK.get("fk-accounts",{}); delete a[low]; FK.set("fk-accounts",a);
+  try{if((localStorage.getItem("player-name")||"").toLowerCase()===low)localStorage.removeItem("player-name")}catch(e){}
+}
+function del(name){
+  if(!confirm("Delete "+name+"? Their account and coins on this device will be erased, but they could make a new account."))return;
+  wipe(name);render();
+}
+function ban(name){
+  const n=name.trim(); if(!n)return;
+  if(!confirm("Ban "+n+"? Their account and coins on this device will be erased, and that name can’t be used to sign in here again."))return;
+  wipe(n);
+  const b=FK.get("fk-banned",[]); if(!b.includes(n.toLowerCase()))b.push(n.toLowerCase()); FK.set("fk-banned",b);
+  render();
+}
+function unban(k){FK.set("fk-banned",FK.get("fk-banned",[]).filter(x=>x!==k));render()}
+
+function render(){
+  const rows=$("rows"); rows.replaceChildren();
+  const list=players();
+  if(!list.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=3;td.textContent="No players on this device.";tr.append(td);rows.append(tr)}
+  list.forEach(p=>{
+    const tr=document.createElement("tr");
+    const n=document.createElement("td");n.textContent=p.name;
+    const c=document.createElement("td");c.textContent=p.coins;
+    const act=document.createElement("td");act.className="act";
+    const d=document.createElement("button");d.textContent="Delete";d.onclick=()=>del(p.name);
+    const b=document.createElement("button");b.textContent="Ban";b.className="danger";b.onclick=()=>ban(p.name);
+    act.append(d,b);tr.append(n,c,act);rows.append(tr);
+  });
+  const ul=$("banned"); ul.replaceChildren();
+  const banned=FK.get("fk-banned",[]);
+  if(!banned.length){const li=document.createElement("li");li.textContent="Nobody is banned.";ul.append(li)}
+  banned.forEach(k=>{
+    const li=document.createElement("li");const s=document.createElement("span");s.textContent=k;
+    const u=document.createElement("button");u.textContent="Unban";u.onclick=()=>unban(k);
+    li.append(s,u);ul.append(li);
+  });
+}
+$("banform").onsubmit=e=>{e.preventDefault();ban($("banname").value);$("banname").value=""};
+</script>
+</body>
+</html>

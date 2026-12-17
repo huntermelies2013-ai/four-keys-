@@ -238,7 +238,8 @@ const who=document.getElementById("who"), signin=document.getElementById("signin
 const dlg=document.getElementById("dlg"), nameInput=document.getElementById("name");
 
 function refresh(){
-  const n=load("player-name");
+  let n=load("player-name");
+  if(n&&FK.isBanned(n)){ store("player-name",null); n=null; }
   who.textContent=n?"Hi, "+n:"";
   signin.hidden=!!n;
   signout.hidden=!n;
@@ -264,6 +265,7 @@ async function auth(create){
   const n=nameInput.value.trim(), pw=pwInput.value, k=n.toLowerCase();
   authErr.textContent="";
   if(!n||!pw){ authErr.textContent="Enter a name and a password."; return; }
+  if(FK.isBanned(n)){ authErr.textContent="That name is banned on this site."; return; }
   if(!window.crypto||!crypto.subtle){ authErr.textContent="This browser can’t protect passwords here."; return; }
   const all=FK.get("fk-accounts",{}), acc=all[k];
   if(create){
