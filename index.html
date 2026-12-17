@@ -371,9 +371,9 @@ function refresh(){
   signout.hidden=!n;
   const best=load("guess-best");
   document.getElementById("best").textContent=best?"Best: "+best+" guesses":"";
-  document.getElementById("coins").textContent=n?FK.coins()+" coins":"";
+  document.getElementById("coins").textContent=n?FK.coinsLabel()+" coins":"";
   const lv=document.getElementById("lvl");lv.hidden=!n;
-  if(n){const info=FK.levelInfo(FK.xp());document.getElementById("lvlnum").textContent="Lv "+info.level;document.getElementById("lvlbar").style.width=Math.round(info.into/info.need*100)+"%";lv.title=info.into+" / "+info.need+" XP to level "+(info.level+1)}
+  if(n){const info=FK.levelInfo(FK.xp());document.getElementById("lvlnum").textContent="Lv "+FK.levelLabel();document.getElementById("lvlbar").style.width=FK.isOwner()?"100%":Math.round(info.into/info.need*100)+"%";lv.title=info.into+" / "+info.need+" XP to level "+(info.level+1)}
   const sb=load("snake-best");
   document.getElementById("snakebest").textContent=sb?"Best: "+sb:"";
   const lb=document.getElementById("lb"), rows=FK.board();

@@ -1,24 +1,32 @@
 // Shared helpers: accounts, coins, levels, cosmetics, leaderboard, bans. Saved in this browser only.
 const FK={
+  /* owner account: perks only turn on after the secret owner code is entered once on this device (admin page) */
+  OWNER:"Hunter fourkeys ceo",OWNER_SALT:"6FS9oZFWO+hj3JeULCuR8g==",OWNER_HASH:"0BsctHTdfoGk2AFYwtF+sXvD0XjecuBPZjPHKLFSzys=",
+  isOwnerName(n){return String(n||"").trim().toLowerCase()===this.OWNER.toLowerCase()},
+  ownerUnlocked(){try{return localStorage.getItem("fk-owner-ok")==="1"}catch(e){return false}},
+  isOwner(n){n=n===undefined?this.name():n;return!!n&&this.isOwnerName(n)&&this.ownerUnlocked()},
+  async unlockOwner(code){const h=await this.hash(String(code||"").trim().toUpperCase(),this.OWNER_SALT);if(h!==this.OWNER_HASH)return false;try{localStorage.setItem("fk-owner-ok","1")}catch(e){}return true},
+  levelLabel(){return this.isOwner()?"∞":String(this.level())},
+  coinsLabel(){return this.isOwner()?"∞":String(this.coins())},
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
   isBanned(n){return this.get("fk-banned",[]).includes(String(n).toLowerCase())},
   name(){let n=null;try{n=localStorage.getItem("player-name")}catch(e){}return n&&!this.isBanned(n)?n:null},
 
   /* coins */
-  coins(){const n=this.name();return n?(this.get("fk-coins",{})[n]||0):0},
+  coins(){const n=this.name();if(this.isOwner(n))return 1e9;return n?(this.get("fk-coins",{})[n]||0):0},
   add(n){const p=this.name();if(!p)return false;const c=this.get("fk-coins",{});c[p]=(c[p]||0)+n;this.set("fk-coins",c);return true},
-  spend(n){const p=this.name();if(!p)return false;const c=this.get("fk-coins",{});if((c[p]||0)<n)return false;c[p]-=n;this.set("fk-coins",c);return true},
+  spend(n){const p=this.name();if(!p)return false;if(this.isOwner(p))return true;const c=this.get("fk-coins",{});if((c[p]||0)<n)return false;c[p]-=n;this.set("fk-coins",c);return true},
 
   /* levels: each level needs a bit more XP than the last */
   xpFor(l){return 40+4*l},
   levelInfo(xp){let l=1;while(xp>=this.xpFor(l)&&l<999){xp-=this.xpFor(l);l++}return{level:l,into:xp,need:this.xpFor(l)}},
   xpOf(n){return this.get("fk-xp",{})[n]||0},
   xp(){const n=this.name();return n?this.xpOf(n):0},
-  level(){return this.levelInfo(this.xp()).level},
-  levelOf(n){return this.levelInfo(this.xpOf(n)).level},
+  level(){return this.isOwner()?999:this.levelInfo(this.xp()).level},
+  levelOf(n){return this.isOwner(n)?999:this.levelInfo(this.xpOf(n)).level},
   addXP(n){
-    const p=this.name();if(!p||n<=0)return null;
+    const p=this.name();if(!p||n<=0||this.isOwner(p))return null;
     const x=this.get("fk-xp",{}),before=this.levelInfo(x[p]||0).level;
     x[p]=(x[p]||0)+Math.round(n);this.set("fk-xp",x);
     return{before,after:this.levelInfo(x[p]).level,gained:Math.round(n)};
@@ -55,7 +63,7 @@ const FK={
   ],
   cosItem(id){return this.COS.find(c=>c.id===id)||null},
   cosData(n){const all=this.get("fk-cos",{});return all[n]||{own:[],hat:null,face:null,color:null}},
-  myCos(){const n=this.name();return n?this.cosData(n):{own:[],hat:null,face:null,color:null}},
+  myCos(){const n=this.name();if(!n)return{own:[],hat:null,face:null,color:null};const d=this.cosData(n);if(this.isOwner(n))d.own=this.COS.map(c=>c.id);return d},
   equipped(){const c=this.myCos();return{hat:c.hat||null,face:c.face||null,color:c.color||null}},
   saveCos(d){const n=this.name();if(!n)return;const all=this.get("fk-cos",{});all[n]=d;this.set("fk-cos",all)},
   buy(id){
@@ -70,7 +78,7 @@ const FK={
   unequip(type){const d=this.myCos();d[type]=null;this.saveCos(d)},
 
   /* leaderboard */
-  board(){return Object.entries(this.get("fk-coins",{})).filter(([n])=>!this.isBanned(n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,c])=>[n,c,this.levelOf(n)])},
+  board(){return Object.entries(this.get("fk-coins",{})).filter(([n])=>!this.isBanned(n)&&!this.isOwnerName(n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,c])=>[n,c,this.levelOf(n)])},
 
   /* passwords */
   salt(){return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))},
@@ -84,7 +92,7 @@ const FK={
   pop(el,t){const d=document.createElement("div");d.className="pop";d.textContent=t;el.appendChild(d);setTimeout(()=>d.remove(),1400)},
   refresh(coinsEl,noteEl){
     const n=this.name();
-    coinsEl.textContent=n?"Lv "+this.level()+"  |  "+this.coins()+" coins":"Not signed in";
+    coinsEl.textContent=n?"Lv "+this.levelLabel()+"  |  "+this.coinsLabel()+" coins":"Not signed in";
     noteEl.textContent="";
     if(n){noteEl.textContent="Playing as "+n+". Wins earn coins and XP."}
     else{const a=document.createElement("a");a.href="index.html";a.textContent="Sign in on the home page";a.style.textDecoration="underline";noteEl.append(a," to earn coins and XP.")}

@@ -40,6 +40,10 @@ form{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
     <h2>Banned names</h2>
     <ul id="banned"></ul>
     <form id="banform"><input id="banname" maxlength="20" placeholder="Name to ban" aria-label="Name to ban"><button class="danger">Ban</button></form>
+    <h2>Owner perks</h2>
+    <p class="note" id="ownerstate"></p>
+    <form id="ownerform"><input id="ownercode" type="password" autocomplete="off" placeholder="Owner code" aria-label="Owner code" style="width:14em"><button class="solid">Unlock owner perks</button></form>
+    <p class="hint" id="ownermsg"></p>
   </div>
 </main>
 <script src="shared.js"></script>
@@ -111,6 +115,9 @@ function render(){
     li.append(s,u);ul.append(li);
   });
 }
+function ownerState(){$("ownerstate").textContent=FK.ownerUnlocked()?"Owner perks are on for this device. Sign in as \""+FK.OWNER+"\" to get infinite coins, every accessory, and an infinite level. That name never shows on the leaderboard.":"Owner perks are off on this device. Enter the owner code once to turn them on for the account named \""+FK.OWNER+"\"."}
+ownerState();
+$("ownerform").onsubmit=async e=>{e.preventDefault();const ok=await FK.unlockOwner($("ownercode").value);$("ownercode").value="";$("ownermsg").textContent=ok?"Unlocked! Sign in as "+FK.OWNER+" on the home page.":"That code isn't right.";ownerState()};
 $("banform").onsubmit=e=>{e.preventDefault();ban($("banname").value);$("banname").value=""};
 </script>
 </body>

@@ -127,7 +127,7 @@ export const rand=(a,b)=>a+Math.random()*(b-a);
 /* ---------- characters and cosmetics ---------- */
 export function makeLabel(text,color){
   const c=document.createElement("canvas");c.width=256;c.height=64;const g=c.getContext("2d");
-  g.font="700 30px 'Space Grotesk',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+  let fs=30;g.font="700 30px 'Space Grotesk',system-ui,sans-serif";while(fs>16&&g.measureText(text).width>236){fs-=2;g.font="700 "+fs+"px 'Space Grotesk',system-ui,sans-serif"}g.textAlign="center";g.textBaseline="middle";
   g.lineWidth=7;g.strokeStyle="rgba(6,9,22,.9)";g.strokeText(text,128,34);
   g.fillStyle=hex(new THREE.Color(color).lerp(new THREE.Color(0xffffff),.35));g.fillText(text,128,34);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
@@ -355,10 +355,10 @@ export function startGame(G){
   else if(coarse)setupTouch(ui,G.actLabel||"Go");
   const keyHint=el("div","keyhint hidden");ui.append(keyHint);
 
-  const myName=()=>((hasFK()&&FK.name())||"Player").slice(0,16);
+  const myName=()=>((hasFK()&&FK.name())||"Player").slice(0,20);
   const myCos=()=>hasFK()?FK.equipped():{};
   const myDiff=()=>hasFK()?FK.botDiff():"easy";
-  const updCoins=()=>{const n=hasFK()&&FK.name();coinsTag.textContent=n?"Lv "+FK.level()+"   "+FK.coins()+" coins":"Not signed in"};
+  const updCoins=()=>{const n=hasFK()&&FK.name();coinsTag.textContent=n?"Lv "+FK.levelLabel()+"   "+FK.coinsLabel()+" coins":"Not signed in"};
   const mapKey="fk-map-"+G.id;
   let mapIdx=Math.min(G.maps.length-1,Math.max(0,+(localStorage.getItem(mapKey)||0)||0));
   let net=null,session=null,errMsg="",preview=null;
@@ -399,9 +399,9 @@ export function startGame(G){
   }
   function botInfo(p,onPick){
     if(!G.hasBots)return;
-    const lvl=hasFK()&&FK.name()?FK.level():1;
+    const lvl=hasFK()&&FK.name()?FK.levelLabel():1;
     if(hasFK()&&FK.canPickBots()){
-      p.append(el("p","muted","Level "+lvl+". You've passed level 100, so you choose the bots."));
+      p.append(el("p","muted","Level "+lvl+". "+(hasFK()&&FK.isOwner()?"You choose the bots.":"You've passed level 100, so you choose the bots.")));
       const row=el("div","seg");
       ["easy","normal","hard","extreme"].forEach(d=>row.append(btn(DIFF_NAME[d],d===FK.botDiff()?"on":"",()=>{FK.setBotPref(d);preview=null;onPick()})));
       p.append(row);
@@ -569,7 +569,7 @@ export function startGame(G){
       if(session){conn.send({t:"busy"});return}
       cleanLobby();
       if(net.lobby.length>=G.maxPlayers){conn.send({t:"full"});return}
-      net.lobby.push({name:String(m.name||"Player").slice(0,16),conn,cos:cleanCos(m.cos)});sendLobby();roomView();
+      net.lobby.push({name:String(m.name||"Player").slice(0,20),conn,cos:cleanCos(m.cos)});sendLobby();roomView();
     }else if(m.t==="i"&&m.in){
       const i=net.slotConn.get(conn),c=v=>Math.max(-1,Math.min(1,+v||0));
       if(i!=null)net.inputs[i]={x:c(m.in.x),z:c(m.in.z),act:!!m.in.act,tp:Math.max(0,+m.in.tp||0),jp:Math.max(0,+m.in.jp||0)};

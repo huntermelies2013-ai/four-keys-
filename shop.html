@@ -99,7 +99,7 @@ function icon(it){
 }
 function stats(){
   const n=FK.name();$("signin").hidden=!!n;
-  $("lv").textContent=n?"Lv "+FK.level():"";$("coins").textContent=n?FK.coins()+" coins":"";
+  $("lv").textContent=n?"Lv "+FK.levelLabel():"";$("coins").textContent=n?FK.coinsLabel()+" coins":"";
 }
 function msg(t,ok){$("msg").textContent=t;$("msg").className="msg"+(ok?" ok":"")}
 function render(){
