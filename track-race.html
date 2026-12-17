@@ -24,7 +24,10 @@ const MAPS=[
 startGame({
   id:"track",title:"Track Race",maxPlayers:4,online:true,hasBots:true,rawBots:true,actLabel:"Jump",maps:MAPS,
   howTo:"A 150 meter hurdle race, just like gym class. Tap A and D one after the other as fast as you can to sprint, and jump over the hurdles. Clip a hurdle and you stumble.",
-  controls:"Tap A, D, A, D… to run. Press W or Space to jump. On a phone, wiggle the stick left and right.",
+  controls:"Keyboard: tap A, D, A, D… to run and press W or Space to jump. No keyboard? Turn on the big on-screen buttons below.",
+  tapPad:true,openHow:true,
+  keyGuide:[[["A","then","D"],"Tap them one after the other, over and over, to run. Faster tapping = faster running."],[["←","then","→"],"The arrow keys work the same way."],[["W","/","Space"],"Jump over a hurdle."]],
+  rules:["Everyone races 150 meters in their own lane. First to cross the finish line wins.","Pressing the same key twice in a row doesn't count. You have to switch between left and right.","There are 6 hurdles. Jump just before you reach one. If you clip it, you stumble and slow down.","The race ends when everyone finishes, or 8 seconds after the winner crosses.","Prizes: 1st 25 coins, 2nd 12, 3rd 6, 4th 2. You earn XP every race."],
   idleCam:{r:16,y:7,z:-10},
   camOffset:{y:0,z:0},
   init(players){return{t:0,over:false,fin1:0,e:players.map((p,i)=>({d:0,v:0,y:0,vy:0,heat:0,stun:0,lt:null,lj:null,fin:0,kn:HURDLES.map(()=>false),bt:0,btp:0,bjp:0,jerr:0,jh:-1}))}},
@@ -72,9 +75,13 @@ startGame({
   hud(s,me){
     const order=s.e.map((e,i)=>i).sort((a,b)=>(s.e[a].fin&&s.e[b].fin)?s.e[a].fin-s.e[b].fin:s.e[a].fin?-1:s.e[b].fin?1:s.e[b].d-s.e[a].d);
     const e=s.e[me],place=order.indexOf(me)+1;
+    const coach=s.t>=3&&!e.fin&&(s.t<9||e.v<3.5),alt=Math.floor(s.t*6)%2;
+    const nextH=HURDLES.find(h=>h>e.d),near=nextH!=null&&nextH-e.d<Math.max(3,e.v*.6)&&s.t>3&&!e.fin;
     return{rows:order.map(i=>({slot:i,text:s.e[i].fin?s.e[i].fin.toFixed(2)+" s":Math.floor(s.e[i].d)+" m"})),
       timer:s.t<3?"0.00 s":(e.fin||s.t-3).toFixed(2)+" s",
-      banner:s.t<1?"On your marks":s.t<2?"Get set":s.t<3?"Ready…":s.t<4.2?"GO! Tap A and D!":e.fin?"Finished! "+["1st","2nd","3rd","4th"][place-1]:e.stun>0?"Stumble!":""};
+      keys:near?{keys:["W","Space"],on:alt,label:"Jump!"}:coach?{keys:["A","D"],on:alt,label:"Tap back and forth!"}:null,
+      tapHint:near?"Tap Jump!":coach?"Tap ◀ Left, then Right ▶, over and over!":null,
+      banner:s.t<1?"On your marks":s.t<2?"Get set":s.t<3?"Ready…":s.t<4.2?"GO!":e.fin?"Finished! "+["1st","2nd","3rd","4th"][place-1]:e.stun>0?"Stumble!":""};
   },
   results(s){return s.e.map((e,i)=>i).sort((a,b)=>(s.e[a].fin&&s.e[b].fin)?s.e[a].fin-s.e[b].fin:s.e[a].fin?-1:s.e[b].fin?1:s.e[b].d-s.e[a].d)},
   resultText(s,i){const e=s.e[i];return e.fin?e.fin.toFixed(2)+" s":Math.floor(e.d)+" m"},

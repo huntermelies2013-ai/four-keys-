@@ -47,6 +47,17 @@ export function readInput(){
   const m=Math.hypot(x,z);if(m>1){x/=m;z/=m}
   return{x:Math.round(x*100)/100,z:Math.round(z*100)/100,act:!!(keys[" "]||touch.act),tp:taps,jp:jumps};
 }
+// Big on-screen Left / Right / Jump buttons for games where you tap back and forth (phones, tablets, mouse).
+function setupTapPad(ui){
+  const pad=el("div","tappad");
+  const mk=(cls,text,fn)=>{const b=el("button",cls,text);b.type="button";b.addEventListener("pointerdown",e=>{e.preventDefault();fn();b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),90)});b.addEventListener("contextmenu",e=>e.preventDefault());return b};
+  pad.append(
+    mk("tl","◀ Left",()=>{if(tapSide!==-1){taps++;tapSide=-1}}),
+    mk("tj","Jump",()=>{jumps++}),
+    mk("tr","Right ▶",()=>{if(tapSide!==1){taps++;tapSide=1}})
+  );
+  ui.append(pad);return pad;
+}
 function setupTouch(ui,label){
   const pad=el("div","joy"),knob=el("div","knob"),btn=el("button","actbtn",label);
   pad.append(knob);ui.append(pad,btn);
@@ -336,7 +347,13 @@ export function startGame(G){
   col.append(back,board);top.append(col,timer,coinsTag);
   const banner=el("div","banner hidden"),panel=el("div","panel");
   ui.append(top,banner,panel);
-  if(matchMedia("(pointer: coarse)").matches)setupTouch(ui,G.actLabel||"Go");
+  const coarse=matchMedia("(pointer: coarse)").matches;
+  let tapPad=null;
+  const tapWanted=()=>{try{const v=localStorage.getItem("fk-tapbtns");return v==null?coarse:v==="1"}catch(e){return coarse}};
+  const setTapPad=on=>{try{localStorage.setItem("fk-tapbtns",on?"1":"0")}catch(e){}if(on&&!tapPad)tapPad=setupTapPad(ui);if(!on&&tapPad){tapPad.remove();tapPad=null}};
+  if(G.tapPad){if(tapWanted())tapPad=setupTapPad(ui)}
+  else if(coarse)setupTouch(ui,G.actLabel||"Go");
+  const keyHint=el("div","keyhint hidden");ui.append(keyHint);
 
   const myName=()=>((hasFK()&&FK.name())||"Player").slice(0,16);
   const myCos=()=>hasFK()?FK.equipped():{};
@@ -397,6 +414,17 @@ export function startGame(G){
     if(!session&&!preview)showPreview();
     show(p=>{
       p.append(el("h1",null,G.title),el("p",null,G.howTo),el("p","keys",G.controls));
+      if(G.keyGuide||G.rules){
+        const how=el("details","how");how.open=!!G.openHow;how.append(el("summary",null,"How to play"));
+        if(G.keyGuide){const kg=el("div","kguide");G.keyGuide.forEach(([ks,label])=>{const row=el("div","krow"),caps=el("span","caps");ks.forEach((k,i)=>{if(k==="/")caps.append(el("span","or","or"));else if(k==="then")caps.append(el("span","or","then"));else caps.append(el("kbd",null,k))});row.append(caps,el("span",null,label));kg.append(row)});how.append(el("p","sub2","With a keyboard"),kg)}
+        if(G.tapPad)how.append(el("p","sub2","With a touch screen or mouse"),el("p",null,"Turn on the big buttons below. Tap ◀ Left, then Right ▶, then Left again, back and forth as fast as you can to run. Tap Jump to hop over hurdles."));
+        if(G.rules){const ul=el("ul","rules");G.rules.forEach(r=>ul.append(el("li",null,r)));how.append(el("p","sub2","Rules"),ul)}
+        p.append(how);
+      }
+      if(G.tapPad){
+        const lab=el("label","tapopt"),cb=el("input");cb.type="checkbox";cb.checked=!!tapPad;cb.onchange=()=>setTapPad(cb.checked);
+        lab.append(cb,document.createTextNode(" Show big on-screen buttons (for phones, tablets, or a mouse)"));p.append(lab);
+      }
       botInfo(p,menu);mapPicker(p,menu);
       const row=el("div","btns");row.append(btn(G.online?"Play vs bots":"Play","solid",startSolo));p.append(row);
       if(G.online){
@@ -434,7 +462,7 @@ export function startGame(G){
   }
   function endSession(){
     session=null;preview=null;clearMatch();
-    board.classList.add("hidden");timer.classList.add("hidden");banner.classList.add("hidden");ui.classList.remove("playing");
+    board.classList.add("hidden");timer.classList.add("hidden");banner.classList.add("hidden");keyHint.classList.add("hidden");ui.classList.remove("playing");
   }
   function leave(){
     const n=net;net=null;if(n&&n.peer){try{n.peer.destroy()}catch(e){}}
@@ -455,7 +483,7 @@ export function startGame(G){
     beginMatch(players,0,makeState(players,mapIdx,diff),"solo");
   }
   function showResults(){
-    const s=session;s.done=true;ui.classList.remove("playing");
+    const s=session;s.done=true;ui.classList.remove("playing");keyHint.classList.add("hidden");
     const order=G.results(s.state),rank=order.indexOf(s.me),coins=G.reward(s.state,s.me,rank);
     const sum=G.summary?G.summary(s.state,s.me):null;
     let earned="No coins this time.";
@@ -493,6 +521,12 @@ export function startGame(G){
     }));
     timer.textContent=h.timer||"";timer.classList.toggle("hidden",!h.timer);
     banner.textContent=h.banner||"";banner.classList.toggle("hidden",!h.banner);
+    const hk=tapPad?h.tapHint:h.keys;
+    if(hk){
+      if(typeof hk==="string"){keyHint.replaceChildren(el("span","hk",hk))}
+      else{keyHint.replaceChildren(...hk.keys.map((k,i)=>{const kb=el("kbd",i===hk.on?"lit":null,k);return kb}),el("span","hk",hk.label||""))}
+      keyHint.classList.remove("hidden");
+    }else keyHint.classList.add("hidden");
   }
   function botInput(s,i,dt){
     const sk=SKILL[s.diff]||SKILL.normal;
