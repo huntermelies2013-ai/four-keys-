@@ -42,26 +42,23 @@ form{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
     <form id="banform"><input id="banname" maxlength="20" placeholder="Name to ban" aria-label="Name to ban"><button class="danger">Ban</button></form>
     <h2>Owner perks</h2>
     <p class="note" id="ownerstate"></p>
-    <form id="ownerform"><input id="ownercode" type="password" autocomplete="off" placeholder="Owner code" aria-label="Owner code" style="width:14em"><button class="solid">Unlock owner perks</button></form>
+    <form id="ownerform"><input id="ownercode" type="password" autocomplete="off" placeholder="Owner password" aria-label="Owner password" style="width:14em"><button class="solid">Turn on owner perks</button></form>
+    <button id="owneroff" class="danger" type="button" hidden>Turn off owner perks</button>
     <p class="hint" id="ownermsg"></p>
   </div>
 </main>
 <script src="shared.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const admin=FK.get("fk-admin",null);
-$("locktitle").textContent=admin?"Enter the admin password for this device.":"No admin password on this device yet. Choose one with at least 6 characters.";
+// Only the owner's admin password opens this page. Just a scrambled copy of it is stored here.
+const ADMIN={salt:"ZnbwtQp2RfdNV3xXhDyYMg==",hash:"7Fuij5xRES6UrJfOO8J7KUIFPwfN4vISE9NM+1lBYo0="};
+$("locktitle").textContent="Enter the admin password.";
 
 $("lockform").onsubmit=async e=>{
   e.preventDefault();
-  const pw=$("apw").value;
+  const pw=$("apw").value;$("apw").value="";
   if(!window.crypto||!crypto.subtle){$("lockmsg").textContent="This browser can’t check passwords here.";return}
-  if(!admin){
-    if(pw.length<6){$("lockmsg").textContent="Use at least 6 characters.";return}
-    const salt=FK.salt();
-    FK.set("fk-admin",{salt,hash:await FK.hash(pw,salt)});
-    unlock();
-  }else if(await FK.hash(pw,admin.salt)===admin.hash) unlock();
+  if(await FK.hash(pw,ADMIN.salt)===ADMIN.hash)unlock();
   else $("lockmsg").textContent="Wrong password.";
 };
 function unlock(){$("lock").hidden=true;$("panel").hidden=false;render()}
@@ -115,9 +112,11 @@ function render(){
     li.append(s,u);ul.append(li);
   });
 }
-function ownerState(){$("ownerstate").textContent=FK.ownerUnlocked()?"Owner perks are on for this device. Sign in as \""+FK.OWNER+"\" to get infinite coins, every accessory, and an infinite level. That name never shows on the leaderboard.":"Owner perks are off on this device. Enter the owner code once to turn them on for the account named \""+FK.OWNER+"\"."}
+function ownerState(){$("ownerstate").textContent=FK.ownerUnlocked()?"Owner perks are on for this device. Sign in as \""+FK.OWNER+"\" to get infinite coins, every accessory, and an infinite level. That name never shows on the leaderboard.":"Owner perks are off on this device. Enter the owner password to turn them on for the account named \""+FK.OWNER+"\"."}
+const _os=ownerState;ownerState=function(){_os();$("ownerform").hidden=FK.ownerUnlocked();$("owneroff").hidden=!FK.ownerUnlocked()};
 ownerState();
-$("ownerform").onsubmit=async e=>{e.preventDefault();const ok=await FK.unlockOwner($("ownercode").value);$("ownercode").value="";$("ownermsg").textContent=ok?"Unlocked! Sign in as "+FK.OWNER+" on the home page.":"That code isn't right.";ownerState()};
+$("owneroff").onclick=()=>{FK.lockOwner();$("ownermsg").textContent="Owner perks are off. Your account is a normal account again until you turn them back on.";ownerState()};
+$("ownerform").onsubmit=async e=>{e.preventDefault();const ok=await FK.unlockOwner($("ownercode").value);$("ownercode").value="";$("ownermsg").textContent=ok?"Unlocked! Sign in as "+FK.OWNER+" on the home page.":"That password isn't right.";ownerState()};
 $("banform").onsubmit=e=>{e.preventDefault();ban($("banname").value);$("banname").value=""};
 </script>
 </body>

@@ -1,11 +1,12 @@
 // Shared helpers: accounts, coins, levels, cosmetics, leaderboard, bans. Saved in this browser only.
 const FK={
-  /* owner account: perks only turn on after the secret owner code is entered once on this device (admin page) */
-  OWNER:"Hunter fourkeys ceo",OWNER_SALT:"6FS9oZFWO+hj3JeULCuR8g==",OWNER_HASH:"0BsctHTdfoGk2AFYwtF+sXvD0XjecuBPZjPHKLFSzys=",
+  /* owner account: perks only turn on after the owner password is entered on this device (admin page) */
+  OWNER:"Hunter fourkeys ceo",OWNER_SALT:"YO+5Fo68v9PlKVFERFAHow==",OWNER_HASH:"8/yNeNAycap4hGcvQPsbNVHblQYgjiE3SGO+UGQToGY=",
   isOwnerName(n){return String(n||"").trim().toLowerCase()===this.OWNER.toLowerCase()},
   ownerUnlocked(){try{return localStorage.getItem("fk-owner-ok")==="1"}catch(e){return false}},
   isOwner(n){n=n===undefined?this.name():n;return!!n&&this.isOwnerName(n)&&this.ownerUnlocked()},
-  async unlockOwner(code){const h=await this.hash(String(code||"").trim().toUpperCase(),this.OWNER_SALT);if(h!==this.OWNER_HASH)return false;try{localStorage.setItem("fk-owner-ok","1")}catch(e){}return true},
+  async unlockOwner(code){const h=await this.hash(String(code||"").trim(),this.OWNER_SALT);if(h!==this.OWNER_HASH)return false;try{localStorage.setItem("fk-owner-ok","1")}catch(e){}return true},
+  lockOwner(){try{localStorage.removeItem("fk-owner-ok")}catch(e){}},
   levelLabel(){return this.isOwner()?"∞":String(this.level())},
   coinsLabel(){return this.isOwner()?"∞":String(this.coins())},
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
