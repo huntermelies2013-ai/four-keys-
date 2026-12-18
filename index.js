@@ -82,8 +82,9 @@ async function hashPw(pw,salt){
   return btoa(String.fromCharCode(...new Uint8Array(bits)));
 }
 function finishSignIn(n){ store("player-name",n); FK.add(0); pwInput.value=""; dlg.close(); refresh(); }
+const emailInput=document.getElementById("email");
 async function auth(create){
-  const n=nameInput.value.trim(), pw=pwInput.value, k=n.toLowerCase();
+  const n=nameInput.value.trim(), pw=pwInput.value, k=n.toLowerCase(), em=emailInput.value.trim();
   authErr.textContent="";
   if(!n||!pw){ authErr.textContent="Enter a name and a password."; return; }
   if(FK.isBanned(n)){ authErr.textContent="That name is banned on this site."; return; }
@@ -91,20 +92,51 @@ async function auth(create){
   const all=FK.get("fk-accounts",{}), acc=all[k];
   if(create){
     if(acc){ authErr.textContent="That name is taken on this device. Try signing in."; return; }
+    if(!FK.emailOk(em)){ authErr.textContent="Enter your email. You'll need it if you ever forget your password."; emailInput.focus(); return; }
     if(pw.length<6){ authErr.textContent="Use a password with at least 6 characters."; return; }
     const salt=newSalt();
-    all[k]={name:n,salt,hash:await hashPw(pw,salt)};
+    all[k]={name:n,email:em,salt,hash:await hashPw(pw,salt)};
     FK.set("fk-accounts",all);
     finishSignIn(n);
   }else{
     if(!acc){ authErr.textContent="No account with that name on this device. Choose Create account."; return; }
-    if(await hashPw(pw,acc.salt)!==acc.hash){ authErr.textContent="Wrong password."; return; }
+    if(await hashPw(pw,acc.salt)!==acc.hash){ authErr.textContent="Wrong password. If you forgot it, choose Forgot password."; return; }
+    if(!acc.email){
+      if(!FK.emailOk(em)){ authErr.textContent="Your account needs an email now, so you can reset your password if you forget it. Type it above and sign in again."; emailInput.focus(); return; }
+      acc.email=em; FK.set("fk-accounts",all);
+    }
     finishSignIn(acc.name);
   }
 }
-signin.onclick=()=>{ nameInput.value=""; pwInput.value=""; authErr.textContent=""; dlg.showModal(); nameInput.focus(); };
-document.getElementById("authform").onsubmit=e=>{ e.preventDefault(); auth(false); };
+const authForm=document.getElementById("authform"), resetForm=document.getElementById("resetform");
+const showReset=on=>{authForm.hidden=on;resetForm.hidden=!on};
+signin.onclick=()=>{ nameInput.value=""; pwInput.value=""; emailInput.value=""; authErr.textContent=""; showReset(false); dlg.showModal(); nameInput.focus(); };
+authForm.onsubmit=e=>{ e.preventDefault(); auth(false); };
 document.getElementById("create").onclick=()=>auth(true);
+document.getElementById("forgot").onclick=()=>{
+  showReset(true);const r=document.getElementById("rname");r.value=nameInput.value.trim();
+  document.getElementById("resetmsg").textContent="We'll email a code to the address saved on your account.";
+  document.getElementById("reseterr").textContent="";document.getElementById("codebox").hidden=true;document.getElementById("setpw").hidden=true;
+  (r.value?document.getElementById("sendcode"):r).focus();
+};
+document.getElementById("back").onclick=()=>{showReset(false);nameInput.focus()};
+document.getElementById("sendcode").onclick=async()=>{
+  const n=document.getElementById("rname").value.trim(),err=document.getElementById("reseterr"),msg=document.getElementById("resetmsg");
+  err.textContent="";if(!n){err.textContent="Type your player name first.";return}
+  msg.textContent="Sending...";
+  const r=await FK.sendResetCode(n);
+  if(r){msg.textContent="";err.textContent=r;return}
+  msg.textContent="We sent a 6-digit code to "+FK.maskEmail(FK.account(n).email)+". It works for 15 minutes. Check your spam folder if you don't see it.";
+  document.getElementById("codebox").hidden=false;document.getElementById("setpw").hidden=false;document.getElementById("rcode").focus();
+};
+resetForm.onsubmit=async e=>{
+  e.preventDefault();
+  const n=document.getElementById("rname").value.trim(),err=document.getElementById("reseterr");
+  const r=await FK.useResetCode(n,document.getElementById("rcode").value,document.getElementById("rpw").value);
+  if(r){err.textContent=r;return}
+  document.getElementById("rcode").value="";document.getElementById("rpw").value="";
+  finishSignIn(FK.account(n).name);
+};
 document.getElementById("cancel").onclick=()=>dlg.close();
 signout.onclick=()=>{ store("player-name",null); refresh(); };
 refresh();

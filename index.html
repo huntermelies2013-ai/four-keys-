@@ -121,18 +121,39 @@
 <footer><div class="wrap"><span>Four Keys Games</span><span>Made for W, A, S, D.</span></div></footer>
 
 <dialog id="dlg">
-  <h2>Sign in</h2>
   <form id="authform">
+    <h2>Sign in</h2>
     <label for="name">Player name</label>
     <input id="name" maxlength="20" autocomplete="username">
+    <label for="email">Email <span class="opt" id="emailhint">(needed to create an account)</span></label>
+    <input id="email" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com">
     <label for="pw">Password</label>
     <input id="pw" type="password" autocomplete="current-password">
     <p class="err" id="autherr" role="alert"></p>
-    <p class="note">Your account is saved only in this browser. You stay signed in on this device until you sign out. It can’t be recovered if you forget the password, so don’t reuse one from anywhere else.</p>
+    <p class="note">Your account is saved only in this browser. If you forget your password, use Forgot password and we'll email you a code. Don't reuse a password from anywhere else.</p>
     <div class="row">
       <button class="solid" type="submit">Sign in</button>
       <button id="create" type="button">Create account</button>
       <button id="cancel" type="button">Cancel</button>
+    </div>
+    <button id="forgot" class="link" type="button">Forgot password?</button>
+  </form>
+  <form id="resetform" hidden>
+    <h2>Reset password</h2>
+    <label for="rname">Player name</label>
+    <input id="rname" maxlength="20" autocomplete="username">
+    <div class="row"><button id="sendcode" type="button" class="solid">Email me a code</button></div>
+    <p class="note" id="resetmsg" role="status"></p>
+    <div id="codebox" hidden>
+      <label for="rcode">6-digit code</label>
+      <input id="rcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <label for="rpw">New password</label>
+      <input id="rpw" type="password" autocomplete="new-password">
+    </div>
+    <p class="err" id="reseterr" role="alert"></p>
+    <div class="row">
+      <button id="setpw" class="solid" type="submit" hidden>Set new password</button>
+      <button id="back" type="button">Back to sign in</button>
     </div>
   </form>
 </dialog>

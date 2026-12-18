@@ -16,6 +16,7 @@ function players(){
   const c=FK.get("fk-coins",{}),a=FK.get("fk-accounts",{}),m={};
   for(const [n,v] of Object.entries(c)) m[n.toLowerCase()]={name:n,coins:v};
   for(const [k,v] of Object.entries(a)) if(!m[k]) m[k]={name:v.name,coins:0};
+  for(const [k,v] of Object.entries(a)) if(m[k]){m[k].email=v.email||"";m[k].acct=true}
   return Object.values(m).filter(p=>!FK.isBanned(p.name)).sort((x,y)=>y.coins-x.coins);
 }
 function wipe(name){
@@ -37,20 +38,28 @@ function ban(name){
   const b=FK.get("fk-banned",[]); if(!b.includes(n.toLowerCase()))b.push(n.toLowerCase()); FK.set("fk-banned",b);
   render();
 }
+async function resetPw(name){
+  const pw=prompt("New password for "+name+" (at least 6 characters). Tell them what it is so they can sign in.");
+  if(pw==null)return;
+  if(pw.length<6){alert("Use at least 6 characters.");return}
+  if(await FK.setPassword(name,pw))alert("Done. "+name+" can now sign in with the new password.");else alert(name+" doesn't have an account on this device.");
+}
 function unban(k){FK.set("fk-banned",FK.get("fk-banned",[]).filter(x=>x!==k));render()}
 
 function render(){
   const rows=$("rows"); rows.replaceChildren();
   const list=players();
-  if(!list.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=4;td.textContent="No players on this device.";tr.append(td);rows.append(tr)}
+  if(!list.length){const tr=document.createElement("tr");const td=document.createElement("td");td.colSpan=5;td.textContent="No players on this device.";tr.append(td);rows.append(tr)}
   list.forEach(p=>{
     const tr=document.createElement("tr");
     const n=document.createElement("td");n.textContent=p.name;
+    const em=document.createElement("td");em.className="em";em.textContent=p.email||(p.acct?"none yet":"");
     const lvc=document.createElement("td");lvc.textContent=FK.levelOf(p.name);const c=document.createElement("td");c.textContent=p.coins;
     const act=document.createElement("td");act.className="act";
     const d=document.createElement("button");d.textContent="Delete";d.onclick=()=>del(p.name);
     const b=document.createElement("button");b.textContent="Ban";b.className="danger";b.onclick=()=>ban(p.name);
-    act.append(d,b);tr.append(n,lvc,c,act);rows.append(tr);
+    if(p.acct){const r=document.createElement("button");r.textContent="Reset password";r.onclick=()=>resetPw(p.name);act.append(r)}
+    act.append(d,b);tr.append(n,em,lvc,c,act);rows.append(tr);
   });
   const ul=$("banned"); ul.replaceChildren();
   const banned=FK.get("fk-banned",[]);

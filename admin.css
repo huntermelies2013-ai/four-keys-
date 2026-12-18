@@ -10,3 +10,5 @@ ul{list-style:none;padding:0;margin:0}
 li{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
 input{text-align:left;width:14em}
 form{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+
+td.em{color:var(--muted,#9aa3b5);font-size:.88rem;word-break:break-all}

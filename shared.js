@@ -1,7 +1,7 @@
 // Shared helpers: accounts, coins, levels, cosmetics, leaderboard, bans. Saved in this browser only.
 const FK={
   /* owner account: perks only turn on after the owner password is entered on this device (admin page) */
-  OWNER:"Hunter fourkeys ceo",OWNER_SALT:"YO+5Fo68v9PlKVFERFAHow==",OWNER_HASH:"8/yNeNAycap4hGcvQPsbNVHblQYgjiE3SGO+UGQToGY=",
+  OWNER:"Hunter-ceo",OWNER_SALT:"YO+5Fo68v9PlKVFERFAHow==",OWNER_HASH:"8/yNeNAycap4hGcvQPsbNVHblQYgjiE3SGO+UGQToGY=",
   isOwnerName(n){return String(n||"").trim().toLowerCase()===this.OWNER.toLowerCase()},
   ownerUnlocked(){try{return localStorage.getItem("fk-owner-ok")==="1"}catch(e){return false}},
   isOwner(n){n=n===undefined?this.name():n;return!!n&&this.isOwnerName(n)&&this.ownerUnlocked()},
@@ -150,6 +150,39 @@ const FK={
 
   /* leaderboard */
   board(){return Object.entries(this.get("fk-coins",{})).filter(([n])=>!this.isBanned(n)&&!this.isOwnerName(n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,c])=>[n,c,this.levelOf(n)])},
+
+  /* email and password resets.
+     Reset codes are emailed through EmailJS (emailjs.com, free). Fill in the three values below to switch it on. */
+  EMAIL:{service:"",template:"",key:""},
+  emailReady(){return!!(this.EMAIL.service&&this.EMAIL.template&&this.EMAIL.key)},
+  emailOk(e){return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e||"").trim())},
+  maskEmail(e){const[u,d]=String(e).split("@");return(u.slice(0,2)+"***@"+d)},
+  account(n){return this.get("fk-accounts",{})[String(n||"").trim().toLowerCase()]||null},
+  async setPassword(n,pw){const all=this.get("fk-accounts",{}),k=String(n).trim().toLowerCase();if(!all[k])return false;const salt=this.salt();all[k].salt=salt;all[k].hash=await this.hash(pw,salt);this.set("fk-accounts",all);return true},
+  // Emails a 6-digit code. Returns "" when sent, or a message saying why not.
+  async sendResetCode(n){
+    const acc=this.account(n);
+    if(!acc)return"No account with that name on this device.";
+    if(!acc.email)return"That account has no email saved. Ask the site owner to reset your password.";
+    if(!this.emailReady())return"Email resets aren't switched on yet. Ask the site owner to reset your password from the admin page.";
+    const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0"),salt=this.salt();
+    const r=this.get("fk-reset",{});r[acc.name.toLowerCase()]={salt,hash:await this.hash(code,salt),exp:Date.now()+15*60000,tries:0};this.set("fk-reset",r);
+    try{
+      const res=await fetch("https://api.emailjs.com/api/v1.0/email/send",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({service_id:this.EMAIL.service,template_id:this.EMAIL.template,user_id:this.EMAIL.key,template_params:{to_email:acc.email,name:acc.name,code}})});
+      if(!res.ok)return"The email couldn't be sent. Try again in a minute.";
+    }catch(e){return"The email couldn't be sent. Check your internet and try again."}
+    return"";
+  },
+  // Checks a code and sets the new password. Returns "" when it worked.
+  async useResetCode(n,code,pw){
+    const k=String(n||"").trim().toLowerCase(),r=this.get("fk-reset",{}),e=r[k];
+    if(!e||Date.now()>e.exp)return"That code has expired. Send a new one.";
+    if(e.tries>=5)return"Too many wrong codes. Send a new one.";
+    if(await this.hash(String(code).trim(),e.salt)!==e.hash){e.tries++;this.set("fk-reset",r);return"That code isn't right."}
+    if(String(pw).length<6)return"Use a password with at least 6 characters.";
+    await this.setPassword(k,pw);delete r[k];this.set("fk-reset",r);return"";
+  },
 
   /* passwords */
   salt(){return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))))},
