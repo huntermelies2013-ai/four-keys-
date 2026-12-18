@@ -2,7 +2,7 @@ import {THREE,makeCharacter,animateCharacter,COLORS} from "./engine3d.js";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 import {drawChar} from "./chars2d.js";
 const $=id=>document.getElementById(id);
-const TABS=[["hat","Hats"],["face","Faces"],["color","Colors"]];
+const TABS=[["hat","Hats"],["face","Faces"],["outfit","Clothes"],["hands","Hands"],["shoes","Shoes"],["color","Colors"]];
 let tab="hat",trying=null;
 
 // 3D preview
@@ -20,7 +20,7 @@ function rebuild(){
   if(ch)scene.remove(ch.g);
   const eq=FK.equipped();if(trying){const it=FK.cosItem(trying);eq[it.type]=it.id}
   ch=makeCharacter(COLORS[0],FK.name()||"You",eq);ch.label.visible=false;ch.ring.visible=false;scene.add(ch.g);
-  const names=["hat","face","color"].map(t=>eq[t]&&FK.cosItem(eq[t])).filter(Boolean).map(i=>i.name);
+  const names=FK.SLOTS.map(t=>eq[t]&&FK.cosItem(eq[t])).filter(Boolean).map(i=>i.name);
   $("wear").textContent=(trying?"Trying on "+FK.cosItem(trying).name+". ":"")+(names.length?"Wearing: "+names.join(", ")+".":"Not wearing any gear yet.");
 }
 function size(){const w=cv.clientWidth;renderer.setSize(w,w,false)}
@@ -29,8 +29,31 @@ let last=performance.now();
 (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(ch){ch.g.rotation.y+=dt*.6;animateCharacter(ch,0,dt)}renderer.render(scene,cam)})(last);
 
 // shop list
+// Item icons are rendered in 3D once, then copied into each card.
+const ICON_W=320,ICON_H=280,iconCache=new Map();
+let iconR=null,iconScene=null,iconCam=null;
+try{
+  iconR=new THREE.WebGLRenderer({antialias:true,alpha:true});iconR.setSize(ICON_W,ICON_H,false);iconR.setPixelRatio(1);iconR.toneMapping=THREE.ACESFilmicToneMapping;
+  iconScene=new THREE.Scene();iconScene.environment=new THREE.PMREMGenerator(iconR).fromScene(new RoomEnvironment(),.04).texture;
+  iconScene.add(new THREE.HemisphereLight(0xd4e2ff,0x2b2152,.7));const l=new THREE.DirectionalLight(0xffffff,2.4);l.position.set(3,6,5);iconScene.add(l);const r2=new THREE.DirectionalLight(0xe9c48a,1.1);r2.position.set(-4,3,-4);iconScene.add(r2);
+  iconCam=new THREE.PerspectiveCamera(30,ICON_W/ICON_H,.05,50);
+}catch(e){iconR=null}
+const FRAME={hat:{look:[0,2.0,0],d:3.7,rot:.4},face:{look:[0,1.38,.25],d:2.5,rot:.35},outfit:{look:[0,1.1,0],d:5.4,rot:.45},hands:{look:[0,1.0,0],d:2.7,rot:.25,up:.2,only:"arms"},shoes:{look:[0,.2,0],d:2.0,rot:.65,up:.45,only:"feet"},color:{look:[0,1.15,0],d:4.8,rot:.35}};
+function render3DIcon(it){
+  const f=FRAME[it.type],cos={};cos[it.type]=it.id;
+  const ch=makeCharacter(COLORS[0],"",cos);ch.label.visible=false;ch.ring.visible=false;
+  ch.g.rotation.y=it.back?Math.PI-.6:f.rot;animateCharacter(ch,0,.016);iconScene.add(ch.g);
+  if(f.only){const keep=new Set(ch[f.only]);ch.inner.children.forEach(m=>{if(!keep.has(m))m.visible=false});ch.shadow.visible=f.only==="feet"}
+  const L=new THREE.Vector3(...f.look);if(it.back)L.z=-L.z;
+  const dir=new THREE.Vector3(.18,f.up||.32,1).normalize();iconCam.position.copy(L).addScaledVector(dir,f.d);iconCam.lookAt(L);
+  iconR.render(iconScene,iconCam);
+  const c=document.createElement("canvas");c.width=ICON_W;c.height=ICON_H;c.getContext("2d").drawImage(iconR.domElement,0,0);
+  iconScene.remove(ch.g);ch.g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m){(Array.isArray(m)?m:[m]).forEach(x=>{if(x.map)x.map.dispose();x.dispose()})}});
+  return c;
+}
 function icon(it){
-  const c=document.createElement("canvas");c.width=320;c.height=280;const g=c.getContext("2d");
+  const c=document.createElement("canvas");c.width=ICON_W;c.height=ICON_H;const g=c.getContext("2d");
+  if(iconR){let src=iconCache.get(it.id);if(!src){src=render3DIcon(it);iconCache.set(it.id,src)}g.drawImage(src,0,0);return c}
   const cos={};cos[it.type]=it.id;
   drawChar(g,{x:160,y:it.type==="hat"?290:250,s:it.type==="hat"?115:it.type==="face"?150:105,color:COLORS[0],cos,face:1,t:1,noShadow:true});
   return c;

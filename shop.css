@@ -14,7 +14,7 @@ h1{margin:0 0 4px;font-size:2.4rem;letter-spacing:-.02em;font-stretch:115%;font-
 .stage{position:sticky;top:20px;align-self:start;background:radial-gradient(circle at 50% 35%,#2a2c33,#14171d 72%);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 #view{display:block;width:100%;aspect-ratio:1}
 .wear{padding:14px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;min-height:3.2em}
-.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .tabs button,.item button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#1d222b;color:var(--text);padding:7px 16px}
 .tabs button.on{background:var(--ice);border-color:var(--ice);color:#0f1217}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
