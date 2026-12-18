@@ -140,3 +140,10 @@ resetForm.onsubmit=async e=>{
 document.getElementById("cancel").onclick=()=>dlg.close();
 signout.onclick=()=>{ store("player-name",null); refresh(); };
 refresh();
+
+// Get the app: iPhones and iPads get the install profile, everything else gets Add to Home Screen steps.
+const appDlg=document.getElementById("appdlg");
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+document.getElementById("getapp").onclick=()=>{document.getElementById("app-ios").hidden=!isIOS;document.getElementById("app-other").hidden=isIOS;appDlg.showModal()};
+document.querySelectorAll(".closeapp").forEach(b=>b.onclick=()=>appDlg.close());
+if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.getElementById("getapp").hidden=true;

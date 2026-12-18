@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="app/icon-32.png">
+<link rel="apple-touch-icon" href="app/icon-180.png">
+<link rel="manifest" href="app/manifest.json">
+<meta name="theme-color" content="#0f1217">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Four Keys">
 <title>Four Keys Games</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/index.css?v=23">
+<link rel="stylesheet" href="css/index.css?v=24">
 </head>
 <body>
 <nav>
@@ -118,7 +125,7 @@
   </section>
 </main>
 
-<footer><div class="wrap"><span>Four Keys Games</span><span>Made for W, A, S, D. · <span id="ver">v23</span></span></div></footer>
+<footer><div class="wrap"><span>Four Keys Games</span><button id="getapp" class="appbtn" type="button">📲 Get the app</button><span>Made for W, A, S, D. · <span id="ver">v24</span></span></div></footer>
 
 <dialog id="dlg">
   <form id="authform">
@@ -158,7 +165,21 @@
   </form>
 </dialog>
 
-<script src="js/shared.js?v=23"></script>
-<script src="js/index.js?v=23"></script>
+<dialog id="appdlg">
+  <h2>Get the app</h2>
+  <div id="app-ios">
+    <p class="note">Get a Four Keys icon on your iPhone or iPad that opens the games full-screen and always loads the newest version.</p>
+    <ol class="steps"><li>Tap <b>Download</b> below (use Safari).</li><li>Tap <b>Allow</b>, then open <b>Settings</b> and tap <b>Profile Downloaded</b>.</li><li>Tap <b>Install</b>. The Four Keys icon shows up on your Home Screen.</li></ol>
+    <p class="note">School-managed iPads may block this. Then use Safari's <b>Share</b> button and pick <b>Add to Home Screen</b> instead.</p>
+    <div class="row"><a class="btn solid" href="app/FourKeys.mobileconfig">Download</a><button type="button" class="closeapp">Close</button></div>
+  </div>
+  <div id="app-other" hidden>
+    <p class="note">Put Four Keys Games on your home screen like an app:</p>
+    <ul class="steps"><li><b>iPhone / iPad:</b> open this site in Safari and tap Get the app again, or tap <b>Share</b> and then <b>Add to Home Screen</b>.</li><li><b>Android:</b> in Chrome tap <b>⋮</b> and then <b>Add to Home screen</b>.</li><li><b>Computer:</b> in Chrome or Edge, click the install icon at the right end of the address bar.</li></ul>
+    <div class="row"><button type="button" class="closeapp">Close</button></div>
+  </div>
+</dialog>
+<script src="js/shared.js?v=24"></script>
+<script src="js/index.js?v=24"></script>
 </body>
 </html>

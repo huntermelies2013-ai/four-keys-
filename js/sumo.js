@@ -1,5 +1,5 @@
 // Sumo Smash: shove-'em-off party brawler with three modes, power-ups and map hazards.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,norm,rand} from "./engine3d.js?v=23";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,norm,rand} from "./engine3d.js?v=24";
 const R0=19,RMIN=8,SPEED=8,CR=.62,HR=3.6,SHRINK=.26;
 const MAPS=[
   {name:"Sky Island",kind:"sky",hazard:"wind",grip:13,hole:0,sky:[0x2a1a6a,0xff9ab8,0x3a2a70],stars:.6,moon:0xfff1cf,sun:0xffe0c8,sunI:2.3,hemi:[0xffd8e8,0x3a2a60],hemiI:.7,fog:[70,260],fogColor:0xd890b8,plat:0xd8b48a,ring:0x8a6a4a,edge:0xff7a59,rock:0x4a3a7a,top:0x7fd08a,tree:"blossom",bloom:[.45,.4,1.4]},

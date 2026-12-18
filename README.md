@@ -1,20 +1,23 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v23)](https://huntermelies2013-ai.github.io/four-keys-/?v=23)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=23
+▶️ [PLAY NOW — latest version (v24)](https://huntermelies2013-ai.github.io/four-keys-/?v=24)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=24
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
 If the site looks like an older version, open the latest link above (the ?v= number makes your browser load the newest copy).
 
-📲 Put it on your home screen (iPhone / iPad)
-Open the link in Safari, tap Share, then Add to Home Screen. You get a Four Keys Games icon that opens the site. On Android, open it in Chrome, tap ⋮ and then Add to Home screen.
+📲 Get the app (iPhone / iPad)
+Open [FourKeys.mobileconfig](https://huntermelies2013-ai.github.io/four-keys-/app/FourKeys.mobileconfig) in **Safari**, then go to **Settings → Profile Downloaded → Install**. You get a Four Keys icon that opens the games full-screen and always loads the newest version. (School-managed iPads may block profiles; then use Safari's **Share → Add to Home Screen**.) You can also tap **📲 Get the app** at the bottom of the home page.
+
+On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On a computer, click the install icon in Chrome or Edge's address bar.
 
 ## Version history
 
 | Version | Link | What's new |
 |---|---|---|
+| v24 | https://huntermelies2013-ai.github.io/four-keys-/?v=24 | 📲 Get the app: a Four Keys app for iPhone and iPad. Open FourKeys.mobileconfig in Safari (or tap Get the app at the bottom of the home page), then Settings → Profile Downloaded → Install, and you get a Four Keys icon that opens the games full-screen. New app icon (W A S D keycaps) that also shows in browser tabs and when you add the site to your home screen on Android or a computer |
 | v23 | https://huntermelies2013-ai.github.io/four-keys-/?v=23 | 🧹 Cleaned up the project: pages now live in games/ and pages/, all the JavaScript in js/ and all the styling in css/, so the main folder only has the home page, the README and a few folders. Old links like /blaster.html still work (they forward to the new spot). Removed two old files nobody used. The version history now gets a new row with every update |
 | v22 | https://huntermelies2013-ai.github.io/four-keys-/?v=22 | 📖 New README in the style of a real game page: play links, full version history, how to play every game, controls and how the code is organised. One version number for the whole site (shown at the bottom of the home page) plus a Python release tool (tools/release.py) that checks the code and makes sure everyone gets the newest files |
 | v21 | https://huntermelies2013-ai.github.io/four-keys-/?v=21 | Owner page rebuilt from scratch at owner.html: owner perks for Hunter-ceo on top, a players table with Email, Level, Coins, Reset password, Delete and Ban, and the banned list. The old admin link forwards to it |
@@ -192,5 +195,6 @@ Every 3D game's menu has:
   - one file per game (`blaster.js`, `sumo.js`, …) plus `index.js`, `shop.js` and `owner.js`
 - `css/`: all the styling
 - `thumbs/`: the game thumbnails on the home page
+- `app/`: the app icon, `FourKeys.mobileconfig` (the iPhone / iPad app install) and `manifest.json` (Add to Home Screen on Android and computers)
 - `404.html`: sends old links (like `/blaster.html`) to the right page
 - `tools/release.py`: Python release helper. It checks every script for mistakes, bumps the version in `tools/VERSION`, stamps it onto every file so everyone gets the newest copy, and adds a row to the version history (`python3 tools/release.py "What's new"`)
