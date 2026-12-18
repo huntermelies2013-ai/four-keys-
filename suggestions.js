@@ -1,5 +1,5 @@
 // Suggestion box. Players use the site's own sign-in (their player name). Only the admin uses Google.
-import {firebaseConfig} from "./firebase-config.js?v=2612172041";
+import {firebaseConfig} from "./firebase-config.js?v=22";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInAnonymously,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,addDoc,doc,getDoc,getDocs,updateDoc,deleteDoc,onSnapshot,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";

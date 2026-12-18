@@ -1,0 +1,195 @@
+[Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
+Free browser games made for W, A, S, D.
+
+▶️ [PLAY NOW — latest version (v22)](https://huntermelies2013-ai.github.io/four-keys-/?v=22)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=22
+
+🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/shop.html
+
+If the site looks like an older version, open the latest link above (the ?v= number makes your browser load the newest copy).
+
+📲 Put it on your home screen (iPhone / iPad)
+Open the link in Safari, tap Share, then Add to Home Screen. You get a Four Keys Games icon that opens the site. On Android, open it in Chrome, tap ⋮ and then Add to Home screen.
+
+## Version history
+
+| Version | Link | What's new |
+|---|---|---|
+| v22 | https://huntermelies2013-ai.github.io/four-keys-/?v=22 | 📖 New README in the style of a real game page: play links, full version history, how to play every game, controls and how the code is organised. One version number for the whole site (shown at the bottom of the home page) plus a Python release tool (tools/release.py) that checks the code and makes sure everyone gets the newest files |
+| v21 | https://huntermelies2013-ai.github.io/four-keys-/?v=21 | Owner page rebuilt from scratch at owner.html: owner perks for Hunter-ceo on top, a players table with Email, Level, Coins, Reset password, Delete and Ban, and the banned list. The old admin link forwards to it |
+| v20 | https://huntermelies2013-ai.github.io/four-keys-/?v=20 | Version tags on every script and style file, so browsers load updates right away instead of old saved copies |
+| v19 | https://huntermelies2013-ai.github.io/four-keys-/?v=19 | 📧 Accounts now need an email (older accounts are asked for one the next time they sign in). Forgot password? emails a 6-digit reset code that works for 15 minutes. The owner can reset anyone's password. The owner account is now Hunter-ceo |
+| v18 | https://huntermelies2013-ai.github.io/four-keys-/?v=18 | THE BIG ONE: Blaster Arena arenas are about 2.5× bigger (48 × 48 m) with all-new scenery: Neon Grid (glowing rooftop over a city at night), Forest (paths, log fence, fireflies, a river), Ruins (desert temple with torches and pyramids) and the new Frost Base (radar dish, ice crystals, snowfall). Sumo Smash's platform is about twice as big with a sumo ring and lanterns on Sky Island, northern lights on Ice Rink, glowing cracks and volcanoes on Lava Ring, and the new Disco Spin map whose floor turns and carries you around. Glow effects and a Graphics setting (High / Low; it switches to Low by itself if a game gets choppy). 🧥 69 new cosmetics with three new Locker tabs: Clothes, Hands and Shoes, plus more hats, faces and colors. The Locker shows every item in 3D |
+| v17 | https://huntermelies2013-ai.github.io/four-keys-/?v=17 | Flagship games: Blaster Arena gets Free-for-all, Team Deathmatch and Zombies, 5 weapons, pickups and dash. Sumo Smash gets Classic, King of the Hill and Teams, power-ups and map hazards. Basketball Dunk gets an optional 3D view, a 1 on 1 mode, turbo and on-fire streaks. New home page with Featured, More games and Mini games. Tic-Tac-Toe removed |
+| v16 | https://huntermelies2013-ai.github.io/four-keys-/?v=16 | Real JavaScript project: every page's code now lives in its own .js file and its styling in its own .css file, instead of being packed into the HTML pages |
+| v15 | https://huntermelies2013-ai.github.io/four-keys-/?v=15 | New look: graphite and amber colors, the Archivo font, screenshot thumbnails with each game's name on them, and new game descriptions |
+| v14 | https://huntermelies2013-ai.github.io/four-keys-/?v=14 | Fix: tapping buttons fast on a phone or iPad no longer zooms the page in |
+| v13 | https://huntermelies2013-ai.github.io/four-keys-/?v=13 | Admin page locked behind the owner's password, owner perks use the same password, and a Turn off owner perks button |
+| v12 | https://huntermelies2013-ai.github.io/four-keys-/?v=12 | 👑 Owner account: infinite coins, every Locker item, level ∞, and hidden from the leaderboard |
+| v11 | https://huntermelies2013-ai.github.io/four-keys-/?v=11 | Track Race: big on-screen tap buttons for touch and mouse, a How to play section, and keyboard hints while you race |
+| v10 | https://huntermelies2013-ai.github.io/four-keys-/?v=10 | Levels (bots get tougher as you level up), the 🧥 Locker cosmetics shop, 3 maps for every game, better graphics, and two new games: Track Race and Basketball Dunk |
+| v9 | https://huntermelies2013-ai.github.io/four-keys-/?v=9 | 3D games: Sumo Smash, Coin Rush, Blaster Arena and Sky Runner. Online rooms with a 4-letter room code, and bots fill any empty spots |
+| v8 | https://huntermelies2013-ai.github.io/four-keys-/?v=8 | Admin page: delete and ban accounts |
+| v7 | https://huntermelies2013-ai.github.io/four-keys-/?v=7 | Sign in with a password (you stay signed in on your device) and a new game: 🐍 Snake |
+| v6 | https://huntermelies2013-ai.github.io/four-keys-/?v=6 | The suggestion box is now an email line: send ideas to fourkeysgames@gmail.com |
+| v5 | https://huntermelies2013-ai.github.io/four-keys-/?v=5 | Suggestion box on the home page |
+| v4 | https://huntermelies2013-ai.github.io/four-keys-/?v=4 | 🪙 Coins and a leaderboard, and a bot to play against in Tic-Tac-Toe |
+| v3 | https://huntermelies2013-ai.github.io/four-keys-/?v=3 | New dark home page: the site becomes Four Keys Games, with W A S D keys falling in the header |
+| v2 | https://huntermelies2013-ai.github.io/four-keys-/?v=2 | First games: Guess the Number and Tic-Tac-Toe |
+| v1 | https://huntermelies2013-ai.github.io/four-keys-/?v=1 | The first version of the site goes up on GitHub Pages |
+
+## How to join
+
+1. Open the link above on a computer, phone or tablet.
+2. Tap **Sign in**, type a player name, your email and a password, and tap **Create account**. You stay signed in on that device.
+3. Pick a game. Every 3D game has **Play vs bots**, **Create room** and **Join**.
+
+**Play with friends:** tap **Create room** to get a 4-letter room code and send it to your friends. They tap **Join**, type the code and land in your room. When the host starts, bots fill every empty spot, so a match always has a full lineup.
+
+**Forgot your password?** Tap **Sign in**, then **Forgot password?**, and we'll email a 6-digit code to the address on your account. Type the code and pick a new password.
+
+## Games
+
+| Game | Type | Players | Description |
+|---|---|---|---|
+| 🔫 Blaster Arena | Featured | 1–4 + bots | Top-down shooter with three modes, five weapons, pickups and four big arenas |
+| 🤼 Sumo Smash | Featured | 1–4 + bots | Shove everyone off a huge floating platform. Power-ups, hazards and four maps |
+| 🏀 Basketball Dunk | Featured | 1–4 + bots | Street ball in 2D or full 3D. 2 on 2 or 1 on 1 |
+| 🏃 Track Race | More games | 1–4 + bots | A 150 m hurdle sprint: tap left and right as fast as you can |
+| ☁️ Sky Runner | More games | Solo | Endless runner on a path floating in the sky |
+| 🪙 Coin Rush | Mini game | 1–4 + bots | Grab the most coins in 60 seconds |
+| 🐍 Snake | Mini game | Solo | Eat, grow, and never cross your own tail |
+| 🔢 Guess the Number | Mini game | Solo | Find the number from 1 to 100 in as few guesses as you can |
+
+## 🔫 Blaster Arena
+
+| Mode | Description |
+|---|---|
+| Free-for-all | Every player for themselves. First to 15 knockouts, or the most when the 3:00 clock runs out |
+| Team Deathmatch | 2 on 2. Your team is you and the player across from you. First team to 20 knockouts |
+| Zombies | Co-op against endless waves. Runners show up from wave 3, Brutes from wave 5, and a Boss every 5th wave. If you go down you're back when the wave ends; the game ends if everyone is down at once |
+
+You have 100 health, and shields soak up damage first. Green crosses heal 45, blue gems give a 50 shield, and crates hold a special weapon with limited ammo. When the ammo runs out you're back to your Blaster.
+
+| Weapon | Ammo | Best for |
+|---|---|---|
+| Blaster | Unlimited | Your starting gun, good at any range |
+| SMG | 60 | Spraying fast up close |
+| Shotgun | 8 | Six pellets at point-blank range |
+| Railgun | 5 | Huge damage that goes through everyone in a line |
+| Rockets | 4 | Splash damage that knocks people back |
+
+**Maps:** Neon Grid (a glowing rooftop above a city at night), Forest (a clearing with dirt paths, fireflies and a river), Ruins (a desert temple at sunset) and Frost Base (a snowy outpost with a spinning radar dish). Every arena is 48 × 48 m and the same on every side, so no spawn has an advantage.
+
+## 🤼 Sumo Smash
+
+| Mode | Description |
+|---|---|
+| Classic | Last one standing wins the round. The platform starts shrinking after 15 seconds. Win 2 rounds to take the match |
+| King of the Hill | Stand alone in the glowing zone to score 1 point a second, and get 3 for knocking someone off. The zone moves every 20 seconds. First to 30 |
+| Teams | 2 on 2. Knock both rivals off to win the round. Win 2 rounds |
+
+| Power-up | What it does |
+|---|---|
+| Mega | You get huge and heavy for 8 seconds |
+| Speed | You move faster and dash more often for 6 seconds |
+| Shockwave | Your next dash blasts everyone near you |
+| Shield | Nobody can push you for 6 seconds |
+
+| Map | Hazard |
+|---|---|
+| Sky Island | Wind gusts push everyone the same way. An arrow warns you 2 seconds before |
+| Ice Rink | Slippery ice, so it's hard to stop |
+| Lava Ring | A hole in the middle, and fireballs that land in the red circles |
+| Disco Spin | The floor turns and carries you around, and switches direction every 20 seconds |
+
+## 🏀 Basketball Dunk
+
+| Mode | Description |
+|---|---|
+| 2 on 2 | You and a teammate. First to 21, or the most points after 2 minutes |
+| 1 on 1 | Just you and one rival. First to 15, or the most after 90 seconds |
+
+Shots from beyond the 3-point line are worth 3, everything else 2. Jump shots are most accurate at the top of your jump. Score 3 baskets in a row and you're **on fire**: your shots get way more accurate and dunks are worth 3, until the other team scores. Turbo makes you faster but drains stamina. Press V anytime to switch between 2D and 3D. If it's tied when time runs out, the next basket wins.
+
+## 🏃 Track Race, ☁️ Sky Runner and the mini games
+
+- **Track Race:** everyone races 150 m in their own lane over 6 hurdles. Tap A, D, A, D (or ← →) to run; pressing the same key twice doesn't count. Jump just before a hurdle, or you stumble. Prizes: 1st 25 coins, 2nd 12, 3rd 6, 4th 2. Maps: Stadium, Park and Beach.
+- **Sky Runner:** switch lanes to dodge blocks, jump the gaps and slide under the bars. It gets faster the longer you last. Maps: Clouds, Sunset and Space.
+- **Coin Rush:** grab coins for 60 seconds. Golden coins are worth 5, and bumping into rivals knocks their coins loose so you can steal them. Maps: Plaza, Garden and Neon City.
+- **Snake:** each apple is 1 coin when the game ends, up to 30 per game. Swiping works on phones.
+- **Guess the Number:** a win pays 20 coins for a 1-guess win, 2 less for each extra guess, and at least 2.
+
+## Coins, levels & bots
+
+You earn coins and XP from every game while you're signed in. Each level takes a little more XP than the last (40 + 4 × your level).
+
+Bots follow your level:
+
+| Your level | Bots |
+|---|---|
+| 1–25 | Easy |
+| 26–50 | Normal |
+| 51–100 | Hard |
+| 101+ | You pick: Easy, Normal, Hard or Extreme |
+
+The leaderboard on the home page shows the top 10 players on that device.
+
+## 🧥 Locker
+
+Spend coins on gear. Whatever you wear shows up on your character in every game, and friends see it in online rooms. Some items unlock at higher levels.
+
+| Tab | Items | Examples |
+|---|---|---|
+| Hats | 21 | Ball Cap, Santa Hat, Bunny Ears, Pirate Hat, Viking Helmet, Wizard Hat, Space Helmet, Royal Crown |
+| Faces | 17 | Shades, Clown Nose, Heart Glasses, Eye Patch, Monocle, Big Beard, Scuba Mask, VR Headset |
+| Clothes | 12 | T-Shirt, Hoodie, Jersey, Suit and Tie, Tuxedo, Hero Cape, Knight Armor, Angel Wings, Jetpack |
+| Hands | 12 | Cartoon Gloves, Boxing Gloves, Foam Finger, Robot Hands, Ice Fists, Fire Fists, Magic Orbs, Gold Gauntlets |
+| Shoes | 12 | Sneakers, Bunny Slippers, Rain Boots, Clown Shoes, Roller Skates, Rocket Boots, Gold Kicks |
+| Colors | 15 | Ocean, Grape, Charcoal, Neon Glow, Chrome, Rose Gold, Emerald, Solid Gold |
+
+Prices go from 30 coins up to 600. Some gear moves: capes blow back when you run, wings flap and rocket boots fire up when you jump.
+
+## Controls
+
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move | W A S D or arrow keys | On-screen joystick |
+| Main button (Fire / Dash / Shoot / Bump) | Space | Action button |
+| Second button (Dash in Blaster, Turbo in Basketball) | Shift or E | Second action button |
+| Jump (Track Race, Sky Runner, Basketball) | W or Space | Action button or joystick up |
+| Slide (Sky Runner) | S | Joystick down |
+| Pass (Basketball 2 on 2) | S | Joystick down |
+| Switch 2D / 3D (Basketball) | V | 2D / 3D buttons in the menu |
+
+Track Race has big on-screen Left / Right / Jump buttons you can turn on with or without a keyboard.
+
+## Settings
+
+Every 3D game's menu has:
+
+- **Mode** and **Map** pickers.
+- **Graphics: High or Low.** High has glow effects and sharp shadows. Low runs faster on older computers like school Chromebooks. If a game gets choppy on High, it switches to Low by itself.
+- **View: 2D or 3D** (Basketball Dunk).
+
+## Notes
+
+- Accounts, coins, levels and Locker items are saved in the browser on your device. Signing in on another device starts a new account there.
+- Online rooms connect players directly to each other. On some strict networks, like certain school or cellular networks, two players may not be able to connect. You can still play against bots.
+- Password reset emails come from EmailJS. The three EmailJS values are set in `FK.EMAIL` in `shared.js`.
+- Ideas or bugs? Email fourkeysgames@gmail.com.
+
+## 🗂️ How the code is organised
+
+- `index.html`, `index.js`, `index.css`: the home page (games, leaderboard, sign in, forgot password)
+- `shared.js`: accounts, coins, levels, the Locker item list, the leaderboard and password resets, used by every page
+- `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
+- `cosmetics3d.js`: every hat, face, outfit, hand and shoe in 3D
+- `chars2d.js`: the same characters and gear drawn in 2D (Basketball's 2D view)
+- `blaster.js`, `sumo.js`, `basketball.js`, `track-race.js`, `sky-runner.js`, `coin-rush.js`: one file per 3D game (rules, bots, maps and scenery), each with its own `.html` page and `game3d.css`
+- `snake.*`, `guess-the-number.*`: the classic mini games, with `game.css` and `nozoom.js`
+- `shop.html`, `shop.js`, `shop.css`: the Locker
+- `owner.html`, `owner.js`, `owner.css`: the owner page (`admin.html` forwards there)
+- `thumbs/`: the game thumbnails on the home page
+- `VERSION`: the current version number
+- `tools/release.py`: Python release helper. It checks every script for mistakes, bumps the version, stamps it onto every file so everyone gets the newest copy, and adds a row to the version history (`python3 tools/release.py "What's new"`)

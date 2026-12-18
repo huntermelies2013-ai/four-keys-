@@ -4,7 +4,7 @@
 // and empty spots are played by bots.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=2612172041";
+import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=22";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
