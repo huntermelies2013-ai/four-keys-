@@ -65,6 +65,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 | ☁️ Sky Runner | More games | Solo | Endless runner on a path floating in the sky |
 | 🪙 Coin Rush | Mini game | 1–4 + bots | Grab the most coins in 60 seconds |
 | 🐍 Snake | Mini game | Solo | Eat, grow, and never cross your own tail |
+| 🧱 Stack Tower | Mini game | Solo | Drop sliding blocks to build the tallest tower you can |
 | 🔢 Guess the Number | Mini game | Solo | Find the number from 1 to 100 in as few guesses as you can |
 
 ## 🔫 Blaster Arena
@@ -134,6 +135,7 @@ Shots from beyond the 3-point line are worth 3, everything else 2. Jump shots ar
 - **Sky Runner:** switch lanes to dodge blocks, jump the gaps and slide under the bars. It gets faster the longer you last. Maps: Clouds, Sunset and Space.
 - **Coin Rush:** grab coins for 60 seconds. Golden coins are worth 5, and bumping into rivals knocks their coins loose so you can steal them. Maps: Plaza, Garden and Neon City.
 - **Snake:** each apple is 1 coin when the game ends, up to 30 per game. Swiping works on phones.
+- **Stack Tower:** blocks slide in from the side; press Space, W, click or tap to drop one. Anything hanging over the edge gets sliced off, so the tower gets thinner unless you time it right. 3 perfect drops in a row makes the block grow back a little. You earn 1 coin for every 2 blocks, up to 30.
 - **Guess the Number:** a win pays 20 coins for a 1-guess win, 2 less for each extra guess, and at least 2.
 
 ## 🎁 Daily rewards, challenges, achievements & season pass
@@ -142,7 +144,7 @@ Everything is on the home page's **Today** card and on the **Profile** page.
 
 - **Daily reward:** claim free coins once a day: 25, 35, 50, 70, 90, 120, then 200 every day. Miss a day and the streak starts over.
 - **Daily challenges:** 3 new goals every day at midnight (the same for everyone), like "Get 10 knockouts in Blaster Arena" or "Score 20 points in Basketball Dunk". Each pays 40 to 60 coins and bonus pass XP the moment you finish it.
-- **Achievements:** 27 badges with coin rewards, from First Win to Pass Master. They pop up on the results screen when you unlock them.
+- **Achievements:** 28 badges with coin rewards, from First Win to Pass Master. They pop up on the results screen when you unlock them.
 - **Season pass (Season 1: Frostbite, until Jan 31):** every game you play earns pass XP. 30 tiers of coins, and the big tiers unlock exclusive Locker items you can't buy: Snowflake Beanie (5), Frost Visor (10), Frost Boots (15), Aurora color (20), Ice Wings (25) and Frost Crown (30).
 
 ## Coins, levels & bots
