@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,makeCharacter,animateCharacter,makeCoin,makeTree,canvasTex,rand} from "./engine3d.js?v=26";
+import {startGame,THREE,COLORS,makeCharacter,animateCharacter,makeCoin,makeTree,canvasTex,rand} from "./engine3d.js?v=27";
 const LANE=2.4,GRAV=28,JV=9.8,TILE=4,POOL=48;
 const MAPS=[
   {name:"Clouds",sky:[0x1c2a6a,0x8aa8f0,0x4a5aa0],stars:.5,moon:0xfff1cf,sun:0xfff0dc,sunI:2.4,fog:[45,160],tile:[0x2f4489,0x34509b],line:0x8ab4ff,edge:0xff7a59,deco:"clouds"},

@@ -95,3 +95,16 @@ button{-webkit-tap-highlight-color:transparent}
 .panel .awards li.chal{background:rgba(127,191,154,.1);border-color:rgba(127,191,154,.4)}
 .panel .awards li.pass,.panel .awards li.item{background:rgba(111,216,255,.1);border-color:rgba(111,216,255,.4)}
 .panel .awards .val{color:var(--gold,#e9a23b);font-weight:700;white-space:nowrap}
+
+.soundbtn{background:rgba(15,18,23,.75);border:1px solid rgba(235,231,222,.2);color:#fff;border-radius:8px;width:38px;height:34px;padding:0;font-size:1.05rem;cursor:pointer;pointer-events:auto;margin-left:8px;line-height:1}
+.top{align-items:flex-start}
+.pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ptxt{position:absolute;left:0;top:0;font-weight:800;font-size:1.05rem;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 2px #000;white-space:nowrap;will-change:transform}
+.ptxt.big{font-size:1.6rem}
+.vignette{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 120px 30px rgba(220,30,30,.75);z-index:1}
+#game canvas.minimap{position:absolute;right:14px;top:58px;width:150px;height:150px;pointer-events:none}
+@media (pointer:coarse),(max-width:700px){#game canvas.minimap{width:104px;height:104px;top:52px;right:8px}}
+#game .ui:not(.playing) canvas.minimap,#game canvas.minimap.hidden{display:none}
+.rightbox{display:flex;align-items:center;gap:0}
+.hasmini .feed{top:220px}
+@media (pointer:coarse),(max-width:700px){.hasmini .feed{top:166px}}

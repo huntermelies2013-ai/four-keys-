@@ -4,7 +4,8 @@
 // and empty spots are played by bots.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=26";
+import {SFX} from "./sfx.js?v=27";
+import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=27";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -384,7 +385,7 @@ export function startGame(G){
   const ui=el("div","ui");root.append(ui);
   const top=el("div","top"),col=el("div","col"),back=el("a","back","Back to games");back.href="../index.html";
   const board=el("ul","board hidden"),timer=el("div","timer hidden"),coinsTag=el("div","coins");
-  col.append(back,board);top.append(col,timer,coinsTag);
+  col.append(back,board);const rightBox=el("div","rightbox");rightBox.append(coinsTag);top.append(col,timer,rightBox);
   const banner=el("div","banner hidden"),panel=el("div","panel");
   ui.append(top,banner,panel);
   const coarse=matchMedia("(pointer: coarse)").matches;
@@ -395,6 +396,35 @@ export function startGame(G){
   else if(coarse)setupTouch(ui,G.actLabel||"Go",G.act2Label);
   const keyHint=el("div","keyhint hidden");ui.append(keyHint);
   const feedEl=el("div","feed hidden"),statusEl=el("div","status hidden");ui.append(feedEl,statusEl);
+  // sound on/off, floating text, low-health glow, screen shake and minimap (shared by every game)
+  const soundBtn=el("button","soundbtn");soundBtn.type="button";
+  const setSoundLabel=()=>{const on=SFX.isOn();soundBtn.textContent=on?"🔊":"🔇";soundBtn.title=on?"Sound is on (click to mute)":"Sound is off (click to turn on)";soundBtn.setAttribute("aria-label",soundBtn.title)};
+  soundBtn.onclick=e=>{e.stopPropagation();SFX.set(!SFX.isOn());setSoundLabel();soundBtn.blur()};setSoundLabel();rightBox.append(soundBtn);
+  const popLayer=el("div","pops");const vig=el("div","vignette");root.append(vig);ui.append(popLayer);
+  let pops=[];
+  ctx.sfx=(name,o={})=>{let v=o.vol??1;if(o.x!=null&&ctx.has3D&&!is2D()){const d=Math.hypot(o.x-ctx.look.x,(o.z||0)-ctx.look.z);v*=Math.max(.12,1/(1+d/14))}SFX.play(name,v)};
+  ctx.shake=a=>{ctx.shakeAmt=Math.max(ctx.shakeAmt||0,a)};
+  ctx.vignette=a=>{vig.style.opacity=String(Math.max(0,Math.min(1,a)))};
+  ctx.popText=(x,y,z,text,color="#fff",big=false)=>{if(!ctx.has3D||is2D()||pops.length>40)return;const d=el("div","ptxt"+(big?" big":""),text);d.style.color=color;popLayer.append(d);pops.push({d,x:x+(Math.random()-.5)*.6,y,z,t:0})};
+  const _v=new THREE.Vector3();
+  function updatePops(dt){pops=pops.filter(p=>{p.t+=dt;if(p.t>.9){p.d.remove();return false}_v.set(p.x,p.y+p.t*1.6,p.z).project(camera);const w=root.clientWidth,h=root.clientHeight;p.d.style.transform="translate("+((_v.x*.5+.5)*w)+"px,"+((-_v.y*.5+.5)*h)+"px) translate(-50%,-50%)";p.d.style.opacity=String(Math.min(1,(.9-p.t)*3));return true})}
+  const mini=G.minimap?el("canvas","minimap hidden"):null;if(mini){ui.append(mini);ui.classList.add("hasmini")}
+  function drawMinimap(){
+    if(!mini)return;const show=session&&!session.done&&ctx.has3D&&!is2D();mini.classList.toggle("hidden",!show);if(!show)return;
+    const m=G.minimap(session.state,session.me);if(!m)return;
+    const S=mini.clientWidth||150,dpr=Math.min(2,devicePixelRatio||1);if(mini.width!==S*dpr){mini.width=mini.height=S*dpr}
+    const g=mini.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,S);
+    const pad=8,sc=(S/2-pad)/m.size,X=x=>S/2+x*sc,Y=z=>S/2+z*sc;
+    g.fillStyle="rgba(15,18,23,.72)";g.strokeStyle="rgba(235,231,222,.25)";g.lineWidth=1.5;
+    g.beginPath();if(m.round)g.arc(S/2,S/2,S/2-2,0,7);else g.roundRect(2,2,S-4,S-4,10);g.fill();g.stroke();
+    if(m.area){g.fillStyle=m.area.fill||"rgba(235,231,222,.08)";g.strokeStyle=m.area.stroke||"rgba(235,231,222,.35)";g.beginPath();if(m.area.r!=null)g.arc(S/2,S/2,m.area.r*sc,0,7);else g.rect(X(-m.size),Y(-m.size),m.size*2*sc,m.size*2*sc);g.fill();g.stroke();
+      if(m.area.hole){g.fillStyle="rgba(255,90,31,.5)";g.beginPath();g.arc(S/2,S/2,m.area.hole*sc,0,7);g.fill()}}
+    for(const d of m.dots||[]){g.globalAlpha=d.a??1;g.fillStyle=d.c;g.beginPath();
+      if(d.sq)g.rect(X(d.x)-d.r*sc,Y(d.z)-d.r*sc,d.r*2*sc,d.r*2*sc);else g.arc(X(d.x),Y(d.z),d.px??Math.max(1.5,d.r*sc),0,7);
+      if(d.ring){g.lineWidth=d.lw||2;g.strokeStyle=d.ring;g.stroke()}else g.fill();
+      if(d.me){g.fill();g.lineWidth=2;g.strokeStyle="#fff";g.stroke();if(d.dir!=null){g.beginPath();g.moveTo(X(d.x)+Math.sin(d.dir)*9,Y(d.z)+Math.cos(d.dir)*9);g.lineTo(X(d.x)+Math.sin(d.dir+2.5)*5,Y(d.z)+Math.cos(d.dir+2.5)*5);g.lineTo(X(d.x)+Math.sin(d.dir-2.5)*5,Y(d.z)+Math.cos(d.dir-2.5)*5);g.closePath();g.fillStyle="#fff";g.fill()}}}
+    g.globalAlpha=1;
+  }
 
   const myName=()=>((hasFK()&&FK.name())||"Player").slice(0,20);
   const myCos=()=>hasFK()?FK.equipped():{};
@@ -420,6 +450,7 @@ export function startGame(G){
   }
   function clearMatch(){
     if(ctx.has3D){if(ctx.match)scene.remove(ctx.match);ctx.fx.clear()}
+    pops.forEach(p=>p.d.remove());pops=[];ctx.vignette&&ctx.vignette(0);ctx.shakeAmt=0;
     ctx.match=null;ctx.tick=[];
   }
   function newMatchView(players,me,st){
@@ -551,6 +582,9 @@ export function startGame(G){
   function showResults(){
     const s=session;s.done=true;ui.classList.remove("playing");keyHint.classList.add("hidden");feedEl.classList.add("hidden");statusEl.classList.add("hidden");
     const order=G.results(s.state),rank=order.indexOf(s.me),coins=G.reward(s.state,s.me,rank);
+    ctx.vignette(0);
+    {let w=rank===0;try{if(G.stats){const st=G.stats(s.state,s.me,rank);if(st&&st.win!=null)w=!!st.win||(G.id==="runner")}}catch(e){}
+     if(G.endSound)ctx.sfx(G.endSound);setTimeout(()=>{ctx.sfx(w?"win":"lose");if(coins>0)setTimeout(()=>ctx.sfx("coin"),500)},G.endSound?700:150)}
     const sum=G.summary?G.summary(s.state,s.me):null;
     let earned="No coins this time.";
     if(coins>0)earned=hasFK()&&FK.add(coins)?"+"+coins+" coins":"Sign in on the home page to earn coins and XP.";
@@ -718,6 +752,7 @@ export function startGame(G){
         if(s.role==="host")broadcast({t:"s",st:s.state});
         else if(s.role==="client"&&net&&net.conn&&net.conn.open)net.conn.send({t:"i",in:readInput()});
       }
+      if(G.introBeeps){const t=s.state.t,pt=s.prevT??t;for(const k of [1,2,3])if(pt<k&&t>=k)ctx.sfx(k<3?"beep":"go");s.prevT=t}
       G.render(ctx,s.state,dt,s.view,s.me);
       if(ctx.has3D&&!is2D()){
         if(G.camera)G.camera(ctx,s.state,s.me,dt);
@@ -726,6 +761,8 @@ export function startGame(G){
           ctx.look.x+=(f.x-ctx.look.x)*k;ctx.look.y+=((f.y||0)-ctx.look.y)*k;ctx.look.z+=(f.z-ctx.look.z)*k;
           camera.position.set(ctx.look.x,ctx.look.y+o.y,ctx.look.z+o.z);camera.lookAt(ctx.look.x,ctx.look.y+.6,ctx.look.z);
         }
+        if(ctx.shakeAmt>0){const a=ctx.shakeAmt;camera.position.x+=(Math.random()-.5)*a;camera.position.y+=(Math.random()-.5)*a*.6;camera.position.z+=(Math.random()-.5)*a;ctx.shakeAmt=Math.max(0,a-dt*a*6-dt*.4)}
+        updatePops(dt);drawMinimap();
       }
       s.hudT-=dt;if(s.hudT<=0){s.hudT=.1;drawHud()}
       if(s.state.over&&!s.done)showResults();

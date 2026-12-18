@@ -1,5 +1,5 @@
 // Blaster Arena: top-down shooter with three modes, weapons, pickups and a co-op zombie survival mode.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=26";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=27";
 const H=24,SPEED=7.8,CR=.6;
 // Obstacles are [x, z, radius, look]. Each map lists one quarter (Q) that is copied around the centre four times, so every side is fair.
 const rot4=l=>l.flatMap(p=>[[p[0],p[1]],[-p[1],p[0]],[-p[0],-p[1]],[p[1],-p[0]]].map(([x,z])=>[x,z,...p.slice(2)]));
@@ -473,6 +473,18 @@ startGame({
     const act2=(e.hf>0&&Math.random()<sk.aggro*.5)||(goal&&Math.random()<.08);
     return{x,z,act,act2,aim};
   },
+  introBeeps:true,
+  minimap(s,me){
+    const M=MAPS[s.map]||MAPS[0],dots=[];
+    for(const p of M.pil)dots.push({x:p[0],z:p[1],r:p[2],c:"rgba(160,170,190,.55)"});
+    for(const p of s.pk)if(p.t<=0)dots.push({x:p.x,z:p.z,r:.6,px:2.5,c:p.k==="h"?"#3ddc97":p.k==="s"?"#6fb4ff":"#e9a23b"});
+    for(const k of s.strikes||[])dots.push({x:k.x,z:k.z,r:3.5,c:"rgba(255,58,26,.35)"});
+    if(s.flags){BASE.forEach((b,t)=>dots.push({x:b[0],z:b[1],r:2.2,ring:t?"#6fb4ff":"#e8634a",lw:1.5}));s.flags.forEach((f,t)=>dots.push({x:f.x,z:f.z,r:.8,px:4,sq:true,c:t?"#6fb4ff":"#e8634a"}))}
+    for(const z of s.zs)dots.push({x:z.x,z:z.z,r:.5,px:z.k==="boss"?4:2.2,c:"#7fc24e"});
+    for(const d of s.drones||[])dots.push({x:d.x,z:d.z,r:.4,px:2,c:"#6fe8ff"});
+    s.e.forEach((e,i)=>{if(e.dead>0)return;const col=TEAMS(s)?(i%2?"#6fb4ff":"#e8634a"):"#"+COLORS[i].toString(16).padStart(6,"0");dots.push({x:e.x,z:e.z,r:.6,px:i===me?4.5:3.5,c:col,me:i===me,dir:i===me?e.ry:null})});
+    return{size:H,area:{fill:"rgba(235,231,222,.05)"},dots};
+  },
   focus(s,me){const e=s.e[me],c=v=>Math.max(-H+7,Math.min(H-7,v));return{x:c(e.x),z:c(e.z)}},
   hud(s,me){
     const e=s.e[me],zm=s.mode===2;
@@ -561,21 +573,27 @@ startGame({
   render(ctx,s,dt,v,me){
     const now=performance.now()/1000,cam=ctx.camera;
     const W2=W;
+    if(s.wave&&s.wave!==v.wave){if(v.wave!=null)ctx.sfx("wave");v.wave=s.wave}
     for(const E of s.ev)if(E.n>v.lastEv){
       v.lastEv=E.n;
-      if(E.type==="boom"){ctx.fx.burst(E.x,.8,E.z,0xff8a3a,26,7,.25,.6,1.2);ctx.fx.burst(E.x,.8,E.z,0x555555,12,3,.35,1,1.5)}
-      else if(E.type==="ko")ctx.fx.burst(E.x,1,E.z,COLORS[E.slot],22,6,.16,.7,1.2);
-      else if(E.type==="zko")ctx.fx.burst(E.x,.8,E.z,0x6b9f4e,E.big?30:12,E.big?6:4,.16,.6,1);
-      else if(E.type==="pick")ctx.fx.burst(E.x,1,E.z,E.k==="h"?0x3ddc97:E.k==="s"?0x6fb4ff:0xe9a23b,14,3,.12,.5,1.5);
-      else if(E.type==="drone")ctx.fx.burst(E.x,2.6,E.z,0x6fe8ff,24,4,.14,.6,1.2);
-      else if(E.type==="strike")ctx.fx.burst(E.x,.3,E.z,0xff3a1a,30,5,.14,.5,.4);
-      else if(E.type==="cap"){ctx.fx.burst(E.x,1.2,E.z,E.team?0x6fb4ff:0xe8634a,50,8,.18,1,2);ctx.fx.burst(E.x,1.2,E.z,0xffd84a,30,6,.14,.9,2)}
-      else if(E.type==="grab")ctx.fx.burst(E.x,1.5,E.z,E.team?0x6fb4ff:0xe8634a,20,4,.14,.6,1.5);
-      else if(E.type==="dash")ctx.fx.burst(E.x,.6,E.z,COLORS[E.slot],10,3,.14,.35,.4);
+      const at={x:E.x,z:E.z},myE=s.e[me];
+      if(E.type==="boom"){ctx.fx.burst(E.x,.8,E.z,0xff8a3a,26,7,.25,.6,1.2);ctx.fx.burst(E.x,.8,E.z,0x555555,12,3,.35,1,1.5);ctx.sfx("boom",at);const d=Math.hypot(E.x-myE.x,E.z-myE.z);if(d<12)ctx.shake(.7*(1-d/12))}
+      else if(E.type==="ko"){ctx.fx.burst(E.x,1,E.z,COLORS[E.slot],22,6,.16,.7,1.2);ctx.sfx("ko",at);ctx.popText(E.x,2.4,E.z,E.slot===me?"Knocked out!":"KO!",E.slot===me?"#ff5a4a":"#ffd84a",true)}
+      else if(E.type==="zko"){ctx.fx.burst(E.x,.8,E.z,0x6b9f4e,E.big?30:12,E.big?6:4,.16,.6,1);ctx.sfx("zko",at)}
+      else if(E.type==="pick"){ctx.fx.burst(E.x,1,E.z,E.k==="h"?0x3ddc97:E.k==="s"?0x6fb4ff:0xe9a23b,14,3,.12,.5,1.5);ctx.sfx("pick",at)}
+      else if(E.type==="drone"){ctx.fx.burst(E.x,2.6,E.z,0x6fe8ff,24,4,.14,.6,1.2);ctx.sfx("streak",{vol:E.slot===me?1.2:.5});if(E.slot===me)ctx.popText(E.x,3,E.z,"Drone!","#6fe8ff",true)}
+      else if(E.type==="strike"){ctx.fx.burst(E.x,.3,E.z,0xff3a1a,30,5,.14,.5,.4);ctx.sfx("warn");if(E.slot===me)ctx.sfx("streak",{vol:1.2})}
+      else if(E.type==="cap"){ctx.fx.burst(E.x,1.2,E.z,E.team?0x6fb4ff:0xe8634a,50,8,.18,1,2);ctx.fx.burst(E.x,1.2,E.z,0xffd84a,30,6,.14,.9,2);ctx.sfx("flag",{vol:1.2})}
+      else if(E.type==="grab"){ctx.fx.burst(E.x,1.5,E.z,E.team?0x6fb4ff:0xe8634a,20,4,.14,.6,1.5);ctx.sfx("power")}
+      else if(E.type==="dash"){ctx.fx.burst(E.x,.6,E.z,COLORS[E.slot],10,3,.14,.35,.4);ctx.sfx("dash",at)}
     }
     s.e.forEach((e,i)=>{
       const c=v.chars[i];
-      if(c.lastHp!=null&&e.hp<c.lastHp&&e.dead<=0)ctx.fx.burst(e.x,1.1,e.z,0xffffff,6,4,.1,.25,1);
+      const lost=c.lastHp!=null?(c.lastHp-e.hp)+((c.lastSh||0)-e.sh):0;
+      if(lost>.5&&c.lastHp>0){if(e.dead<=0)ctx.fx.burst(e.x,1.1,e.z,0xffffff,6,4,.1,.25,1);ctx.popText(e.x,2.3,e.z,"-"+Math.round(lost),i===me?"#ff5a4a":"#ffffff");
+        if(i===me){ctx.sfx("hurt");ctx.shake(Math.min(.5,.12+lost/120))}else ctx.sfx("hit",{x:e.x,z:e.z})}
+      if(i===me)ctx.vignette(e.dead>0?0:e.hp<35?(35-e.hp)/35*.75+.15+Math.sin(now*6)*.1:0);
+      c.lastSh=e.sh;
       if(c.lastCd!=null&&e.cd>c.lastCd+.05)ctx.fx.burst(e.x+Math.sin(e.ry)*1.1,1.05,e.z+Math.cos(e.ry)*1.1,W2[e.w]?W2[e.w].col:0xffffff,3,2,.09,.12,.5);
       c.lastHp=e.hp;c.lastCd=e.cd;
       if(e.dead>0){c.g.visible=false;c.g.position.set(e.x,0,e.z);return}
@@ -624,6 +642,8 @@ startGame({
         c.g.position.set(z.x,0,z.z);ctx.match.add(c.g);v.zombies.set(z.id,c);
         if(z.k==="boss"||z.k==="brute"){c.bar=v.mkBar();c.bar.position.y=2.3;c.g.add(c.bar)}
       }
+      if(c.lastHp!=null&&z.hp<c.lastHp)ctx.popText(z.x,(z.k==="boss"?4.6:z.k==="brute"?3.4:2.3),z.z,"-"+Math.round(c.lastHp-z.hp),"#ffd84a");
+      c.lastHp=z.hp;
       driveCharacter(ctx,c,{x:z.x,z:z.z,ry:z.ry,vx:z.vx,vz:z.vz},dt,{dustColor:0x7a8a6a});
       c.arms.forEach(a=>{a.position.y=1.15;a.position.z=.45});
       c.mat.emissive.setHex(z.hf>0?0xffffff:0x000000);c.mat.emissiveIntensity=z.hf>0?.6:0;
@@ -634,7 +654,7 @@ startGame({
     const seen=new Set(),k=1-Math.exp(-(ctx.client?28:80)*dt);
     for(const b of s.b){
       seen.add(b.id);let m=v.bullets.get(b.id);
-      if(!m){m=new THREE.Mesh(v.bulletG,v.bulletM[b.w]);const sc={blaster:[1,1,2.4],smg:[.6,.6,2],shotgun:[.55,.55,1.4],rail:[.5,.5,8],rocket:[1.5,1.5,2.4],drone:[.5,.5,2]}[b.w]||[1,1,1];m.scale.set(...sc);ctx.match.add(m);v.bullets.set(b.id,m);m.position.set(b.x,1.05,b.z)}
+      if(!m){ctx.sfx(b.w,{x:b.x,z:b.z,vol:b.o===me?1:.7});m=new THREE.Mesh(v.bulletG,v.bulletM[b.w]);const sc={blaster:[1,1,2.4],smg:[.6,.6,2],shotgun:[.55,.55,1.4],rail:[.5,.5,8],rocket:[1.5,1.5,2.4],drone:[.5,.5,2]}[b.w]||[1,1,1];m.scale.set(...sc);ctx.match.add(m);v.bullets.set(b.id,m);m.position.set(b.x,1.05,b.z)}
       m.position.x+=(b.x-m.position.x)*k;m.position.z+=(b.z-m.position.z)*k;m.position.y=1.05;m.rotation.y=Math.atan2(b.vx,b.vz);
       if(b.w==="rocket"&&Math.random()<.6)ctx.fx.burst(m.position.x,1.05,m.position.z,0x888888,1,.6,.18,.5,.3);
     }

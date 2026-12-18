@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v26)](https://huntermelies2013-ai.github.io/four-keys-/?v=26)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=26
+▶️ [PLAY NOW — latest version (v27)](https://huntermelies2013-ai.github.io/four-keys-/?v=27)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=27
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v27 | https://huntermelies2013-ai.github.io/four-keys-/?v=27 | 🔊 Flagship upgrade: sound effects in Blaster Arena, Sumo Smash and Basketball Dunk (every weapon, explosions, hits, dashes, bumpers, the Hot Potato bomb ticking faster, swishes, rim clanks, crowd cheers for dunks, the buzzer, countdown beeps, and a win or lose jingle), with a sound on/off button next to your coins. A minimap in Blaster Arena and Sumo Smash. Floating damage numbers and KO pop-ups in Blaster Arena, screen shake on explosions and big hits, and a red warning glow around the screen when your health is low |
 | v26 | https://huntermelies2013-ai.github.io/four-keys-/?v=26 | 🧱 New mini game: Stack Tower. A 3D one-button game: drop each sliding block onto the tower, and anything hanging over the edge gets sliced off. Land 3 perfect drops in a row and the block grows back. The sky changes color as your tower gets taller. Earns coins, XP and pass XP, plus 2 new daily challenges and the Sky High achievement (50 blocks in one game) |
 | v25 | https://huntermelies2013-ai.github.io/four-keys-/?v=25 | 🎮 16 new ideas you picked! Blaster Arena: Capture the Flag and Gun Game modes, plus kill streaks (3 knockouts in a row calls a drone, 5 calls an airstrike). Sumo Smash: Hot Potato mode, moving pinball bumpers on every map, grab and throw (Shift / E) and a Super Slam you charge by landing hits. Basketball Dunk: 3-Point Contest, Dunk Contest (5 judges, spin in the air for bigger scores) and a 3-round Tournament. Everywhere: daily rewards with a 7-day streak, 3 daily challenges, 27 achievements, Season 1: Frostbite pass with 30 tiers and exclusive Locker items, a new Profile page, a Today card on the home page, and the 🏆 Champion Trophy for winning a Basketball Tournament |
 | v24 | https://huntermelies2013-ai.github.io/four-keys-/?v=24 | 📲 Get the app: a Four Keys app for iPhone and iPad. Open FourKeys.mobileconfig in Safari (or tap Get the app at the bottom of the home page), then Settings → Profile Downloaded → Install, and you get a Four Keys icon that opens the games full-screen. New app icon (W A S D keycaps) that also shows in browser tabs and when you add the site to your home screen on Android or a computer |
@@ -201,6 +202,11 @@ Every 3D game's menu has:
 - **Graphics: High or Low.** High has glow effects and sharp shadows. Low runs faster on older computers like school Chromebooks. If a game gets choppy on High, it switches to Low by itself.
 - **View: 2D or 3D** (Basketball Dunk).
 
+During a game:
+
+- **🔊 Sound on/off:** the button next to your coins (top right). Every sound is made in code, so nothing extra has to download, and your choice is remembered.
+- **Minimap** (Blaster Arena and Sumo Smash): top right. It shows the arena, cover, pickups, flags, zombies, bumpers, the hill zone and every player, with an arrow for you.
+
 ## Notes
 
 - Accounts, coins, levels and Locker items are saved in the browser on your device. Signing in on another device starts a new account there.
@@ -219,6 +225,7 @@ Every 3D game's menu has:
   - `progress.js`: daily rewards, daily challenges, achievements and the season pass (every game reports its results here)
   - `progress-ui.js`: draws the Today card and the Profile page
   - `cosmetics3d.js` and `chars2d.js`: every piece of gear in 3D and in 2D
+- `sfx.js`: all the sound effects, made in code with the Web Audio API
   - one file per game (`blaster.js`, `sumo.js`, …) plus `index.js`, `shop.js` and `owner.js`
 - `css/`: all the styling
 - `thumbs/`: the game thumbnails on the home page

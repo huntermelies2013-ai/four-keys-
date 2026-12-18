@@ -1,5 +1,5 @@
-import {startGame,THREE,COLORS,ZERO,rand,makeCharacter,animateCharacter,makeLabel,canvasTex,makeTree,addClouds} from "./engine3d.js?v=26";
-import {drawChar,hexStr} from "./chars2d.js?v=26";
+import {startGame,THREE,COLORS,ZERO,rand,makeCharacter,animateCharacter,makeLabel,canvasTex,makeTree,addClouds} from "./engine3d.js?v=27";
+import {drawChar,hexStr} from "./chars2d.js?v=27";
 const CW=24,HOOPX=[2.2,21.8],RIM_Y=3.05,RIM_R=.27,BB_X=[1.55,22.45],BB_Y=[2.8,4.0],BR=.13;
 const GP=20,JV=7.6,SPD=6.6,GB=9.8,DUR=120,WIN=21,THREE_D=6.75;
 const TEAM_COL=[0xff7a59,0x8ab4ff],TEAM_NAME=["Home","Away"];
@@ -252,7 +252,9 @@ startGame({
     c.position.x+=(bx*.55-c.position.x)*k;c.position.y+=(6.4-c.position.y)*k;c.position.z+=(15.5-c.position.z)*k;
     v.lx=(v.lx??0)+(bx*.65-(v.lx??0))*k;c.lookAt(v.lx,2.1,0);ctx.look.set(v.lx,0,0);
   },
+  introBeeps:true,endSound:"buzzer",
   render(ctx,s,dt,v,me){
+    sounds(ctx,s,v,me);
     if(ctx.view==="3D"&&v.r3){render3D(ctx,s,dt,v,me);return}
     const g=ctx.g,W=ctx.W,H=ctx.H;v.t+=dt;
     const feet=H*.8,sc=Math.min(W/25,(feet-60)/5.1),ox=W/2-12*sc;
@@ -405,6 +407,25 @@ function build3D(ctx,v,players,st){
   v.bshadow=new THREE.Mesh(new THREE.CircleGeometry(.22,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));v.bshadow.rotation.x=-Math.PI/2;v.bshadow.position.y=.02;g.add(v.bshadow);
   v.pops=[];v.r3=true;v.lastEv3=st.evn||0;v.bz=0;
   ctx.v3=v;
+}
+// sounds play the same in the 2D and 3D views
+function sounds(ctx,s,v,me){
+  for(const E of s.ev)if(E.n>(v.lastSnd||0)){v.lastSnd=E.n;
+    if(E.type==="score"){ctx.sfx("swish");if(E.money)ctx.sfx("money");else if(E.pts===3)ctx.sfx("crowd",{vol:.7})}
+    else if(E.type==="dunk"){ctx.sfx("smack");ctx.sfx("crowd",{vol:1.1});if(ctx.view==="3D")ctx.shake(.35)}
+    else if(E.type==="block")ctx.sfx("smack",{vol:.8});
+    else if(E.type==="steal")ctx.sfx("grab");
+    else if(E.type==="fire"){ctx.sfx("power");ctx.sfx("crowd",{vol:.8})}
+    else if(E.type==="ot")ctx.sfx("buzzer");
+    else if(E.type==="judges"){ctx.sfx(E.miss?"lose":"crowd",{vol:E.miss?.6:Math.max(.4,(E.tot-25)/20)});if(!E.miss&&E.tot>=45)ctx.sfx("win")}
+    else if(E.type==="spin")ctx.sfx("spin");
+  }
+  const b=s.ball;
+  if(v.pvy!=null&&v.pvy<-1.2&&b.vy>=0&&b.held<0&&b.y<.4)ctx.sfx("bounce",{vol:Math.min(1,-v.pvy/6)});
+  if(v.pvy!=null&&b.held<0&&Math.abs(b.y-RIM_Y)<.35&&HOOPX.some(hx=>Math.abs(Math.abs(b.x-hx)-RIM_R)<.2)&&Math.sign(b.vy)!==Math.sign(v.pvy)&&!b.scored)ctx.sfx("rim");
+  if(v.pheld!=null&&v.pheld>=0&&b.held<0&&b.shotT>0)ctx.sfx("dash",{vol:.35});
+  v.pvy=b.vy;v.pheld=b.held;
+  const e=s.e[me];if(e){if(v.py0!=null&&v.py0<=0&&e.y>0)ctx.sfx("jump",{vol:.4});v.py0=e.y}
 }
 function render3D(ctx,s,dt,v,me){
   const zl=s.e.length>2?ZL4:ZL2,k=Math.min(1,dt*(ctx.client?16:60));
