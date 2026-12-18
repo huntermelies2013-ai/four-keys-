@@ -69,6 +69,7 @@ function refresh(){
   if(n){const info=FK.levelInfo(FK.xp());document.getElementById("lvlnum").textContent="Lv "+FK.levelLabel();document.getElementById("lvlbar").style.width=FK.isOwner()?"100%":Math.round(info.into/info.need*100)+"%";lv.title=info.into+" / "+info.need+" XP to level "+(info.level+1)}
   const sb=load("snake-best");
   document.getElementById("snakebest").textContent=sb?"Best: "+sb:"";
+  const stb=load("stack-best");document.getElementById("stackbest").textContent=stb?"Best: "+stb:"";
   const lb=document.getElementById("lb"), rows=FK.board();
   lb.replaceChildren();
   if(!rows.length){const li=document.createElement("li");li.className="empty";li.textContent="No players yet. Sign in and win a game to get on the board.";lb.appendChild(li)}

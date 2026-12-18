@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v25)](https://huntermelies2013-ai.github.io/four-keys-/?v=25)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=25
+▶️ [PLAY NOW — latest version (v26)](https://huntermelies2013-ai.github.io/four-keys-/?v=26)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=26
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v26 | https://huntermelies2013-ai.github.io/four-keys-/?v=26 | 🧱 New mini game: Stack Tower. A 3D one-button game: drop each sliding block onto the tower, and anything hanging over the edge gets sliced off. Land 3 perfect drops in a row and the block grows back. The sky changes color as your tower gets taller. Earns coins, XP and pass XP, plus 2 new daily challenges and the Sky High achievement (50 blocks in one game) |
 | v25 | https://huntermelies2013-ai.github.io/four-keys-/?v=25 | 🎮 16 new ideas you picked! Blaster Arena: Capture the Flag and Gun Game modes, plus kill streaks (3 knockouts in a row calls a drone, 5 calls an airstrike). Sumo Smash: Hot Potato mode, moving pinball bumpers on every map, grab and throw (Shift / E) and a Super Slam you charge by landing hits. Basketball Dunk: 3-Point Contest, Dunk Contest (5 judges, spin in the air for bigger scores) and a 3-round Tournament. Everywhere: daily rewards with a 7-day streak, 3 daily challenges, 27 achievements, Season 1: Frostbite pass with 30 tiers and exclusive Locker items, a new Profile page, a Today card on the home page, and the 🏆 Champion Trophy for winning a Basketball Tournament |
 | v24 | https://huntermelies2013-ai.github.io/four-keys-/?v=24 | 📲 Get the app: a Four Keys app for iPhone and iPad. Open FourKeys.mobileconfig in Safari (or tap Get the app at the bottom of the home page), then Settings → Profile Downloaded → Install, and you get a Four Keys icon that opens the games full-screen. New app icon (W A S D keycaps) that also shows in browser tabs and when you add the site to your home screen on Android or a computer |
 | v23 | https://huntermelies2013-ai.github.io/four-keys-/?v=23 | 🧹 Cleaned up the project: pages now live in games/ and pages/, all the JavaScript in js/ and all the styling in css/, so the main folder only has the home page, the README and a few folders. Old links like /blaster.html still work (they forward to the new spot). Removed two old files nobody used. The version history now gets a new row with every update |

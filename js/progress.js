@@ -1,7 +1,7 @@
 // Daily rewards, daily challenges, achievements and the season pass. Saved in this browser, per player.
 // Games report what happened with FK.track(gameId, {...}); everything else is worked out here.
 Object.assign(FK,{
-  GAME_NAMES:{blaster:"Blaster Arena",sumo:"Sumo Smash",hoops:"Basketball Dunk",track:"Track Race",runner:"Sky Runner",coinrush:"Coin Rush",snake:"Snake",guess:"Guess the Number"},
+  GAME_NAMES:{blaster:"Blaster Arena",sumo:"Sumo Smash",hoops:"Basketball Dunk",track:"Track Race",runner:"Sky Runner",coinrush:"Coin Rush",snake:"Snake",guess:"Guess the Number",stack:"Stack Tower"},
   today(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},
   dayNum(str){const[y,m,d]=str.split("-").map(Number);return Math.round(new Date(y,m-1,d).getTime()/864e5)},
   blankProg(){return{stats:{},ach:[],daily:{last:"",streak:0},chal:{day:"",prog:[0,0,0],done:[false,false,false]},pass:{season:"",xp:0,got:[]}}},
@@ -40,7 +40,9 @@ Object.assign(FK,{
     {g:"coinrush",s:"coins",n:40,t:"Collect 40 coins in Coin Rush",c:50},
     {g:"runner",s:"dist",n:800,t:"Run 800 m in Sky Runner",c:50},
     {g:"snake",s:"apples",n:15,t:"Eat 15 apples in Snake",c:40},
-    {g:"guess",s:"win",n:2,t:"Win 2 games of Guess the Number",c:40}
+    {g:"guess",s:"win",n:2,t:"Win 2 games of Guess the Number",c:40},
+    {g:"stack",s:"blocks",n:30,t:"Stack 30 blocks in Stack Tower",c:50},
+    {g:"stack",s:"perfects",n:8,t:"Land 8 perfect drops in Stack Tower",c:50}
   ],
   todaysChallenges(){
     let seed=this.dayNum(this.today())*2654435761%4294967296;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
@@ -71,7 +73,7 @@ Object.assign(FK,{
     {id:"win50",n:"Unstoppable",d:"Win 50 games",c:500,ok:s=>s["all.win"]>=50},
     {id:"play25",n:"Regular",d:"Play 25 games",c:100,ok:s=>s["all.plays"]>=25},
     {id:"play100",n:"Dedicated",d:"Play 100 games",c:300,ok:s=>s["all.plays"]>=100},
-    {id:"allgames",n:"Explorer",d:"Play all 8 games",c:150,ok:s=>["blaster","sumo","hoops","track","runner","coinrush","snake","guess"].every(g=>s[g+".plays"]>=1)},
+    {id:"allgames",n:"Explorer",d:"Play all 9 games",c:150,ok:s=>["blaster","sumo","hoops","track","runner","coinrush","snake","guess","stack"].every(g=>s[g+".plays"]>=1)},
     {id:"ko100",n:"Sharpshooter",d:"Get 100 knockouts in Blaster Arena",c:200,ok:s=>s["blaster.kos"]>=100},
     {id:"zom250",n:"Zombie Hunter",d:"Take down 250 zombies",c:250,ok:s=>s["blaster.zombies"]>=250},
     {id:"caps10",n:"Flag Runner",d:"Capture 10 flags",c:200,ok:s=>s["blaster.caps"]>=10},
@@ -87,6 +89,7 @@ Object.assign(FK,{
     {id:"race5",n:"Sprinter",d:"Win 5 Track Races",c:150,ok:s=>s["track.win"]>=5},
     {id:"coins500",n:"Coin Magnet",d:"Collect 500 coins in Coin Rush",c:150,ok:s=>s["coinrush.coins"]>=500},
     {id:"snake25",n:"Snake Charmer",d:"Eat 25 apples in one game of Snake",c:150,ok:s=>s["snake.max_apples"]>=25},
+    {id:"stack50",n:"Sky High",d:"Stack 50 blocks in one game of Stack Tower",c:200,ok:s=>s["stack.max_blocks"]>=50},
     {id:"run2k",n:"Marathon",d:"Run 2,000 m in one Sky Runner run",c:150,ok:s=>s["runner.max_dist"]>=2000},
     {id:"streak7",n:"Every Day",d:"Claim the daily reward 7 days in a row",c:200,ok:(s,p)=>p.daily.streak>=7},
     {id:"lvl25",n:"Level 25",d:"Reach level 25",c:150,ok:()=>FK.level()>=25},

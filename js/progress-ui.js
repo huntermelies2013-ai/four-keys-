@@ -50,7 +50,7 @@ const FKUI={
   },
   stats(root){
     const E=this.el.bind(this);root.replaceChildren();const p=FK.prog();if(!p)return;const s=p.stats,v=k=>s[k]||0;
-    const rows=[["Games played",v("all.plays")],["Wins",v("all.win")],["Blaster knockouts",v("blaster.kos")],["Zombies taken down",v("blaster.zombies")],["Flags captured",v("blaster.caps")],["Sumo knock-offs",v("sumo.kos")],["Basketball points",v("hoops.points")],["Dunks",v("hoops.dunks")],["Best Dunk Contest round",v("hoops.max_dunkscore")],["Best 3-Point Contest",v("hoops.max_threes")],["Track Race wins",v("track.win")],["Longest Sky Runner run",v("runner.max_dist")+" m"],["Most apples in Snake",v("snake.max_apples")]];
+    const rows=[["Games played",v("all.plays")],["Wins",v("all.win")],["Blaster knockouts",v("blaster.kos")],["Zombies taken down",v("blaster.zombies")],["Flags captured",v("blaster.caps")],["Sumo knock-offs",v("sumo.kos")],["Basketball points",v("hoops.points")],["Dunks",v("hoops.dunks")],["Best Dunk Contest round",v("hoops.max_dunkscore")],["Best 3-Point Contest",v("hoops.max_threes")],["Track Race wins",v("track.win")],["Longest Sky Runner run",v("runner.max_dist")+" m"],["Most apples in Snake",v("snake.max_apples")],["Tallest Stack Tower",v("stack.max_blocks")]];
     const g=E("div","stats");rows.forEach(([n,x])=>{const c=E("div","st");c.append(E("span",null,n),E("b",null,String(x)));g.append(c)});root.append(g);
   }
 };
