@@ -1,0 +1,20 @@
+.stage{text-align:left;max-width:860px}
+h2{font-size:1.3rem;margin:30px 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card p{margin:0 0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+th{color:var(--muted);font-weight:500;font-size:.9rem}
+td.em{color:var(--muted);font-size:.88rem;word-break:break-all}
+td.act{text-align:right;white-space:nowrap}
+td.act button{margin-left:6px;padding:4px 12px}
+td.empty{color:var(--muted)}
+button.danger{border-color:var(--coral);color:var(--coral)}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+input{text-align:left;width:14em}
+form{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.msg{color:var(--gold,#e9a23b);min-height:1.3em;margin:10px 0 0}

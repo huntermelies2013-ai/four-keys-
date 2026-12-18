@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Owner</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game.css?v=2612172041">
+<link rel="stylesheet" href="owner.css?v=2612172041">
+</head>
+<body>
+<div class="bar"><a href="index.html">Back to site</a><span class="coins">Owner</span></div>
+<main class="stage">
+  <h1>Owner</h1>
+  <p class="note">These tools change only the accounts saved in this browser on this device.</p>
+
+  <section id="lock">
+    <p>Enter the admin password.</p>
+    <form id="lockform"><input id="apw" type="password" autocomplete="current-password" aria-label="Admin password"><button class="solid">Unlock</button></form>
+    <p class="msg" id="lockmsg" role="alert"></p>
+  </section>
+
+  <section id="panel" hidden>
+    <h2>Owner perks</h2>
+    <div class="card">
+      <p>Owner account: <b id="ownername"></b></p>
+      <p id="perkstate"></p>
+      <div class="btns"><button id="perkon" class="solid" type="button">Turn on owner perks</button><button id="perkoff" class="danger" type="button">Turn off owner perks</button></div>
+      <p class="msg" id="perkmsg" role="status"></p>
+    </div>
+
+    <h2>Players</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Name</th><th>Email</th><th>Level</th><th>Coins</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <p class="msg" id="rowmsg" role="status"></p>
+
+    <h2>Banned names</h2>
+    <ul id="banned"></ul>
+    <form id="banform"><input id="banname" maxlength="20" placeholder="Name to ban" aria-label="Name to ban"><button class="danger">Ban</button></form>
+  </section>
+</main>
+<script src="shared.js?v=2612172041"></script>
+<script src="owner.js?v=2612172041"></script>
+</body>
+</html>

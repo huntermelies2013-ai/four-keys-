@@ -1,5 +1,5 @@
 // Blaster Arena: top-down shooter with three modes, weapons, pickups and a co-op zombie survival mode.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=2612172036";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=2612172041";
 const H=24,SPEED=7.8,CR=.6;
 // Obstacles are [x, z, radius, look]. Each map lists one quarter (Q) that is copied around the centre four times, so every side is fair.
 const rot4=l=>l.flatMap(p=>[[p[0],p[1]],[-p[1],p[0]],[-p[0],-p[1]],[p[1],-p[0]]].map(([x,z])=>[x,z,...p.slice(2)]));

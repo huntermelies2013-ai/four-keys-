@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,makeTree,makeCoin,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,norm,rand} from "./engine3d.js?v=2612172036";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,makeTree,makeCoin,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,norm,rand} from "./engine3d.js?v=2612172041";
 const H=14,SPEED=8.2,DUR=60,CR=.62;
 const MAPS=[
   {name:"Plaza",sky:[0x101a48,0x3a5aa8,0x1a1640],stars:.8,moon:0xfff1cf,sun:0xffe9d0,sunI:2.2,

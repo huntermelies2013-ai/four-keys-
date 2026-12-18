@@ -1,6 +1,6 @@
 // Shared helpers: accounts, coins, levels, cosmetics, leaderboard, bans. Saved in this browser only.
 const FK={
-  /* owner account: perks only turn on after the owner password is entered on this device (admin page) */
+  /* owner account: perks only turn on after the owner password is entered on this device (owner page) */
   OWNER:"Hunter-ceo",OWNER_SALT:"YO+5Fo68v9PlKVFERFAHow==",OWNER_HASH:"8/yNeNAycap4hGcvQPsbNVHblQYgjiE3SGO+UGQToGY=",
   isOwnerName(n){return String(n||"").trim().toLowerCase()===this.OWNER.toLowerCase()},
   ownerUnlocked(){try{return localStorage.getItem("fk-owner-ok")==="1"}catch(e){return false}},
@@ -164,7 +164,7 @@ const FK={
     const acc=this.account(n);
     if(!acc)return"No account with that name on this device.";
     if(!acc.email)return"That account has no email saved. Ask the site owner to reset your password.";
-    if(!this.emailReady())return"Email resets aren't switched on yet. Ask the site owner to reset your password from the admin page.";
+    if(!this.emailReady())return"Email resets aren't switched on yet. Ask the site owner to reset your password from the owner page.";
     const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0"),salt=this.salt();
     const r=this.get("fk-reset",{});r[acc.name.toLowerCase()]={salt,hash:await this.hash(code,salt),exp:Date.now()+15*60000,tries:0};this.set("fk-reset",r);
     try{
