@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v31)](https://huntermelies2013-ai.github.io/four-keys-/?v=31)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=31
+▶️ [PLAY NOW — latest version (v32)](https://huntermelies2013-ai.github.io/four-keys-/?v=32)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=32
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v32 | https://huntermelies2013-ai.github.io/four-keys-/?v=32 | ☁️ Online accounts are switched on: sign in on any device with your email and password, and your coins, level, Locker and season pass come with you |
 | v31 | https://huntermelies2013-ai.github.io/four-keys-/?v=31 | ☁️ Sign in on any device: accounts can now be saved online (Firebase), so your coins, level, Locker and season pass follow you. On a new device, sign in with your email and password. Forgot password sends a reset link. Switches on once the Firebase settings are added |
 | v30 | https://huntermelies2013-ai.github.io/four-keys-/?v=30 | 🎟️ A new pass every month: each season still lasts two months with the same theme, but month 1 and month 2 each have their own 6 exclusive items (January gets a new Frostbite set: Horns, Mask, Kicks, Shine, Cape and Halo). Items from a month that ended leave the Locker unless you unlocked them; owners always have them all |
 | v29 | https://huntermelies2013-ai.github.io/four-keys-/?v=29 | 🎟️ Season passes now run themselves: a new season starts every two months (Heartfire, Bloom, Heatwave, Neon Nights, Haunted, Starfall, then repeats as II, III…), each with 6 exclusive Locker items of its own. When a season ends its items can't be unlocked any more and leave the Locker, but players who unlocked them keep them, and owners always have every one |
