@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v30)](https://huntermelies2013-ai.github.io/four-keys-/?v=30)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=30
+▶️ [PLAY NOW — latest version (v31)](https://huntermelies2013-ai.github.io/four-keys-/?v=31)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=31
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v31 | https://huntermelies2013-ai.github.io/four-keys-/?v=31 | ☁️ Sign in on any device: accounts can now be saved online (Firebase), so your coins, level, Locker and season pass follow you. On a new device, sign in with your email and password. Forgot password sends a reset link. Switches on once the Firebase settings are added |
 | v30 | https://huntermelies2013-ai.github.io/four-keys-/?v=30 | 🎟️ A new pass every month: each season still lasts two months with the same theme, but month 1 and month 2 each have their own 6 exclusive items (January gets a new Frostbite set: Horns, Mask, Kicks, Shine, Cape and Halo). Items from a month that ended leave the Locker unless you unlocked them; owners always have them all |
 | v29 | https://huntermelies2013-ai.github.io/four-keys-/?v=29 | 🎟️ Season passes now run themselves: a new season starts every two months (Heartfire, Bloom, Heatwave, Neon Nights, Haunted, Starfall, then repeats as II, III…), each with 6 exclusive Locker items of its own. When a season ends its items can't be unlocked any more and leave the Locker, but players who unlocked them keep them, and owners always have every one |
 | v28 | https://huntermelies2013-ai.github.io/four-keys-/?v=28 | 🌐 Server list: Browse servers shows every open public room with the host, mode, map and player count, plus a Quick join button. 👑 Anyone signed in can enter the owner password on the Profile page to get owner perks on their account. Fixed: all 6 cosmetic slots (clothes, hands, shoes too) now show in online rooms |
@@ -58,7 +59,9 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 **Servers:** tap **Browse servers** to see every open public room for that game, with the host's name, mode, map and how many players are in it. Tap **Join** on one, or tap **Quick join** to jump into the fullest open room (if there isn't one, it makes a new room for you). Rooms you create show up on the server list unless you untick **Show rooms I create on the server list**. A room stays listed while its host has the game open.
 
-**Forgot your password?** Tap **Sign in**, then **Forgot password?**, and we'll email a 6-digit code to the address on your account. Type the code and pick a new password.
+**Play on any device:** once online accounts are switched on, your account is saved online. On a new phone, tablet or computer, tap **Sign in** and type your **email and password** (the first time on that device). Your coins, level, Locker items and season pass progress come with you. Accounts made before this go online the next time you sign in on the device where you made them.
+
+**Forgot your password?** Tap **Sign in**, then **Forgot password?**. With online accounts on, we email you a link to pick a new password. Before that, it emails a 6-digit code to the address on your account.
 
 ## Games
 
@@ -221,7 +224,8 @@ During a game:
 - Accounts, coins, levels and Locker items are saved in the browser on your device. Signing in on another device starts a new account there.
 - There are no 24/7 servers: each room is hosted by the player who made it, so the server list shows rooms whose hosts are online right now.
 - Online rooms connect players directly to each other. On some strict networks, like certain school or cellular networks, two players may not be able to connect. You can still play against bots.
-- Password reset emails come from EmailJS. The three EmailJS values are set in `FK.EMAIL` in `shared.js`.
+- Online accounts use Firebase (free). The settings go in `js/cloud-config.js`, and the Firestore security rules are in `tools/firestore.rules`. Saved online: each player's coins, XP, Locker, season pass and progress, and owner perks. The leaderboard, bans and high scores are still per device.
+- Password reset codes (without online accounts) come from EmailJS. The three EmailJS values are set in `FK.EMAIL` in `shared.js`.
 - **Owner code:** on the Profile page, anyone signed in can enter the owner password under **Owner code** to get owner perks (infinite coins, every Locker item, level ∞, hidden from the leaderboard) on their own account on that device. **Turn off my perks** removes them.
 - Ideas or bugs? Email fourkeysgames@gmail.com.
 
@@ -231,6 +235,7 @@ During a game:
 - `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number, Stack Tower)
 - `pages/`: the Locker (`shop.html`), the Profile page (`profile.html`) and the owner page (`owner.html`)
 - `js/`: all the JavaScript
+  - `cloud.js` and `cloud-config.js`: online accounts (Firebase) so players can sign in on any device
   - `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
   - `shared.js`: accounts, coins, levels, the Locker item list, the leaderboard and password resets, used by every page
   - `progress.js`: daily rewards, daily challenges, achievements and the season pass (every game reports its results here)

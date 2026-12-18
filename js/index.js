@@ -85,30 +85,50 @@ async function hashPw(pw,salt){
 }
 function finishSignIn(n){ store("player-name",n); FK.add(0); pwInput.value=""; dlg.close(); refresh(); }
 const emailInput=document.getElementById("email");
+// Online accounts (Firebase) are on when cloud-config.js has the settings.
+const CLOUD=!!window.FK_FIREBASE;
+const cloud=()=>new Promise(r=>{const t=()=>window.FKCloud?r(window.FKCloud):setTimeout(t,50);t()});
+async function saveLocal(n,em,pw){const all=FK.get("fk-accounts",{}),salt=newSalt();all[n.toLowerCase()]={...(all[n.toLowerCase()]||{}),name:n,email:em,salt,hash:await hashPw(pw,salt)};FK.set("fk-accounts",all)}
+let busy=false;
 async function auth(create){
+  if(busy)return;
   const n=nameInput.value.trim(), pw=pwInput.value, k=n.toLowerCase(), em=emailInput.value.trim();
   authErr.textContent="";
-  if(!n||!pw){ authErr.textContent="Enter a name and a password."; return; }
-  if(FK.isBanned(n)){ authErr.textContent="That name is banned on this site."; return; }
   if(!window.crypto||!crypto.subtle){ authErr.textContent="This browser can’t protect passwords here."; return; }
   const all=FK.get("fk-accounts",{}), acc=all[k];
+  busy=true;authErr.textContent=CLOUD?"One moment...":"";
+  try{
   if(create){
+    if(!n||!pw){ authErr.textContent="Enter a name and a password."; return; }
+    if(FK.isBanned(n)){ authErr.textContent="That name is banned on this site."; return; }
     if(acc){ authErr.textContent="That name is taken on this device. Try signing in."; return; }
-    if(!FK.emailOk(em)){ authErr.textContent="Enter your email. You'll need it if you ever forget your password."; emailInput.focus(); return; }
+    if(!FK.emailOk(em)){ authErr.textContent="Enter your email. You'll need it to sign in on other devices and if you ever forget your password."; emailInput.focus(); return; }
     if(pw.length<6){ authErr.textContent="Use a password with at least 6 characters."; return; }
-    const salt=newSalt();
-    all[k]={name:n,email:em,salt,hash:await hashPw(pw,salt)};
-    FK.set("fk-accounts",all);
+    if(CLOUD){const r=await (await cloud()).create(n,em,pw);if(r){authErr.textContent=r;return}}
+    await saveLocal(n,em,pw);
     finishSignIn(n);
   }else{
-    if(!acc){ authErr.textContent="No account with that name on this device. Choose Create account."; return; }
-    if(await hashPw(pw,acc.salt)!==acc.hash){ authErr.textContent="Wrong password. If you forgot it, choose Forgot password."; return; }
-    if(!acc.email){
-      if(!FK.emailOk(em)){ authErr.textContent="Your account needs an email now, so you can reset your password if you forget it. Type it above and sign in again."; emailInput.focus(); return; }
-      acc.email=em; FK.set("fk-accounts",all);
+    if(!pw){ authErr.textContent="Enter your password."; return; }
+    if(acc&&await hashPw(pw,acc.salt)===acc.hash){
+      if(FK.isBanned(acc.name)){ authErr.textContent="That name is banned on this site."; return; }
+      if(!acc.email){
+        if(!FK.emailOk(em)){ authErr.textContent="Your account needs an email now, so you can sign in on other devices and reset your password. Type it above and sign in again."; emailInput.focus(); return; }
+        acc.email=em; FK.set("fk-accounts",all);
+      }
+      if(CLOUD){const r=await (await cloud()).link(acc.name,acc.email,pw);if(r==="taken")setTimeout(()=>alert("Heads up: someone else already uses the name "+acc.name+" online, so this account only works on this device. Make a new account to play on other devices."),300)}
+      finishSignIn(acc.name);return;
     }
-    finishSignIn(acc.name);
+    if(!CLOUD){ authErr.textContent=acc?"Wrong password. If you forgot it, choose Forgot password.":"No account with that name on this device. Choose Create account."; if(!n)authErr.textContent="Enter a name and a password."; return; }
+    // not saved on this device (or the password changed): sign in online with email + password
+    const mail=FK.emailOk(em)?em:(acc&&acc.email)||(n.includes("@")?n:"");
+    if(!mail){ authErr.textContent=acc?"Wrong password. If you forgot it, choose Forgot password.":"First time on this device? Type the email on your account too."; emailInput.focus(); return; }
+    const r=await (await cloud()).signIn(mail,pw);
+    if(r.err){ authErr.textContent=r.err; return; }
+    if(FK.isBanned(r.name)){ await (await cloud()).signOut(); authErr.textContent="That name is banned on this site."; return; }
+    await saveLocal(r.name,mail,pw);
+    finishSignIn(r.name);
   }
+  }finally{busy=false;if(authErr.textContent==="One moment...")authErr.textContent=""}
 }
 const authForm=document.getElementById("authform"), resetForm=document.getElementById("resetform");
 const showReset=on=>{authForm.hidden=on;resetForm.hidden=!on};
@@ -117,13 +137,21 @@ authForm.onsubmit=e=>{ e.preventDefault(); auth(false); };
 document.getElementById("create").onclick=()=>auth(true);
 document.getElementById("forgot").onclick=()=>{
   showReset(true);const r=document.getElementById("rname");r.value=nameInput.value.trim();
-  document.getElementById("resetmsg").textContent="We'll email a code to the address saved on your account.";
+  document.getElementById("resetmsg").textContent=CLOUD?"Type your email (or player name) and we'll email you a link to pick a new password.":"We'll email a code to the address saved on your account.";
+  document.querySelector('label[for="rname"]').textContent=CLOUD?"Email or player name":"Player name";document.getElementById("sendcode").textContent=CLOUD?"Email me a link":"Email me a code";
   document.getElementById("reseterr").textContent="";document.getElementById("codebox").hidden=true;document.getElementById("setpw").hidden=true;
   (r.value?document.getElementById("sendcode"):r).focus();
 };
 document.getElementById("back").onclick=()=>{showReset(false);nameInput.focus()};
 document.getElementById("sendcode").onclick=async()=>{
   const n=document.getElementById("rname").value.trim(),err=document.getElementById("reseterr"),msg=document.getElementById("resetmsg");
+  if(CLOUD){
+    err.textContent="";const acc=FK.account(n),mail=n.includes("@")?n:acc&&acc.email;
+    if(!mail){err.textContent="Type the email on your account.";return}
+    msg.textContent="Sending...";const r=await (await cloud()).resetPassword(mail);
+    if(r){msg.textContent="";err.textContent=r;return}
+    msg.textContent="If "+FK.maskEmail(mail)+" has an account, we sent it a link to pick a new password. Check your spam folder too. Then come back and sign in with your email and new password.";return;
+  }
   err.textContent="";if(!n){err.textContent="Type your player name first.";return}
   msg.textContent="Sending...";
   const r=await FK.sendResetCode(n);
@@ -140,7 +168,8 @@ resetForm.onsubmit=async e=>{
   finishSignIn(FK.account(n).name);
 };
 document.getElementById("cancel").onclick=()=>dlg.close();
-signout.onclick=()=>{ store("player-name",null); refresh(); };
+signout.onclick=async()=>{ if(CLOUD&&window.FKCloud)await FKCloud.signOut(); store("player-name",null); refresh(); };
+if(CLOUD){const note=document.querySelector("#authform .note");if(note)note.textContent="Your account is saved online, so you can sign in on any device: type your email and password. Don\u2019t reuse a password from anywhere else.";document.getElementById("emailhint").textContent="(needed to create an account, or the first time on a new device)"}
 refresh();
 
 // Get the app: iPhones and iPads get the install profile, everything else gets Add to Home Screen steps.

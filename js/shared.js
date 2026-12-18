@@ -13,7 +13,24 @@ const FK={
   levelLabel(){return this.isOwner()?"∞":String(this.level())},
   coinsLabel(){return this.isOwner()?"∞":String(this.coins())},
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(this.SYNC.includes(k))this.touch()},
+  /* ---------- online accounts (cloud.js keeps these in sync with Firebase) ---------- */
+  SYNC:["fk-coins","fk-xp","fk-cos","fk-prog","fk-botpref","fk-owners"],
+  raw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  stampOf(n){return this.get("fk-stamp",{})[String(n||"").toLowerCase()]||0},
+  touch(){const n=this.name();if(!n)return;const st=this.get("fk-stamp",{});st[n.toLowerCase()]=Date.now();this.raw("fk-stamp",st);try{dispatchEvent(new Event("fk-dirty"))}catch(e){}},
+  // everything saved for one player, as one object
+  exportPlayer(n){
+    const k=String(n).toLowerCase(),pick=key=>this.get(key,{})[n];
+    return{name:n,coins:pick("fk-coins")||0,xp:pick("fk-xp")||0,cos:this.get("fk-cos",{})[n]||null,prog:pick("fk-prog")||null,botpref:pick("fk-botpref")||null,owner:this.owners().includes(k),stamp:this.stampOf(n)};
+  },
+  importPlayer(d){
+    const n=d.name,k=String(n).toLowerCase();
+    const put=(key,v)=>{const m=this.get(key,{});if(v==null)delete m[n];else m[n]=v;this.raw(key,m)};
+    put("fk-coins",d.coins||0);put("fk-xp",d.xp||0);put("fk-cos",d.cos||null);put("fk-prog",d.prog||null);put("fk-botpref",d.botpref||null);
+    let o=this.owners().filter(x=>x!==k);if(d.owner)o.push(k);this.raw("fk-owners",o);
+    const st=this.get("fk-stamp",{});st[k]=d.stamp||Date.now();this.raw("fk-stamp",st);
+  },
   isBanned(n){return this.get("fk-banned",[]).includes(String(n).toLowerCase())},
   name(){let n=null;try{n=localStorage.getItem("player-name")}catch(e){}return n&&!this.isBanned(n)?n:null},
 

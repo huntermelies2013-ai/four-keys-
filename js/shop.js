@@ -1,6 +1,6 @@
-import {THREE,makeCharacter,animateCharacter,COLORS} from "./engine3d.js?v=30";
+import {THREE,makeCharacter,animateCharacter,COLORS} from "./engine3d.js?v=31";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {drawChar} from "./chars2d.js?v=30";
+import {drawChar} from "./chars2d.js?v=31";
 const $=id=>document.getElementById(id);
 const TABS=[["hat","Hats"],["face","Faces"],["outfit","Clothes"],["hands","Hands"],["shoes","Shoes"],["color","Colors"]];
 let tab="hat",trying=null;
