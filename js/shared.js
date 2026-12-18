@@ -118,13 +118,13 @@ const FK={
     {id:"s_iceskates",type:"shoes",name:"Ice Skates",price:240,lvl:30},
     {id:"s_rocket",type:"shoes",name:"Rocket Boots",price:420,lvl:50},
     {id:"s_gold",type:"shoes",name:"Gold Kicks",price:520,lvl:64},
-    {id:"p_snowbeanie",type:"hat",name:"Snowflake Beanie",price:0,lvl:1,excl:"Season 1 pass, tier 5",season:1},
-    {id:"p_frostcrown",type:"hat",name:"Frost Crown",price:0,lvl:1,excl:"Season 1 pass, tier 30",season:1},
-    {id:"p_frostvisor",type:"face",name:"Frost Visor",price:0,lvl:1,excl:"Season 1 pass, tier 10",season:1},
-    {id:"p_icewings",type:"outfit",name:"Ice Wings",price:0,lvl:1,excl:"Season 1 pass, tier 25",season:1,back:true},
+    {id:"p_snowbeanie",type:"hat",name:"Snowflake Beanie",price:0,lvl:1,excl:"Season 1 pass, tier 5",season:1,pass:0},
+    {id:"p_frostcrown",type:"hat",name:"Frost Crown",price:0,lvl:1,excl:"Season 1 pass, tier 30",season:1,pass:0},
+    {id:"p_frostvisor",type:"face",name:"Frost Visor",price:0,lvl:1,excl:"Season 1 pass, tier 10",season:1,pass:0},
+    {id:"p_icewings",type:"outfit",name:"Ice Wings",price:0,lvl:1,excl:"Season 1 pass, tier 25",season:1,pass:0,back:true},
     {id:"g_trophy",type:"hands",name:"Champion Trophy",price:0,lvl:1,excl:"Win a Basketball Tournament"},
-    {id:"p_frostboots",type:"shoes",name:"Frost Boots",price:0,lvl:1,excl:"Season 1 pass, tier 15",season:1},
-    {id:"c_aurora",type:"color",name:"Aurora",price:0,lvl:1,col:0x6fd8ff,glow:true,excl:"Season 1 pass, tier 20",season:1},
+    {id:"p_frostboots",type:"shoes",name:"Frost Boots",price:0,lvl:1,excl:"Season 1 pass, tier 15",season:1,pass:0},
+    {id:"c_aurora",type:"color",name:"Aurora",price:0,lvl:1,col:0x6fd8ff,glow:true,excl:"Season 1 pass, tier 20",season:1,pass:0},
     {id:"c_midnight",type:"color",name:"Midnight",price:50,lvl:1,col:0x3b3f8f},
     {id:"c_bubblegum",type:"color",name:"Bubblegum",price:50,lvl:1,col:0xff86c8},
     {id:"c_lime",type:"color",name:"Lime",price:50,lvl:1,col:0xa6e22e},
@@ -145,9 +145,11 @@ const FK={
 
   /* ---------- seasons ----------
      Season 1 (Frostbite) runs 2026-12-17 to 2027-01-31. After that a new season starts every two months
-     (Feb-Mar, Apr-May, ...) all by itself, each with its own pass cosmetics made from a theme.
-     When a season ends its cosmetics can't be earned any more: people who unlocked them keep them,
+     (Feb-Mar, Apr-May, ...) all by itself. Every month gets a new pass with its own 6 cosmetics, so each
+     season has two passes: the theme stays the same, the items change.
+     When a pass ends its cosmetics can't be earned any more: people who unlocked them keep them,
      and owners always have every one. */
+  FROST_THEME:{name:"Frostbite",c1:0xbfeaff,c2:0x4fc8ff,glow:0x3aa8f0,round:0},
   SEASON_THEMES:[
     {name:"Heartfire",c1:0xff4f7a,c2:0xffc2d4,glow:0xff2a5a},
     {name:"Bloom",c1:0x6fd86a,c2:0xffa8d8,glow:0x8aff6a},
@@ -157,34 +159,45 @@ const FK={
     {name:"Starfall",c1:0x2a3a8a,c2:0xffd23a,glow:0xffc23a}
   ],
   ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},
-  seasonNum(d){d=d||new Date();if(this.ymd(d)<="2027-01-31")return 1;return 2+Math.floor(((d.getFullYear()-2027)*12+d.getMonth()-1)/2)},
-  seasonInfo(n){
-    if(n<=1)return{n:1,id:"S1",theme:"Frostbite",name:"Season 1: Frostbite",start:"2026-12-17",end:"2027-01-31",tiers:30,xpPer:120};
-    const m=1+2*(n-2),T=this.seasonTheme(n);
-    return{n,id:"S"+n,theme:T.name,name:"Season "+n+": "+T.name,start:this.ymd(new Date(2027,m,1)),end:this.ymd(new Date(2027,m+2,0)),tiers:30,xpPer:120};
+  // pass number: 0 = December 2026, 1 = January 2027, 2 = February 2027, ... (one pass per month)
+  passNum(d){d=d||new Date();return Math.max(0,(d.getFullYear()-2026)*12+d.getMonth()-11)},
+  seasonNum(d){const P=this.passNum(d);return P<2?1:2+Math.floor((P-2)/2)},
+  passInfo(P){
+    const n=P<2?1:2+Math.floor((P-2)/2),part=P<2?P+1:(P-2)%2+1,T=this.seasonTheme(n);
+    return{P,n,part,id:P===0?"S1":"P"+P,theme:T.name,name:"Season "+n+": "+T.name,passName:(part===1?"Month 1":"Month 2")+" pass",
+      start:P===0?"2026-12-17":this.ymd(new Date(2026,11+P,1)),end:this.ymd(new Date(2026,12+P,0)),
+      seasonEnd:this.ymd(new Date(2026,11+(P<2?1:P+(part===1?1:0))+1,0)),tiers:30,xpPer:120};
   },
   seasonTheme(n){
+    if(n<=1)return{...this.FROST_THEME};
     const L=this.SEASON_THEMES,base=L[(n-2)%L.length],round=Math.floor((n-2)/L.length);
     const T={...base,round,name:base.name+(round?" "+["","II","III","IV","V","VI","VII","VIII","IX","X"][Math.min(9,round)]:"")};
     if(round%2){T.c1=base.c2;T.c2=base.c1}
     return T;
   },
   SEASON_SLOTS:{5:"hat",10:"face",15:"shoes",20:"color",25:"outfit",30:"top"},
+  // ps{season}_{slot} = month 1 of that season, ps{season}b_{slot} = month 2
   seasonItem(id){
-    const m=/^ps(\d+)_(hat|face|shoes|color|outfit|top)$/.exec(id||"");if(!m)return null;
-    const n=+m[1],k=m[2];if(n<2||n>500)return null;
-    const T=this.seasonTheme(n),r=T.round,w=T.name;
+    const m=/^ps(\d+)(b?)_(hat|face|shoes|color|outfit|top)$/.exec(id||"");if(!m)return null;
+    const n=+m[1],b=!!m[2],k=m[3];if(n>500||n<1||(n===1&&!b))return null;
+    const T=this.seasonTheme(n),r=T.round,w=T.name,o=(n===1?0:n+r)+(b?1:0);
+    if(b){const c=T.c1;T.c1=T.c2;T.c2=c}
+    const P=n===1?1:2+(n-2)*2+(b?1:0);
     const tier=+Object.keys(this.SEASON_SLOTS).find(t=>this.SEASON_SLOTS[t]===k);
-    const shape={hat:["beanie","horns","tophat"][(n+r)%3],face:["visor","mask"][(n+r)%2],shoes:"boots",outfit:["wings","cape"][(n+r)%2],top:["crown","halo"][(n+r)%2],color:"color"}[k];
-    const label={beanie:"Beanie",horns:"Horns",tophat:"Top Hat",visor:"Visor",mask:"Mask",boots:"Boots",wings:"Wings",cape:"Cape",crown:"Crown",halo:"Halo"}[shape];
-    const it={id,type:k==="top"?"hat":k,name:k==="color"?T.name+" Aura":w+" "+label,price:0,lvl:1,excl:"Season "+n+" pass, tier "+tier,season:n,gen:{shape,c1:T.c1,c2:T.c2,glow:T.glow}};
+    const shape={hat:["beanie","horns","tophat"][o%3],face:["visor","mask"][o%2],shoes:b?"kicks":"boots",outfit:["wings","cape"][o%2],top:["crown","halo"][o%2],color:"color"}[k];
+    const label={beanie:"Beanie",horns:"Horns",tophat:"Top Hat",visor:"Visor",mask:"Mask",boots:"Boots",kicks:"Kicks",wings:"Wings",cape:"Cape",crown:"Crown",halo:"Halo"}[shape];
+    const it={id,type:k==="top"?"hat":k,name:k==="color"?T.name+(b?" Shine":" Aura"):w+" "+label,price:0,lvl:1,excl:"Season "+n+" "+(b?"month 2":"month 1")+" pass, tier "+tier,season:n,pass:P,gen:{shape,c1:T.c1,c2:T.c2,glow:T.glow}};
     if(k==="color"){it.col=T.c1;it.glow=true}
     if(k==="outfit")it.back=true;
     return it;
   },
-  seasonItemIds(n){return n<=1?["p_snowbeanie","p_frostvisor","p_frostboots","c_aurora","p_icewings","p_frostcrown"]:Object.values(this.SEASON_SLOTS).map(k=>"ps"+n+"_"+k)},
-  // can this item still be earned or bought? (past season items can't)
-  available(it){return!it.season||it.season>=this.seasonNum()},
+  passItemIds(P){
+    if(P<=0)return["p_snowbeanie","p_frostvisor","p_frostboots","c_aurora","p_icewings","p_frostcrown"];
+    const n=P<2?1:2+Math.floor((P-2)/2),b=P<2||(P-2)%2===1;
+    return Object.values(this.SEASON_SLOTS).map(k=>"ps"+n+(b?"b":"")+"_"+k);
+  },
+  // can this item still be earned or bought? (items from a pass that has ended can't)
+  available(it){return it.pass==null||it.pass>=this.passNum()},
   blankCos(){const d={own:[]};this.SLOTS.forEach(t=>d[t]=null);return d},
   cosData(n){const all=this.get("fk-cos",{});return Object.assign(this.blankCos(),all[n]||{})},
   myCos(){const n=this.name();if(!n)return this.blankCos();const d=this.cosData(n);if(this.isOwner(n))d.own=this.COS.map(c=>c.id);return d},
@@ -256,5 +269,5 @@ const FK={
     else{const a=document.createElement("a");a.href="../index.html";a.textContent="Sign in on the home page";a.style.textDecoration="underline";noteEl.append(a," to earn coins and XP.")}
   }
 };
-// add every season pass's cosmetics up to the current season to the Locker list
-for(let n=2;n<=FK.seasonNum();n++)FK.seasonItemIds(n).forEach(id=>FK.COS.push(FK.seasonItem(id)));
+// add every monthly pass's cosmetics up to this month to the Locker list
+for(let P=1;P<=FK.passNum();P++)FK.passItemIds(P).forEach(id=>FK.COS.push(FK.seasonItem(id)));

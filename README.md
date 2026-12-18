@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v29)](https://huntermelies2013-ai.github.io/four-keys-/?v=29)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=29
+▶️ [PLAY NOW — latest version (v30)](https://huntermelies2013-ai.github.io/four-keys-/?v=30)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=30
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v30 | https://huntermelies2013-ai.github.io/four-keys-/?v=30 | 🎟️ A new pass every month: each season still lasts two months with the same theme, but month 1 and month 2 each have their own 6 exclusive items (January gets a new Frostbite set: Horns, Mask, Kicks, Shine, Cape and Halo). Items from a month that ended leave the Locker unless you unlocked them; owners always have them all |
 | v29 | https://huntermelies2013-ai.github.io/four-keys-/?v=29 | 🎟️ Season passes now run themselves: a new season starts every two months (Heartfire, Bloom, Heatwave, Neon Nights, Haunted, Starfall, then repeats as II, III…), each with 6 exclusive Locker items of its own. When a season ends its items can't be unlocked any more and leave the Locker, but players who unlocked them keep them, and owners always have every one |
 | v28 | https://huntermelies2013-ai.github.io/four-keys-/?v=28 | 🌐 Server list: Browse servers shows every open public room with the host, mode, map and player count, plus a Quick join button. 👑 Anyone signed in can enter the owner password on the Profile page to get owner perks on their account. Fixed: all 6 cosmetic slots (clothes, hands, shoes too) now show in online rooms |
 | v27 | https://huntermelies2013-ai.github.io/four-keys-/?v=27 | 🔊 Flagship upgrade: sound effects in Blaster Arena, Sumo Smash and Basketball Dunk (every weapon, explosions, hits, dashes, bumpers, the Hot Potato bomb ticking faster, swishes, rim clanks, crowd cheers for dunks, the buzzer, countdown beeps, and a win or lose jingle), with a sound on/off button next to your coins. A minimap in Blaster Arena and Sumo Smash. Floating damage numbers and KO pop-ups in Blaster Arena, screen shake on explosions and big hits, and a red warning glow around the screen when your health is low |
@@ -150,10 +151,11 @@ Everything is on the home page's **Today** card and on the **Profile** page.
 - **Daily reward:** claim free coins once a day: 25, 35, 50, 70, 90, 120, then 200 every day. Miss a day and the streak starts over.
 - **Daily challenges:** 3 new goals every day at midnight (the same for everyone), like "Get 10 knockouts in Blaster Arena" or "Score 20 points in Basketball Dunk". Each pays 40 to 60 coins and bonus pass XP the moment you finish it.
 - **Achievements:** 28 badges with coin rewards, from First Win to Pass Master. They pop up on the results screen when you unlock them.
-- **Season pass:** every game you play earns pass XP. 30 tiers of coins, and tiers 5, 10, 15, 20, 25 and 30 unlock that season's exclusive Locker items you can't buy (a hat, a face, boots, a glowing color, wings or a cape, and a crown or halo).
-  - Season 1: Frostbite runs until Jan 31, 2027 (Snowflake Beanie, Frost Visor, Frost Boots, Aurora, Ice Wings, Frost Crown).
-  - After that a new season starts **by itself every two months** (Feb–Mar, Apr–May, …), each with a new theme and its own set of items: Heartfire, Bloom, Heatwave, Neon Nights, Haunted and Starfall, then they come back as "II", "III" and so on with new shapes and colors.
-  - When a season ends, its items disappear from the Locker for anyone who didn't unlock them. If you unlocked them, you keep them forever. Owners always have every season's items.
+- **Season pass:** every game you play earns pass XP. 30 tiers of coins, and tiers 5, 10, 15, 20, 25 and 30 unlock exclusive Locker items you can't buy (a hat, a face, shoes, a glowing color, wings or a cape, and a crown or halo).
+  - **A new pass every month.** Each season lasts two months and keeps its theme, but each month has its own pass with 6 different items, and pass XP starts over.
+  - Season 1: Frostbite runs until Jan 31, 2027. December has the Snowflake Beanie, Frost Visor, Frost Boots, Aurora, Ice Wings and Frost Crown. January has a new Frostbite set.
+  - After that a new season starts **by itself every two months** (Feb–Mar, Apr–May, …): Heartfire, Bloom, Heatwave, Neon Nights, Haunted and Starfall, then they come back as "II", "III" and so on with new shapes and colors.
+  - When a month's pass ends, its items disappear from the Locker for anyone who didn't unlock them. If you unlocked them, you keep them forever. Owners always have every pass's items.
 
 ## Coins, levels & bots
 

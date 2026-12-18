@@ -24,14 +24,14 @@ const FKUI={
     c.append(ul,E("p","muted",(signed?"":"Sign in to earn them. ")+"New challenges in "+this.untilMidnight()+"."));
     // season pass
     const p=E("div","pcard");const ps=FK.passState();
-    p.append(E("h3",null,ps.name));
+    p.append(E("h3",null,ps.name),E("p","muted",ps.passName+(ps.part===1?" · a new pass with new items starts next month":" · last month of this season")));
     if(ps.upcoming)p.append(E("p","muted","Starts "+ps.start+"."));
     else if(!ps.live)p.append(E("p","muted","This season is over. A new one is coming soon."));
     else{
       const next=Math.min(ps.tiers,ps.tier+1),r=FK.passReward(next);
       p.append(E("div","tier","Tier "+ps.tier+" / "+ps.tiers),this.bar(ps.tier>=ps.tiers?1:ps.into/ps.xpPer));
       p.append(E("p","muted",ps.tier>=ps.tiers?"You finished the pass!":"Next: tier "+next+" gives "+(r.coins?r.coins+" coins":FK.cosItem(r.item).name)+". "+(ps.xpPer-ps.into)+" XP to go."));
-      p.append(E("p","muted",ps.daysLeft+" days left. Every game you play earns pass XP."));
+      p.append(E("p","muted",ps.daysLeft+" days left in this pass. Every game you play earns pass XP."));
     }
     if(profileLink){const a=E("a","more","Profile, season pass and achievements →");a.href=profileLink;p.append(a)}
     root.append(d,c,p);

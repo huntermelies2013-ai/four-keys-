@@ -49,7 +49,8 @@ function drawShoe(g,id,x,y,t,air){
   const base=(c,rx=.19,ry=.1)=>ell(g,x,y,rx,ry,c);
   const soleL=(c,w=.42,h=.05)=>{rr(g,x-w/2,y+.04,w,h,.02);g.fillStyle=c;g.fill()};
   const shaft=(c,h=.26,w=.22)=>{rr(g,x-w/2-.03,y-h,w,h,.05);g.fillStyle=c;g.fill()};
-  const G=gen(id);if(G){shaft(G.a,.3);base(G.a);g.save();glowOn(g,G.gl,8);soleL(G.b);g.restore();g.fillStyle=G.b;g.fillRect(x-.17,y-.32,.26,.06);return}
+  const G=gen(id);if(G&&G.shape==="kicks"){base(G.a);g.save();glowOn(g,G.gl,8);soleL(G.b,.42,.07);g.fillStyle=G.b;g.fillRect(x-.06,y-.03,.12,.025);g.restore();return}
+  if(G){shaft(G.a,.3);base(G.a);g.save();glowOn(g,G.gl,8);soleL(G.b);g.restore();g.fillStyle=G.b;g.fillRect(x-.17,y-.32,.26,.06);return}
   switch(id){
     case"s_sneakers":base("#f6f6f6");soleL("#e8453c");g.fillStyle="#3b6fd8";g.fillRect(x-.06,y-.03,.12,.025);break;
     case"s_slippers":base("#ffb3d1",.23,.12);ell(g,x+.06,y-.16,.04,.09,"#ffb3d1");ell(g,x+.13,y-.15,.04,.09,"#ffb3d1");ell(g,x+.15,y-.03,.018,.018,"#111");break;

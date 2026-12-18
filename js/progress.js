@@ -57,9 +57,9 @@ Object.assign(FK,{
   },
 
   /* ---------- season pass ---------- */
-  // the season changes by itself from the date (see seasonInfo in shared.js)
-  season(){return this.seasonInfo(this.seasonNum())},
-  passReward(t){const ids=this.seasonItemIds(this.seasonNum()),k=[5,10,15,20,25,30].indexOf(t);return k>=0?{item:ids[k]}:{coins:t%2?25:40}},
+  // a new pass every month, a new season every two months, all from the date (see passInfo in shared.js)
+  season(){return this.passInfo(this.passNum())},
+  passReward(t){const ids=this.passItemIds(this.passNum()),k=[5,10,15,20,25,30].indexOf(t);return k>=0?{item:ids[k]}:{coins:t%2?25:40}},
   passState(){
     const S=this.season(),t=this.today(),p=this.prog();
     const live=t>=S.start&&t<=S.end,xp=p&&p.pass.season===S.id?p.pass.xp:0;
