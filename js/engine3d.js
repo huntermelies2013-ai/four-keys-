@@ -4,7 +4,7 @@
 // and empty spots are played by bots.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=22";
+import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=23";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -382,7 +382,7 @@ export function startGame(G){
   addEventListener("resize",resize);resize();applyGfx();
 
   const ui=el("div","ui");root.append(ui);
-  const top=el("div","top"),col=el("div","col"),back=el("a","back","Back to games");back.href="index.html";
+  const top=el("div","top"),col=el("div","col"),back=el("a","back","Back to games");back.href="../index.html";
   const board=el("ul","board hidden"),timer=el("div","timer hidden"),coinsTag=el("div","coins");
   col.append(back,board);top.append(col,timer,coinsTag);
   const banner=el("div","banner hidden"),panel=el("div","panel");

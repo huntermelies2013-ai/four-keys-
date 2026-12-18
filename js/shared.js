@@ -199,6 +199,6 @@ const FK={
     coinsEl.textContent=n?"Lv "+this.levelLabel()+"  |  "+this.coinsLabel()+" coins":"Not signed in";
     noteEl.textContent="";
     if(n){noteEl.textContent="Playing as "+n+". Wins earn coins and XP."}
-    else{const a=document.createElement("a");a.href="index.html";a.textContent="Sign in on the home page";a.style.textDecoration="underline";noteEl.append(a," to earn coins and XP.")}
+    else{const a=document.createElement("a");a.href="../index.html";a.textContent="Sign in on the home page";a.style.textDecoration="underline";noteEl.append(a," to earn coins and XP.")}
   }
 };

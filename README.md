@@ -1,10 +1,10 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v22)](https://huntermelies2013-ai.github.io/four-keys-/?v=22)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=22
+▶️ [PLAY NOW — latest version (v23)](https://huntermelies2013-ai.github.io/four-keys-/?v=23)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=23
 
-🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/shop.html
+🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
 If the site looks like an older version, open the latest link above (the ?v= number makes your browser load the newest copy).
 
@@ -15,6 +15,7 @@ Open the link in Safari, tap Share, then Add to Home Screen. You get a Four Keys
 
 | Version | Link | What's new |
 |---|---|---|
+| v23 | https://huntermelies2013-ai.github.io/four-keys-/?v=23 | 🧹 Cleaned up the project: pages now live in games/ and pages/, all the JavaScript in js/ and all the styling in css/, so the main folder only has the home page, the README and a few folders. Old links like /blaster.html still work (they forward to the new spot). Removed two old files nobody used. The version history now gets a new row with every update |
 | v22 | https://huntermelies2013-ai.github.io/four-keys-/?v=22 | 📖 New README in the style of a real game page: play links, full version history, how to play every game, controls and how the code is organised. One version number for the whole site (shown at the bottom of the home page) plus a Python release tool (tools/release.py) that checks the code and makes sure everyone gets the newest files |
 | v21 | https://huntermelies2013-ai.github.io/four-keys-/?v=21 | Owner page rebuilt from scratch at owner.html: owner perks for Hunter-ceo on top, a players table with Email, Level, Coins, Reset password, Delete and Ban, and the banned list. The old admin link forwards to it |
 | v20 | https://huntermelies2013-ai.github.io/four-keys-/?v=20 | Version tags on every script and style file, so browsers load updates right away instead of old saved copies |
@@ -181,15 +182,15 @@ Every 3D game's menu has:
 
 ## 🗂️ How the code is organised
 
-- `index.html`, `index.js`, `index.css`: the home page (games, leaderboard, sign in, forgot password)
-- `shared.js`: accounts, coins, levels, the Locker item list, the leaderboard and password resets, used by every page
-- `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
-- `cosmetics3d.js`: every hat, face, outfit, hand and shoe in 3D
-- `chars2d.js`: the same characters and gear drawn in 2D (Basketball's 2D view)
-- `blaster.js`, `sumo.js`, `basketball.js`, `track-race.js`, `sky-runner.js`, `coin-rush.js`: one file per 3D game (rules, bots, maps and scenery), each with its own `.html` page and `game3d.css`
-- `snake.*`, `guess-the-number.*`: the classic mini games, with `game.css` and `nozoom.js`
-- `shop.html`, `shop.js`, `shop.css`: the Locker
-- `owner.html`, `owner.js`, `owner.css`: the owner page (`admin.html` forwards there)
+- `index.html`: the home page (games, leaderboard, sign in, forgot password)
+- `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number)
+- `pages/`: the Locker (`shop.html`) and the owner page (`owner.html`)
+- `js/`: all the JavaScript
+  - `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
+  - `shared.js`: accounts, coins, levels, the Locker item list, the leaderboard and password resets, used by every page
+  - `cosmetics3d.js` and `chars2d.js`: every piece of gear in 3D and in 2D
+  - one file per game (`blaster.js`, `sumo.js`, …) plus `index.js`, `shop.js` and `owner.js`
+- `css/`: all the styling
 - `thumbs/`: the game thumbnails on the home page
-- `VERSION`: the current version number
-- `tools/release.py`: Python release helper. It checks every script for mistakes, bumps the version, stamps it onto every file so everyone gets the newest copy, and adds a row to the version history (`python3 tools/release.py "What's new"`)
+- `404.html`: sends old links (like `/blaster.html`) to the right page
+- `tools/release.py`: Python release helper. It checks every script for mistakes, bumps the version in `tools/VERSION`, stamps it onto every file so everyone gets the newest copy, and adds a row to the version history (`python3 tools/release.py "What's new"`)

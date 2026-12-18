@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Four Keys Games</title>
+<script>
+// Old links like /blaster.html or /admin.html moved into folders. Send them to the new spot.
+(function(){
+  var games=["blaster","sumo","basketball","track-race","sky-runner","coin-rush","snake","guess-the-number"];
+  var pages={shop:"pages/shop.html",owner:"pages/owner.html",admin:"pages/owner.html"};
+  var m=location.pathname.match(/^(.*\/)([a-z-]+)\.html$/);
+  var base=location.pathname.indexOf("/four-keys-/")===0?"/four-keys-/":"/";
+  if(m){var n=m[2],to=games.indexOf(n)>=0?"games/"+n+".html":pages[n];if(to){location.replace(base+to+location.search+location.hash);return}}
+  location.replace(base);
+})();
+</script>
+</head>
+<body style="background:#0f1217;color:#e9e4d8;font-family:system-ui,sans-serif;text-align:center;padding-top:20vh">
+<p>Page not found. <a href="/four-keys-/" style="color:#e9a23b">Go to Four Keys Games</a></p>
+</body>
+</html>
