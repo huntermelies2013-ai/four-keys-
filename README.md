@@ -211,7 +211,7 @@ Every 3D game's menu has:
 ## 🗂️ How the code is organised
 
 - `index.html`: the home page (games, leaderboard, sign in, forgot password)
-- `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number)
+- `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number, Stack Tower)
 - `pages/`: the Locker (`shop.html`), the Profile page (`profile.html`) and the owner page (`owner.html`)
 - `js/`: all the JavaScript
   - `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
