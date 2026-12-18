@@ -56,6 +56,7 @@ const who=document.getElementById("who"), signin=document.getElementById("signin
 const dlg=document.getElementById("dlg"), nameInput=document.getElementById("name");
 
 function refresh(){
+  if(typeof renderToday==="function"&&document.getElementById("todaygrid"))renderToday();
   let n=load("player-name");
   if(n&&FK.isBanned(n)){ store("player-name",null); n=null; }
   who.textContent=n||"";
@@ -147,3 +148,7 @@ const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform===
 document.getElementById("getapp").onclick=()=>{document.getElementById("app-ios").hidden=!isIOS;document.getElementById("app-other").hidden=isIOS;appDlg.showModal()};
 document.querySelectorAll(".closeapp").forEach(b=>b.onclick=()=>appDlg.close());
 if(window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.getElementById("getapp").hidden=true;
+
+// Today: daily reward, challenges and season pass
+function renderToday(){FKUI.today(document.getElementById("todaygrid"),()=>{renderToday();refresh()},"pages/profile.html")}
+renderToday();

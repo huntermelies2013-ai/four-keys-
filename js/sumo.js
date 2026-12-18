@@ -1,5 +1,5 @@
 // Sumo Smash: shove-'em-off party brawler with three modes, power-ups and map hazards.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,norm,rand} from "./engine3d.js?v=24";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,norm,rand} from "./engine3d.js?v=25";
 const R0=19,RMIN=8,SPEED=8,CR=.62,HR=3.6,SHRINK=.26;
 const MAPS=[
   {name:"Sky Island",kind:"sky",hazard:"wind",grip:13,hole:0,sky:[0x2a1a6a,0xff9ab8,0x3a2a70],stars:.6,moon:0xfff1cf,sun:0xffe0c8,sunI:2.3,hemi:[0xffd8e8,0x3a2a60],hemiI:.7,fog:[70,260],fogColor:0xd890b8,plat:0xd8b48a,ring:0x8a6a4a,edge:0xff7a59,rock:0x4a3a7a,top:0x7fd08a,tree:"blossom",bloom:[.45,.4,1.4]},
@@ -10,7 +10,8 @@ const MAPS=[
 const MODES=[
   {name:"Classic",desc:"Last one standing wins the round. Win 2 rounds to take the match.",players:4},
   {name:"King of the Hill",desc:"Stand in the glowing zone to score. Falling off just sends you back in after a moment. First to 30 points wins.",players:4},
-  {name:"Teams",desc:"2 on 2. Knock both rivals off to win the round. Win 2 rounds to take the match.",players:4}
+  {name:"Teams",desc:"2 on 2. Knock both rivals off to win the round. Win 2 rounds to take the match.",players:4},
+  {name:"Hot Potato",desc:"Someone holds a bomb. Bump into a player to pass it on before it blows! Whoever holds it when it goes off is out. Last one standing wins the round; win 2 rounds.",players:4}
 ];
 const PU={mega:{n:"Mega",t:8,col:0xe8634a},speed:{n:"Speed",t:6,col:0xe9c46a},shock:{n:"Shockwave",t:12,col:0x6fb4ff},shield:{n:"Shield",t:6,col:0x7fe0d0}};
 const PUK=Object.keys(PU);
@@ -18,10 +19,15 @@ const spawn=i=>{const a=Math.PI/4+i*Math.PI/2;return{x:Math.sin(a)*11,z:Math.cos
 const team=(s,i)=>s.mode===2?i%2:i;
 const holeR=(s)=>(MAPS[s.map]||MAPS[0]).hole*s.R/R0;
 function ev(s,type,x,z,extra){s.evn=(s.evn||0)+1;s.ev.push({n:s.evn,type,x,z,...extra});if(s.ev.length>12)s.ev.shift()}
+const BR=1.05,SUPER=100;
 function resetRound(s){
-  s.R=R0;s.rt=0;s.out=[];s.pu=[];s.fb=[];s.puT=5;s.hzT=10;s.wind=null;
-  s.e.forEach((e,i)=>Object.assign(e,spawn(i),{y:0,vx:0,vz:0,vy:0,stun:0,dash:0,cd:0,hit:false,alive:true,resp:0,inv:0,p:null,pt:0}));
+  s.R=R0;s.rt=0;s.out=[];s.pu=[];s.fb=[];s.puT=5;s.hzT=10;s.wind=null;s.bomb=s.mode===3?{holder:-1,t:0,pass:0,wait:3.5}:null;
+  s.e.forEach((e,i)=>Object.assign(e,spawn(i),{y:0,vx:0,vz:0,vy:0,stun:0,dash:0,cd:0,hit:false,alive:true,resp:0,inv:0,p:null,pt:0,hold:-1,held:-1,ht:0,gcd:0,pa2:false,bcd:0}));
 }
+// moving bumpers: three pinball bumpers that orbit the middle of the platform
+function bumpers(s){const r=Math.max(holeR(s)+2.4,s.R*.5),out=[];for(let k=0;k<3;k++){const a=k*Math.PI*2/3+s.t*.22;out.push({x:Math.sin(a)*r,z:Math.cos(a)*r})}return out}
+function release(s,i){const e=s.e[i];if(e.hold>=0){const v=s.e[e.hold];v.held=-1;e.hold=-1}if(e.held>=0){s.e[e.held].hold=-1;e.held=-1}}
+function addSuper(e,n){e.sp=Math.min(SUPER,(e.sp||0)+n)}
 function safeSpot(s){for(let k=0;k<20;k++){const a=Math.random()*Math.PI*2,r=rand(holeR(s)+2,s.R-2.5),x=Math.sin(a)*r,z=Math.cos(a)*r;if(s.e.every(e=>!e.alive||Math.hypot(e.x-x,e.z-z)>2.5))return[x,z]}return[0,s.R*.6]}
 function knock(s,a,b,nx,nz,base){
   if(b.p==="shield"&&b.pt>0){ev(s,"block",b.x,b.z);return}
@@ -33,15 +39,19 @@ function hill(s){const pts=[[0,0],[10,0],[0,10],[-10,0],[0,-10]];const k=Math.fl
 startGame({
   id:"sumo",title:"Sumo Smash",maxPlayers:4,online:true,hasBots:true,actLabel:"Dash",maps:MAPS,modes:MODES,camOffset:{y:17,z:14},idleCam:{r:36,y:20},
   howTo:"Shove everyone off the floating platform. Grab power-ups, watch out for each map's hazards, and pick a mode below.",
-  controls:"Move with W A S D or the arrow keys. Press Space to dash into people.",
-  keyGuide:[[["W","A","S","D"],"Move."],[["Space"],"Dash forward. Hitting someone mid-dash sends them flying."]],
+  controls:"Move with W A S D or the arrow keys. Space dashes into people. Shift or E grabs someone next to you; press it again to throw them.",
+  act2Label:"Grab",
+  keyGuide:[[["W","A","S","D"],"Move."],[["Space"],"Dash forward. Hitting someone mid-dash sends them flying. When your super meter is full, Space does a Super Slam instead."],[["Shift","/","E"],"Grab the player in front of you. Press again to throw them (or wait and you throw automatically)."]],
   rules:["Power-ups float above the platform. Mega makes you huge and heavy, Speed makes you fast, Shockwave turns your next dash into a blast that hits everyone near you, and Shield makes you impossible to push for a few seconds.",
     "Sky Island has wind gusts that push everyone the same way. Lava Ring has fireballs; get out of the red circles. Ice Rink is slippery. Disco Spin's floor turns and carries you around, and it switches direction every 20 seconds.",
     "Classic and Teams: the platform starts shrinking after 15 seconds. Win 2 rounds to win the match.",
-    "King of the Hill: only you in the zone scores. If someone else is in it with you, nobody scores. The zone moves every 20 seconds."],
+    "King of the Hill: only you in the zone scores. If someone else is in it with you, nobody scores. The zone moves every 20 seconds.",
+    "Hot Potato: whoever holds the bomb has to bump into someone to pass it on. When the fuse runs out, the holder is out. The platform doesn't shrink in this mode.",
+    "Three bumpers orbit the middle of every map. Touch one and it bounces you away hard.",
+    "Super meter: landing dash hits and throws fills it. When it's full, your next Space is a Super Slam that blasts everyone around you."],
   init(players,map,mode){
     const s={t:0,mode,names:players.map(p=>p.name),R:R0,over:false,out:[],ev:[],evn:0,round:1,inter:0,wins:mode===2?[0,0]:players.map(()=>0),score:players.map(()=>0),last:-1,
-      e:players.map((p,i)=>({...spawn(i)}))};
+      e:players.map((p,i)=>({...spawn(i),sp:0,kos:0,throws:0,supers:0}))};
     resetRound(s);s.map=map;return s;
   },
   step(s,dt,ins){
@@ -50,7 +60,7 @@ startGame({
     if(s.inter>0){s.inter-=dt;if(s.inter<=0){s.round++;resetRound(s);s.t=Math.min(s.t,1e9);s.rs=s.t}return}
     const rt=s.t-(s.rs||0);s.rt=rt;
     const live=rt>=3;
-    if(!koth&&rt>15)s.R=Math.max(RMIN,R0-(rt-15)*SHRINK);
+    if(!koth&&s.mode!==3&&rt>15)s.R=Math.max(RMIN,R0-(rt-15)*SHRINK);
     const hole=holeR(s);
     // power-ups
     if(live){s.puT-=dt;if(s.puT<=0&&s.pu.length<3){const[x,z]=safeSpot(s);s.nid=(s.nid||0)+1;s.pu.push({id:s.nid,x,z,k:PUK[Math.floor(Math.random()*PUK.length)]});s.puT=rand(6,9)}}
@@ -75,13 +85,31 @@ startGame({
         if(koth){e.resp-=dt;if(e.resp<=0){const[x,z]=safeSpot(s);Object.assign(e,{x,z,y:0,vx:0,vz:0,vy:0,alive:true,inv:1.5,stun:0,dash:0,p:null,pt:0});ev(s,"spawn",x,z,{slot:i})}}
         return;
       }
-      const inp=live?ins[i]:ZERO;
+      const inp=live&&e.held<0?ins[i]:ZERO;
       const fast=e.p==="speed"&&e.pt>0;
-      if(inp.act&&e.cd<=0&&e.stun<=0){
+      if(e.gcd>0)e.gcd-=dt;if(e.bcd>0)e.bcd-=dt;
+      // grab and throw
+      const press2=inp.act2&&!e.pa2;e.pa2=!!inp.act2;
+      if(e.hold>=0){
+        const v=s.e[e.hold];e.ht-=dt;
+        if(!v.alive){release(s,i)}
+        else{const fx=Math.sin(e.ry),fz=Math.cos(e.ry);v.x=e.x+fx*1.3;v.z=e.z+fz*1.3;v.vx=e.vx;v.vz=e.vz;v.stun=.3;
+          if(press2||e.ht<=0){const f=24*(e.p==="mega"&&e.pt>0?1.3:1)*(v.p==="mega"&&v.pt>0?.6:1);release(s,i);v.vx=fx*f;v.vz=fz*f;v.stun=.75;v.last=i;v.lastT=s.t;e.throws++;addSuper(e,15);e.gcd=2.5;ev(s,"throw",v.x,v.z,{slot:i})}}
+      }else if(press2&&e.gcd<=0&&e.stun<=0&&e.held<0){
+        let best=-1,bd=1.9;s.e.forEach((o,j)=>{if(j===i||!o.alive||o.held>=0||o.hold>=0||team(s,j)===team(s,i))return;const d=Math.hypot(o.x-e.x,o.z-e.z);const dot=(Math.sin(e.ry)*(o.x-e.x)+Math.cos(e.ry)*(o.z-e.z))/(d||1);if(d<bd&&dot>.2){bd=d;best=j}});
+        if(best>=0){const v=s.e[best];if(v.p==="shield"&&v.pt>0){ev(s,"block",v.x,v.z);e.gcd=1}else{e.hold=best;v.held=i;e.ht=.9;v.dash=0;ev(s,"grab",v.x,v.z,{slot:i})}}
+        else e.gcd=.4;
+      }
+      if(inp.act&&e.cd<=0&&e.stun<=0&&e.hold<0&&e.sp>=SUPER){
+        e.sp=0;e.supers++;e.cd=1.1;ev(s,"super",e.x,e.z,{slot:i});
+        s.e.forEach((o,j)=>{if(j===i||!o.alive||team(s,j)===team(s,i))return;const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<7){if(o.held>=0)release(s,o.held);const n=d||1;knock(s,e,o,(o.x-e.x)/n,(o.z-e.z)/n,28*(1-d/9))}});
+      }
+      if(inp.act&&e.cd<=0&&e.stun<=0&&e.hold<0){
         e.dash=.22;e.cd=fast?.55:1.1;e.hit=false;e.vx=Math.sin(e.ry)*19;e.vz=Math.cos(e.ry)*19;
         if(e.p==="shock"&&e.pt>0){e.p=null;e.pt=0;ev(s,"shock",e.x,e.z,{slot:i});s.e.forEach((o,j)=>{if(j===i||!o.alive||team(s,j)===team(s,i))return;const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<4.5){const n=d||1;knock(s,e,o,(o.x-e.x)/n,(o.z-e.z)/n,20*(1-d/6))}})}
       }
-      steer(e,inp,dt,{speed:SPEED*(fast?1.45:1),control:M.grip});
+      if(e.held>=0)return;
+      steer(e,inp,dt,{speed:SPEED*(fast?1.45:1)*(e.hold>=0?.7:1),control:M.grip});
       for(const p of s.pu)if(!p.got&&Math.hypot(p.x-e.x,p.z-e.z)<1.3){p.got=true;e.p=p.k;e.pt=PU[p.k].t;ev(s,"pu",p.x,p.z,{k:p.k})}
     });
     s.pu=s.pu.filter(p=>!p.got);
@@ -94,15 +122,27 @@ startGame({
         a.x-=nx*o*2*mb/(ma+mb);a.z-=nz*o*2*mb/(ma+mb);b.x+=nx*o*2*ma/(ma+mb);b.z+=nz*o*2*ma/(ma+mb);
         const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv<0){const j2=-rv*.8;a.vx-=nx*j2*mb/(ma+mb)*2;a.vz-=nz*j2*mb/(ma+mb)*2;b.vx+=nx*j2*ma/(ma+mb)*2;b.vz+=nz*j2*ma/(ma+mb)*2}
         const ia=s.e.indexOf(a),ib=s.e.indexOf(b),mates=team(s,ia)===team(s,ib);
-        if(a.dash>0&&!a.hit&&!mates){knock(s,a,b,nx,nz,16);a.hit=true;a.dash=0;a.vx*=.25;a.vz*=.25;ev(s,"hit",(a.x+b.x)/2,(a.z+b.z)/2)}
-        if(b.dash>0&&!b.hit&&!mates){knock(s,b,a,-nx,-nz,16);b.hit=true;b.dash=0;b.vx*=.25;b.vz*=.25;ev(s,"hit",(a.x+b.x)/2,(a.z+b.z)/2)}
+        if(a.dash>0&&!a.hit&&!mates){knock(s,a,b,nx,nz,16);a.hit=true;a.dash=0;a.vx*=.25;a.vz*=.25;addSuper(a,25);addSuper(b,8);ev(s,"hit",(a.x+b.x)/2,(a.z+b.z)/2)}
+        if(b.dash>0&&!b.hit&&!mates){knock(s,b,a,-nx,-nz,16);b.hit=true;b.dash=0;b.vx*=.25;b.vz*=.25;addSuper(b,25);addSuper(a,8);ev(s,"hit",(a.x+b.x)/2,(a.z+b.z)/2)}
+        if(s.bomb&&s.bomb.holder>=0&&s.bomb.pass<=0&&(s.bomb.holder===ia||s.bomb.holder===ib)){s.bomb.holder=s.bomb.holder===ia?ib:ia;s.bomb.pass=.7;ev(s,"pass",(a.x+b.x)/2,(a.z+b.z)/2)}
       }
     }
-    s.e.forEach((e,i)=>{const r=Math.hypot(e.x,e.z);if(e.alive&&(r>s.R+.35||(hole&&r<hole-.35))){
-      e.alive=false;e.vy=hole&&r<hole?0:3;e.resp=2.5;ev(s,"fall",e.x,e.z,{slot:i});
+    s.e.forEach((e,i)=>{const r=Math.hypot(e.x,e.z);if(e.alive&&e.held<0&&(r>s.R+.35||(hole&&r<hole-.35))){
+      e.alive=false;release(s,i);if(e.last>=0&&e.last!==i&&s.t-(e.lastT||0)<4)s.e[e.last].kos++;if(s.bomb&&s.bomb.holder===i){s.bomb.holder=-1;s.bomb.wait=1.5}e.vy=hole&&r<hole?0:3;e.resp=2.5;ev(s,"fall",e.x,e.z,{slot:i});
       if(!koth)s.out.push(i);
       else if(e.last>=0&&e.last!==i&&s.t-(e.lastT||0)<4)s.score[e.last]+=3;
     }});
+    // bumpers
+    s.bump=bumpers(s);
+    s.e.forEach(e=>{if(!e.alive||e.held>=0)return;for(const b of s.bump){const dx=e.x-b.x,dz=e.z-b.z,d=Math.hypot(dx,dz);if(d<BR+CR&&d>1e-4){const nx=dx/d,nz=dz/d;e.x=b.x+nx*(BR+CR);e.z=b.z+nz*(BR+CR);if(e.bcd<=0){const f=(e.p==="mega"&&e.pt>0?9:15);e.vx=nx*f;e.vz=nz*f;e.stun=.35;e.bcd=.3;ev(s,"bump",b.x+nx*BR,b.z+nz*BR)}}}});
+    // hot potato bomb
+    if(s.bomb&&live){
+      const B=s.bomb;if(B.pass>0)B.pass-=dt;
+      if(B.holder<0){B.wait-=dt;if(B.wait<=0){const al=s.e.map((e,i)=>e.alive?i:-1).filter(i=>i>=0);if(al.length>1){B.holder=al[Math.floor(Math.random()*al.length)];B.t=rand(11,16);B.pass=1;ev(s,"newbomb",s.e[B.holder].x,s.e[B.holder].z,{slot:B.holder})}}}
+      else{B.t-=dt;if(B.t<=0){const h=B.holder,e=s.e[h];ev(s,"boom",e.x,e.z,{slot:h});release(s,h);e.alive=false;e.vy=9;e.vx*=.3;e.vz*=.3;s.out.push(h);
+        s.e.forEach((o,j)=>{if(j===h||!o.alive)return;const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<4.5){const n=d||1;o.vx+=(o.x-e.x)/n*14*(1-d/6);o.vz+=(o.z-e.z)/n*14*(1-d/6);o.stun=.4}});
+        B.holder=-1;B.wait=2}}
+    }
     if(koth){
       const h=hill(s);s.hill=h;
       if(live){const inside=s.e.map((e,i)=>e.alive&&Math.hypot(e.x-h.x,e.z-h.z)<h.r?i:-1).filter(i=>i>=0);s.holder=inside.length===1?inside[0]:inside.length>1?-2:-1;if(inside.length===1){s.acc=(s.acc||0)+dt;if(s.acc>=1){s.acc-=1;s.score[inside[0]]++}}else s.acc=0}
@@ -129,7 +169,12 @@ startGame({
     let x=0,z=0,bd=1e9;
     if(best){bd=Math.hypot(best.x-e.x,best.z-e.z);x=(best.x-e.x)/bd;z=(best.z-e.z)/bd}
     if(goal&&(!best||bd>3||koth)){const gd=Math.hypot(goal.x-e.x,goal.z-e.z)||1;if(!koth||gd>1.5||!best){x=(goal.x-e.x)/gd;z=(goal.z-e.z)/gd}}
+    // hot potato: carry the bomb to someone, or run from it
+    if(s.bomb&&s.bomb.holder>=0){const h=s.e[s.bomb.holder];
+      if(s.bomb.holder===i){let n=null,nd=1e9;s.e.forEach((o,j)=>{if(j===i||!o.alive)return;const d=Math.hypot(o.x-e.x,o.z-e.z);if(d<nd){nd=d;n=o}});if(n){best=n;bd=nd;x=(n.x-e.x)/nd;z=(n.z-e.z)/nd}}
+      else{const d=Math.hypot(e.x-h.x,e.z-h.z)||1;if(d<9){x=(e.x-h.x)/d*1.4+x*.2;z=(e.z-h.z)/d*1.4+z*.2}}}
     if(Math.random()>sk.iq){x+=rand(-.8,.8);z+=rand(-.8,.8)}
+    for(const b of s.bump||[]){const d=Math.hypot(e.x-b.x,e.z-b.z);if(d<3.2&&Math.random()<.4+sk.iq*.6){x+=(e.x-b.x)/(d||1)*1.5;z+=(e.z-b.z)/(d||1)*1.5}}
     const r=Math.hypot(e.x,e.z)||1e-3,safe=s.R-(1.8+sk.iq*1.6);
     if(r>safe){const w=(r-safe)*(1+sk.iq*2);x-=e.x/r*w;z-=e.z/r*w}
     if(hole&&r<hole+2.2){const w=(hole+2.2-r)*(1+sk.iq*2);x+=e.x/r*w;z+=e.z/r*w}
@@ -138,8 +183,12 @@ startGame({
     if(M.grip<6&&Math.hypot(e.vx,e.vz)>6&&r>s.R-4){x-=e.vx*.15;z-=e.vz*.15}
     [x,z]=norm(x,z);
     let act=false;
-    if(best&&bd<4.4&&e.cd<=0){const dot=(Math.sin(e.ry)*(best.x-e.x)+Math.cos(e.ry)*(best.z-e.z))/bd;if(dot>.8&&Math.random()<sk.aggro)act=true}
-    return{x,z,act};
+    if(best&&bd<4.4&&e.cd<=0&&!(s.bomb&&s.bomb.holder!==i&&best===s.e[s.bomb.holder])){const dot=(Math.sin(e.ry)*(best.x-e.x)+Math.cos(e.ry)*(best.z-e.z))/bd;if(dot>.8&&Math.random()<sk.aggro)act=true}
+    if(e.sp>=SUPER&&s.e.some((o,j)=>j!==i&&o.alive&&team(s,j)!==team(s,i)&&Math.hypot(o.x-e.x,o.z-e.z)<5))act=true;
+    let act2=false;
+    if(e.hold>=0){const out=Math.sin(e.ry)*e.x+Math.cos(e.ry)*e.z;act2=(out>0&&Math.random()<sk.iq)||Math.random()<.25;if(act2&&!e.botLet){e.botLet=1;act2=false}else e.botLet=0}
+    else if(best&&bd<1.8&&e.gcd<=0&&!s.bomb&&Math.random()<sk.aggro*.35)act2=true;
+    return{x,z,act,act2};
   },
   focus(s,me){const e=s.e[me];return e.alive?{x:e.x*.85,z:e.z*.85}:{x:0,z:0}},
   hud(s,me){
@@ -147,16 +196,20 @@ startGame({
     let rows,timer;
     if(koth){rows=s.e.map((o,i)=>({slot:i,text:s.score[i]+" pts",dim:!o.alive})).sort((a,b)=>parseInt(b.text)-parseInt(a.text));timer=Math.max(0,Math.ceil(153-rt))+" s left"}
     else if(s.mode===2){rows=s.e.map((o,i)=>({slot:i,text:(o.alive?"In":"Out")+"   Team "+(i%2+1),dim:!o.alive}));timer="Round "+s.round+"   Team 1: "+s.wins[0]+"   Team 2: "+s.wins[1]}
-    else{rows=s.e.map((o,i)=>({slot:i,text:(o.alive?"In":"Out")+"   "+s.wins[i]+(s.wins[i]===1?" win":" wins"),dim:!o.alive}));timer="Round "+s.round+(rt<15?"   Shrinks in "+Math.ceil(15-rt):"   Shrinking!")}
+    else{rows=s.e.map((o,i)=>({slot:i,text:(o.alive?"In":"Out")+"   "+s.wins[i]+(s.wins[i]===1?" win":" wins"),dim:!o.alive}));timer="Round "+s.round+(s.mode===3?(s.bomb&&s.bomb.holder>=0?"   Bomb "+Math.ceil(s.bomb.t)+"s":"   New bomb soon"):rt<15?"   Shrinks in "+Math.ceil(15-rt):"   Shrinking!")}
     let banner="";
     if(s.inter>0){const w=s.last;banner=w==null||w<0?"Nobody wins the round":s.mode===2?(w===me%2?"Your team wins":"Team "+(w+1)+" wins")+" the round!":(w===me?"You win the round!":s.names[w]+" wins the round!")}
     else if(rt<3)banner=(s.round>1?"Round "+s.round+"   ":"")+Math.ceil(3-rt);
     else if(rt<3.7)banner="Go!";
+    else if(s.bomb&&s.bomb.holder===me&&s.bomb.t<4)banner="Pass it! "+Math.ceil(s.bomb.t);
     else if(!e.alive)banner=koth?"Back in "+Math.max(1,Math.ceil(e.resp)):"You're out! Watching the rest";
     else if(s.wind&&s.wind.warn>0)banner="Wind incoming!";
     else if(s.spin&&rt%20>18)banner="Spin reverses!";
     const status=[];
     if(e.p&&e.pt>0)status.push(PU[e.p].n+(e.p==="shock"?" ready":" "+Math.ceil(e.pt)+"s"));
+    status.push(e.sp>=SUPER?"SUPER READY! Press Space":"Super "+Math.floor(e.sp||0)+"%");
+    if(e.hold>=0)status.push("Press Shift / E to throw!");else if(e.held>=0)status.push("You got grabbed!");
+    if(s.bomb&&s.bomb.holder===me)status.push("You have the bomb! Bump someone!");
     if(koth&&s.holder===me)status.push("Scoring!");else if(koth&&s.holder===-2&&s.hill&&Math.hypot(e.x-s.hill.x,e.z-s.hill.z)<s.hill.r)status.push("Contested");
     return{rows,timer,banner,status:status.length?status:null};
   },
@@ -168,6 +221,7 @@ startGame({
   },
   resultText(s,i){return s.mode===1?s.score[i]+" pts":s.mode===2?"Team "+(i%2+1):s.wins[i]+(s.wins[i]===1?" round":" rounds")},
   summary(s,me){if(s.mode!==2)return null;const t=me%2,won=s.wins[t]>s.wins[1-t];return{title:won?"Your team wins!":"Your team lost",lines:["Rounds: "+s.wins[t]+" to "+s.wins[1-t]],list:true}},
+  stats(s,me,rank){const e=s.e[me];const win=s.mode===2?(s.wins[me%2]>s.wins[1-me%2]?1:0):rank===0?1:0;return{win,kos:e.kos||0,throws:e.throws||0,supers:e.supers||0,potatowin:s.mode===3&&win?1:0}},
   reward(s,me,rank){if(s.mode===2){const t=me%2;return s.wins[t]>s.wins[1-t]?25:5}return[30,12,6,0][rank]||0},
   xp(s,me,rank){if(s.mode===2){const t=me%2;return s.wins[t]>s.wins[1-t]?55:25}return 25+([35,18,10][rank]||5)},
   createView(ctx,players,me,st){
@@ -269,7 +323,16 @@ startGame({
     const windG=new THREE.Group();const wm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5});
     for(let k=0;k<110;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,1.4),wm);m.position.set(rand(-24,24),rand(.3,3),rand(-24,24));windG.add(m)}windG.visible=false;g.add(windG);
     const warnArrow=new THREE.Group();const cone=new THREE.Mesh(new THREE.ConeGeometry(1.2,3,3),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6}));cone.rotation.x=Math.PI/2;warnArrow.add(cone);warnArrow.position.y=.3;warnArrow.visible=false;g.add(warnArrow);
-    return{plat,chars,M,pu:new Map(),puG,hillG,hillM,windG,warnArrow,fb:new Map(),lastEv:st.evn||0};
+    const bumpG=[0,1,2].map(k=>{const b=new THREE.Group();const col=[0xff4fc8,0x4fe3ff,0xffd84a][k];
+      const base=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,.9,28),new THREE.MeshStandardMaterial({color:0x22252e,metalness:.5,roughness:.3}));base.position.y=.45;base.castShadow=true;
+      const top=new THREE.Mesh(new THREE.CylinderGeometry(.85,1.0,.25,28),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.55,roughness:.3}));top.position.y=1.0;
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.09,8,32),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.0}));ring.rotation.x=Math.PI/2;ring.position.y=.55;
+      b.add(base,top,ring);g.add(b);return b});
+    const bomb=new THREE.Group();const bball=new THREE.Mesh(new THREE.SphereGeometry(.48,20,14),new THREE.MeshStandardMaterial({color:0x15161c,roughness:.3,metalness:.4,emissive:0xff2a1a,emissiveIntensity:0}));bball.castShadow=true;
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.16,12),new THREE.MeshStandardMaterial({color:0x5a5f6a,metalness:.6}));cap.position.y=.5;
+    const spark=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:0xffd84a}));spark.position.y=.72;bomb.add(bball,cap,spark);bomb.visible=false;g.add(bomb);
+    chars.forEach(c=>{const r=new THREE.Mesh(new THREE.TorusGeometry(.9,.07,8,32),new THREE.MeshStandardMaterial({color:0xffc23d,emissive:0xffb000,emissiveIntensity:2}));r.rotation.x=Math.PI/2;r.position.y=.15;r.visible=false;c.g.add(r);c.superRing=r});
+    return{plat,chars,M,bumpG,bomb,bball,spark,pu:new Map(),puG,hillG,hillM,windG,warnArrow,fb:new Map(),lastEv:st.evn||0};
   },
   render(ctx,s,dt,v){
     const sc=s.R/R0;v.plat.scale.set(sc,1,sc);if(s.spin)v.plat.rotation.y+=s.spin*dt;const now=performance.now()/1000;
@@ -281,6 +344,13 @@ startGame({
       else if(E.type==="fire"){ctx.fx.burst(E.x,.4,E.z,0xff6a1a,34,7,.22,.7,1.4);ctx.fx.burst(E.x,.4,E.z,0xffd24a,16,4,.16,.5,2)}
       else if(E.type==="pu")ctx.fx.burst(E.x,1,E.z,PU[E.k].col,16,3,.12,.5,1.5);
       else if(E.type==="block")ctx.fx.burst(E.x,1.1,E.z,0x7fe0d0,12,4,.1,.3,1);
+      else if(E.type==="bump"){ctx.fx.burst(E.x,.9,E.z,0x6fe8ff,14,5,.12,.35,1);const b=v.bumpG.reduce((a,m)=>Math.hypot(m.position.x-E.x,m.position.z-E.z)<Math.hypot(a.position.x-E.x,a.position.z-E.z)?m:a);b.userData.pop=.25}
+      else if(E.type==="grab")ctx.fx.burst(E.x,1.4,E.z,0xffffff,10,3,.1,.3,1);
+      else if(E.type==="throw")ctx.fx.burst(E.x,1.2,E.z,COLORS[E.slot],18,6,.14,.5,1);
+      else if(E.type==="super"){ctx.fx.burst(E.x,.3,E.z,0xffc23d,60,12,.18,.55,.3);ctx.fx.burst(E.x,.6,E.z,0xffffff,24,8,.14,.4,1)}
+      else if(E.type==="pass")ctx.fx.burst(E.x,1.5,E.z,0xffa040,16,4,.12,.4,1.5);
+      else if(E.type==="boom"){ctx.fx.burst(E.x,1,E.z,0xff6a1a,60,10,.25,.8,1.5);ctx.fx.burst(E.x,1,E.z,0x444444,24,4,.4,1.2,1.5)}
+      else if(E.type==="newbomb")ctx.fx.burst(E.x,2.6,E.z,0xff3a1a,14,3,.12,.5,1);
       else if(E.type==="spawn")ctx.fx.burst(E.x,.4,E.z,COLORS[E.slot],14,3,.12,.5,1.5);
     }
     s.e.forEach((e,i)=>{
@@ -289,7 +359,8 @@ startGame({
       c.wd=e.dash>0;
       if(c.wa===false&&e.alive){c.g.position.set(e.x,0,e.z)}
       c.wa=e.alive;
-      driveCharacter(ctx,c,e,dt,{y:e.y,speed:e.alive?Math.hypot(e.vx,e.vz):0,air:!e.alive,dustColor:v.M.snow?0xffffff:v.M.kind==="sky"?0xe8c8a0:0xc9d3f0});
+      c.superRing.visible=e.alive&&(e.sp||0)>=SUPER;if(c.superRing.visible)c.superRing.rotation.z=now*3;
+      driveCharacter(ctx,c,e,dt,{y:e.held>=0?.9:e.y,speed:e.alive?Math.hypot(e.vx,e.vz):0,air:!e.alive,dustColor:v.M.snow?0xffffff:v.M.kind==="sky"?0xe8c8a0:0xc9d3f0});
       if(e.stun>0)c.inner.rotation.z=Math.sin(now*22)*.35;
       const mega=e.p==="mega"&&e.pt>0,big=mega?1.5:1;
       const cur=c.g.scale.x;c.g.scale.setScalar(cur+(big-cur)*Math.min(1,dt*8));
@@ -299,6 +370,8 @@ startGame({
       if(e.p==="speed"&&e.pt>0&&Math.random()<.4)ctx.fx.burst(e.x,.5,e.z,0xe9c46a,1,.5,.12,.3,.2);
       c.shadow.visible=c.ring.visible=e.alive;c.g.visible=e.y>-45&&!(e.inv>0&&Math.floor(now*10)%2);
     });
+    (s.bump||[]).forEach((b,k)=>{const m=v.bumpG[k];m.position.set(b.x,0,b.z);m.visible=true;const p=m.userData.pop||0;if(p>0)m.userData.pop=p-dt;const sc=1+Math.max(0,p)*1.2;m.scale.set(sc,1,sc);m.children[1].rotation.y=now*2});
+    const B=s.bomb;if(B&&B.holder>=0&&s.e[B.holder].alive){const h=s.e[B.holder],hc=v.chars[B.holder];v.bomb.visible=true;v.bomb.position.set(hc.g.position.x,hc.g.position.y+2.75,hc.g.position.z);const fast=B.t<4?14:B.t<8?7:3;v.bball.material.emissiveIntensity=Math.max(0,Math.sin(now*fast))*1.4;v.spark.scale.setScalar(.7+Math.random()*.6);if(Math.random()<.5)ctx.fx.burst(v.bomb.position.x,v.bomb.position.y+.75,v.bomb.position.z,0xffc040,1,1.5,.06,.25,1)}else v.bomb.visible=false;
     const seen=new Set();
     for(const p of s.pu){seen.add(p.id);let m=v.pu.get(p.id);if(!m){m=new THREE.Group();const core=new THREE.Mesh(v.puG[p.k],new THREE.MeshStandardMaterial({color:PU[p.k].col,emissive:PU[p.k].col,emissiveIntensity:.8,metalness:.3,roughness:.3}));core.castShadow=true;const halo=new THREE.Mesh(new THREE.RingGeometry(.7,.82,32),new THREE.MeshBasicMaterial({color:PU[p.k].col,transparent:true,opacity:.7,side:THREE.DoubleSide}));halo.rotation.x=-Math.PI/2;halo.position.y=-.95;m.add(core,halo);ctx.match.add(m);v.pu.set(p.id,m)}m.position.set(p.x,1.1+Math.sin(now*3+p.id)*.15,p.z);m.children[0].rotation.set(now,now*1.3,0)}
     for(const [id,m] of v.pu)if(!seen.has(id)){ctx.match.remove(m);v.pu.delete(id)}

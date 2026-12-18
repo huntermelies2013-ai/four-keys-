@@ -115,6 +115,13 @@ const FK={
     {id:"s_iceskates",type:"shoes",name:"Ice Skates",price:240,lvl:30},
     {id:"s_rocket",type:"shoes",name:"Rocket Boots",price:420,lvl:50},
     {id:"s_gold",type:"shoes",name:"Gold Kicks",price:520,lvl:64},
+    {id:"p_snowbeanie",type:"hat",name:"Snowflake Beanie",price:0,lvl:1,excl:"Season 1 pass, tier 5"},
+    {id:"p_frostcrown",type:"hat",name:"Frost Crown",price:0,lvl:1,excl:"Season 1 pass, tier 30"},
+    {id:"p_frostvisor",type:"face",name:"Frost Visor",price:0,lvl:1,excl:"Season 1 pass, tier 10"},
+    {id:"p_icewings",type:"outfit",name:"Ice Wings",price:0,lvl:1,excl:"Season 1 pass, tier 25",back:true},
+    {id:"g_trophy",type:"hands",name:"Champion Trophy",price:0,lvl:1,excl:"Win a Basketball Tournament"},
+    {id:"p_frostboots",type:"shoes",name:"Frost Boots",price:0,lvl:1,excl:"Season 1 pass, tier 15"},
+    {id:"c_aurora",type:"color",name:"Aurora",price:0,lvl:1,col:0x6fd8ff,glow:true,excl:"Season 1 pass, tier 20"},
     {id:"c_midnight",type:"color",name:"Midnight",price:50,lvl:1,col:0x3b3f8f},
     {id:"c_bubblegum",type:"color",name:"Bubblegum",price:50,lvl:1,col:0xff86c8},
     {id:"c_lime",type:"color",name:"Lime",price:50,lvl:1,col:0xa6e22e},
@@ -141,6 +148,7 @@ const FK={
     const it=this.cosItem(id),d=this.myCos();
     if(!it||!this.name())return"Sign in first.";
     if(d.own.includes(id))return"You already own this.";
+    if(it.excl)return"You can't buy this one. Unlock it: "+it.excl+".";
     if(this.level()<it.lvl)return"Reach level "+it.lvl+" to unlock this.";
     if(!this.spend(it.price))return"You need "+(it.price-this.coins())+" more coins.";
     d.own.push(id);d[it.type]=id;this.saveCos(d);return"";
@@ -193,7 +201,7 @@ const FK={
   },
 
   /* small helpers for the classic games */
-  pop(el,t){const d=document.createElement("div");d.className="pop";d.textContent=t;el.appendChild(d);setTimeout(()=>d.remove(),1400)},
+  pop(el,t,cls){const d=document.createElement("div");d.className="pop"+(cls?" "+cls:"");d.textContent=t;el.appendChild(d);setTimeout(()=>d.remove(),1400)},
   refresh(coinsEl,noteEl){
     const n=this.name();
     coinsEl.textContent=n?"Lv "+this.levelLabel()+"  |  "+this.coinsLabel()+" coins":"Not signed in";

@@ -89,3 +89,9 @@ button{-webkit-tap-highlight-color:transparent}
 .status{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none;white-space:nowrap}
 .status span{background:rgba(16,19,25,.82);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-weight:700;font-variant-numeric:tabular-nums}
 @media (pointer:coarse){.status{bottom:150px}}
+
+.panel .awards{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:6px}
+.panel .awards li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 12px;border-radius:8px;background:rgba(233,162,59,.1);border:1px solid rgba(233,162,59,.35);font-size:.92rem}
+.panel .awards li.chal{background:rgba(127,191,154,.1);border-color:rgba(127,191,154,.4)}
+.panel .awards li.pass,.panel .awards li.item{background:rgba(111,216,255,.1);border-color:rgba(111,216,255,.4)}
+.panel .awards .val{color:var(--gold,#e9a23b);font-weight:700;white-space:nowrap}

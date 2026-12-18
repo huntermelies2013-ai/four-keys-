@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,makeTree,makeCoin,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,norm,rand} from "./engine3d.js?v=24";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,makeTree,makeCoin,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,norm,rand} from "./engine3d.js?v=25";
 const H=14,SPEED=8.2,DUR=60,CR=.62;
 const MAPS=[
   {name:"Plaza",sky:[0x101a48,0x3a5aa8,0x1a1640],stars:.8,moon:0xfff1cf,sun:0xffe9d0,sunI:2.2,
@@ -82,6 +82,7 @@ startGame({
   results(s){return s.e.map((e,i)=>i).sort((a,b)=>s.e[b].score-s.e[a].score)},
   resultText(s,i){return s.e[i].score+" coins"},
   reward(s,me,rank){return Math.min(25,Math.floor(s.e[me].score/2))+(rank===0?10:0)},
+  stats(s,me){return{coins:s.e[me].score}},
   createView(ctx,players,me,st){
     const M=MAPS[st.map]||MAPS[0],g=ctx.match;
     const tex=canvasTex((x,S)=>{

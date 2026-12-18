@@ -34,3 +34,7 @@ h1{margin:0 0 4px;font-size:2.4rem;letter-spacing:-.02em;font-stretch:115%;font-
 .signin{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin-bottom:16px}
 button:focus-visible,a:focus-visible,.item:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
 @media (max-width:760px){main{grid-template-columns:1fr}.stage{position:relative;top:0;max-width:420px}}
+
+.item .meta .ex{color:#6fd8ff;font-weight:700}
+.item .how{font-size:.82rem;color:var(--muted)}
+.item.excl{border-color:#2a4a6a}

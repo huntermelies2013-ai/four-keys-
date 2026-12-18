@@ -1,6 +1,6 @@
-import {THREE,makeCharacter,animateCharacter,COLORS} from "./engine3d.js?v=24";
+import {THREE,makeCharacter,animateCharacter,COLORS} from "./engine3d.js?v=25";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {drawChar} from "./chars2d.js?v=24";
+import {drawChar} from "./chars2d.js?v=25";
 const $=id=>document.getElementById(id);
 const TABS=[["hat","Hats"],["face","Faces"],["outfit","Clothes"],["hands","Hands"],["shoes","Shoes"],["color","Colors"]];
 let tab="hat",trying=null;
@@ -68,21 +68,23 @@ function render(){
   $("tabs").replaceChildren(...TABS.map(([t,l])=>{const b=document.createElement("button");b.textContent=l;if(t===tab)b.className="on";b.onclick=()=>{tab=t;trying=null;rebuild();render()};return b}));
   const d=FK.myCos(),lvl=FK.level();
   $("grid").replaceChildren(...FK.COS.filter(i=>i.type===tab).map(it=>{
-    const own=d.own.includes(it.id),on=d[it.type]===it.id,locked=lvl<it.lvl;
-    const card=document.createElement("div");card.className="item"+(locked?" locked":"")+(trying===it.id?" sel":"");card.tabIndex=0;
+    const own=d.own.includes(it.id),on=d[it.type]===it.id,locked=lvl<it.lvl&&!it.excl,excl=it.excl&&!own;
+    const card=document.createElement("div");card.className="item"+(locked||excl?" locked":"")+(it.excl?" excl":"")+(trying===it.id?" sel":"");card.tabIndex=0;
     card.onclick=e=>{if(e.target.tagName==="BUTTON")return;trying=on?null:it.id;rebuild();render()};
     card.onkeydown=e=>{if(e.key==="Enter")card.click()};
     const nm=document.createElement("div");nm.className="nm";nm.textContent=it.name;
     const meta=document.createElement("div");meta.className="meta";
     const left=document.createElement("span");
-    if(on){left.className="eq";left.textContent="Wearing"}else if(own)left.textContent="Owned";else{left.className="pr";left.textContent=it.price+" coins"}
+    if(on){left.className="eq";left.textContent="Wearing"}else if(own)left.textContent="Owned";else if(it.excl){left.className="ex";left.textContent="Exclusive"}else{left.className="pr";left.textContent=it.price+" coins"}
     const right=document.createElement("span");right.textContent=locked?"Level "+it.lvl:"";
+    const how=it.excl&&!own?document.createElement("div"):null;if(how){how.className="how";how.textContent=it.excl}
     meta.append(left,right);
     const b=document.createElement("button");
     if(on){b.textContent="Take off";b.onclick=()=>{FK.unequip(it.type);trying=null;msg("");rebuild();render()}}
     else if(own){b.textContent="Wear";b.className="use";b.onclick=()=>{FK.equip(it.id);trying=null;msg(it.name+" on!",true);rebuild();render()}}
+    else if(excl){b.textContent="Earn it";b.disabled=true}
     else{b.textContent=locked?"Locked":"Buy";b.className=locked?"":"buy";b.disabled=locked;b.onclick=()=>{const r=FK.buy(it.id);if(r)msg(r);else{msg("You bought "+it.name+"! It's on now.",true);trying=null}rebuild();render()}}
-    card.append(icon(it),nm,meta,b);return card;
+    card.append(icon(it),nm,meta);if(how)card.append(how);card.append(b);return card;
   }));
 }
 rebuild();render();

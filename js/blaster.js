@@ -1,5 +1,5 @@
 // Blaster Arena: top-down shooter with three modes, weapons, pickups and a co-op zombie survival mode.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=24";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=25";
 const H=24,SPEED=7.8,CR=.6;
 // Obstacles are [x, z, radius, look]. Each map lists one quarter (Q) that is copied around the centre four times, so every side is fair.
 const rot4=l=>l.flatMap(p=>[[p[0],p[1]],[-p[1],p[0]],[-p[0],-p[1]],[p[1],-p[0]]].map(([x,z])=>[x,z,...p.slice(2)]));
@@ -21,14 +21,18 @@ MAPS.forEach(M=>{M.pil=[...M.C,...rot4(M.Q)];M.pk=rot4(M.PK)});
 const MODES=[
   {name:"Free-for-all",desc:"Every player for themselves. First to 15 knockouts, or the most when time runs out.",players:4},
   {name:"Team Deathmatch",desc:"2 on 2. Your team is you and the player across from you. First team to 20 knockouts wins.",players:4},
-  {name:"Zombies",desc:"Team up against endless waves of zombies. Each wave is bigger and faster. How long can you last?",players:4}
+  {name:"Zombies",desc:"Team up against endless waves of zombies. Each wave is bigger and faster. How long can you last?",players:4},
+  {name:"Capture the Flag",desc:"2 on 2. Grab the other team's flag and bring it back to your base while your own flag is home. First to 3 captures wins.",players:4},
+  {name:"Gun Game",desc:"Every knockout moves you to the next weapon. The first player to get a knockout with all 8 weapons wins.",players:4}
 ];
 const W={
   blaster:{n:"Blaster",dmg:20,cd:.28,sp:26,life:1.0,spread:0,pel:1,col:0xffffff,range:15},
   smg:{n:"SMG",dmg:9,cd:.085,sp:28,life:.75,spread:.13,pel:1,ammo:60,col:0xffd84a,range:12},
   shotgun:{n:"Shotgun",dmg:13,cd:.75,sp:22,life:.42,spread:.34,pel:6,ammo:8,col:0xff9a5a,range:6},
   rail:{n:"Railgun",dmg:75,cd:1.1,sp:70,life:.45,spread:0,pel:1,ammo:5,pierce:true,col:0x7ff3ff,range:22},
-  rocket:{n:"Rockets",dmg:60,cd:1.0,sp:15,life:1.6,spread:0,pel:1,ammo:4,splash:2.8,col:0xff6a2a,range:16}
+  rocket:{n:"Rockets",dmg:60,cd:1.0,sp:15,life:1.6,spread:0,pel:1,ammo:4,splash:2.8,col:0xff6a2a,range:16},
+  drone:{n:"Drone",dmg:10,cd:.55,sp:30,life:.7,spread:.06,pel:1,col:0x6fe8ff,range:14},
+  strike:{n:"Airstrike",dmg:75,splash:3.4,col:0xff6a2a}
 };
 const SPECIALS=["smg","shotgun","rail","rocket"];
 const ZSP=[[-4.5,-4.5],[4.5,4.5],[-4.5,4.5],[4.5,-4.5]];
@@ -37,7 +41,11 @@ const DUR=180,FFA_WIN=15,TDM_WIN=20;
 const P=s=>(MAPS[s.map]||MAPS[0]).pil;
 const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 const angDiff=(a,b)=>Math.abs(((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI);
-const teamOf=(s,i)=>s.mode===1?i%2:s.mode===2?0:i;
+const TEAMS=s=>s.mode===1||s.mode===3;
+const teamOf=(s,i)=>TEAMS(s)?i%2:s.mode===2?0:i;
+const GG=["smg","shotgun","rocket","rail","smg","shotgun","rail","blaster"];
+const CTF_WIN=3,BASE=[[-21.5,0],[21.5,0]];
+const STREAK=s=>s.mode===2?[8,15]:[3,5];
 const ZMULT={easy:.7,normal:1,hard:1.25,extreme:1.5};
 
 function segDist(ax,az,bx,bz,px,pz){const vx=bx-ax,vz=bz-az,l=vx*vx+vz*vz||1;const t=Math.max(0,Math.min(1,((px-ax)*vx+(pz-az)*vz)/l));return Math.hypot(ax+vx*t-px,az+vz*t-pz)}
@@ -51,34 +59,46 @@ function assist(s,i,ry){
   return best;
 }
 function spawnPoint(s,e){
-  let best=SP[0],bs=-1;
+  let best=SP[0],bs=-1;const side=s.mode===3?(teamOf(s,s.e.indexOf(e))?1:-1):0;
   for(const p of SP){
+    if(side&&Math.sign(p[0])!==side)continue;
     const foes=s.e.filter((o,j)=>o!==e&&o.dead<=0&&(s.mode===2||teamOf(s,j)!==teamOf(s,s.e.indexOf(e))));
     const d=Math.min(99,...foes.map(o=>Math.hypot(o.x-p[0],o.z-p[1])),...(s.mode===2?s.zs.map(z=>Math.hypot(z.x-p[0],z.z-p[1])):[99]));
     if(d>bs){bs=d;best=p}
   }
   return best;
 }
-function respawn(s,e,hp=100){let p=spawnPoint(s,e);if(s.mode===2){const m=s.e.find(o=>o!==e&&o.dead<=0);if(m)p=[Math.max(-H+1,Math.min(H-1,m.x+rand(-2,2))),Math.max(-H+1,Math.min(H-1,m.z+rand(-2,2)))]}e.x=p[0];e.z=p[1];e.vx=e.vz=0;e.hp=hp;e.sh=0;e.inv=1.5;e.dead=0;e.w="blaster";e.ammo=0}
+function respawn(s,e,hp=100){let p=spawnPoint(s,e);e.streak=0;if(s.mode===2){const m=s.e.find(o=>o!==e&&o.dead<=0);if(m)p=[Math.max(-H+1,Math.min(H-1,m.x+rand(-2,2))),Math.max(-H+1,Math.min(H-1,m.z+rand(-2,2)))]}e.x=p[0];e.z=p[1];e.vx=e.vz=0;e.hp=hp;e.sh=0;e.inv=1.5;e.dead=0;e.w=s.mode===4?GG[e.gg||0]:"blaster";e.ammo=0}
 function damage(s,i,amt,by,wname){
   const e=s.e[i];if(e.dead>0||e.inv>0)return;
   if(e.sh>0){const a=Math.min(e.sh,amt);e.sh-=a;amt-=a}
   e.hp-=amt;e.hf=.15;
   if(e.hp<=0){
-    e.hp=0;e.deaths++;e.dead=s.mode===2?999:3;ev(s,"ko",e.x,e.z,{slot:i});
-    if(by>=0&&by!==i){s.e[by].kills++;if(s.mode===1)s.ts[teamOf(s,by)]++;feed(s,s.names[by]+" knocked out "+s.names[i]+" ("+W[wname].n+")")}
+    e.hp=0;e.deaths++;e.dead=s.mode===2?999:3;e.streak=0;ev(s,"ko",e.x,e.z,{slot:i});
+    if(s.flags)s.flags.forEach(f=>{if(f.carrier===i){f.carrier=-1;f.x=e.x;f.z=e.z;f.t=15;feed(s,s.names[i]+" dropped the flag")}});
+    if(by>=0&&by!==i){const k=s.e[by];k.kills++;if(s.mode===1)s.ts[teamOf(s,by)]++;feed(s,s.names[by]+" knocked out "+s.names[i]+" ("+W[wname].n+")");
+      if(s.mode===4&&k.dead<=0){k.gg++;if(k.gg>=GG.length){s.ggWin=by;s.over=true;feed(s,s.names[by]+" wins Gun Game!")}else{k.w=GG[k.gg];k.ammo=0;feed(s,s.names[by]+" moves up to the "+W[k.w].n+" ("+(k.gg+1)+"/"+GG.length+")")}}
+      addStreak(s,by);}
     else if(by===-2)feed(s,s.names[i]+" was caught by zombies");
   }
 }
 function hitZombie(s,z,amt,by){
   z.hp-=amt;z.hf=.12;
-  if(z.hp<=0&&!z.gone){z.gone=true;s.zk++;if(by>=0)s.e[by].zk++;ev(s,"zko",z.x,z.z,{big:z.k==="brute"||z.k==="boss"})}
+  if(z.hp<=0&&!z.gone){z.gone=true;s.zk++;if(by>=0){s.e[by].zk++;addStreak(s,by)}ev(s,"zko",z.x,z.z,{big:z.k==="brute"||z.k==="boss"})}
 }
 function explode(s,x,z,owner,w){
   ev(s,"boom",x,z);
   const spec=W[w];
-  s.e.forEach((e,j)=>{if(e.dead>0)return;if(j!==owner&&teamOf(s,j)===teamOf(s,owner))return;const d=Math.hypot(e.x-x,e.z-z);if(d<spec.splash){const f=1-d/spec.splash;damage(s,j,spec.dmg*(j===owner?.4:1)*(.4+.6*f),owner,w);const n=d||1;e.vx+=(e.x-x)/n*12*f;e.vz+=(e.z-z)/n*12*f;e.stun=.25}});
+  s.e.forEach((e,j)=>{if(e.dead>0)return;if(j!==owner&&teamOf(s,j)===teamOf(s,owner))return;if(w==="strike"&&j===owner)return;const d=Math.hypot(e.x-x,e.z-z);if(d<spec.splash){const f=1-d/spec.splash;damage(s,j,spec.dmg*(j===owner?.4:1)*(.4+.6*f),owner,w);const n=d||1;e.vx+=(e.x-x)/n*12*f;e.vz+=(e.z-z)/n*12*f;e.stun=.25}});
   s.zs.forEach(zb=>{const d=Math.hypot(zb.x-x,zb.z-z);if(d<spec.splash)hitZombie(s,zb,spec.dmg*(.4+.6*(1-d/spec.splash)),owner)});
+}
+function addStreak(s,i){
+  const e=s.e[i];if(e.dead>0)return;e.streak=(e.streak||0)+1;const[a,b]=STREAK(s);
+  if(e.streak===a){s.drones.push({id:s.nid++,o:i,t:15,x:e.x,z:e.z,cd:1,a:Math.random()*6});e.su=(e.su||0)+1;feed(s,s.names[i]+" called in a drone!");ev(s,"drone",e.x,e.z,{slot:i})}
+  if(e.streak===b){
+    let tx=e.x,tz=e.z,bd=1e9;const foes=s.mode===2?s.zs:s.e.filter((o,j)=>o.dead<=0&&teamOf(s,j)!==teamOf(s,i));
+    foes.forEach(o=>{const n=foes.filter(q=>Math.hypot(q.x-o.x,q.z-o.z)<6).length,d=-n*10+Math.hypot(o.x-e.x,o.z-e.z)*.1;if(d<bd){bd=d;tx=o.x;tz=o.z}});
+    s.strikes.push({id:s.nid++,o:i,x:tx,z:tz,t:1.8,n:0});e.su=(e.su||0)+1;feed(s,s.names[i]+" called in an airstrike!");ev(s,"strike",tx,tz,{slot:i})}
 }
 function startWave(s){
   s.wave++;s.brk=0;
@@ -294,19 +314,22 @@ startGame({
   howTo:"A fast top-down shooter. Grab weapon crates, health and shields, dash out of danger, and outplay everyone. Pick a mode below.",
   controls:"Move with W A S D. Space fires, and shots lock onto targets in front of you. Shift or E dashes.",
   keyGuide:[[["W","A","S","D"],"Move around the arena."],[["Space"],"Fire. Your aim snaps to whoever is in front of you."],[["Shift","/","E"],"Dash a short distance. Use it to dodge."]],
-  rules:["You have 100 health. Shields soak up damage first.","Crates hold an SMG, Shotgun, Railgun or Rockets with limited ammo. When the ammo runs out you go back to your Blaster.","Green crosses heal you and blue gems give you a shield.","Free-for-all: first to 15 knockouts. Team Deathmatch: first team to 20. Both end after 3:00.","Zombies: survive as many waves as you can. If you go down, you're back when the wave ends. The game ends if everyone is down at once."],
+  rules:["You have 100 health. Shields soak up damage first.","Crates hold an SMG, Shotgun, Railgun or Rockets with limited ammo. When the ammo runs out you go back to your Blaster.","Green crosses heal you and blue gems give you a shield.","Free-for-all: first to 15 knockouts. Team Deathmatch: first team to 20. Capture the Flag: first team to 3 captures. All of them end after 3:00.","Gun Game: every knockout moves you to the next weapon, with unlimited ammo. Get a knockout with all 8 to win.","Kill streaks: 3 knockouts in a row without going down calls a drone that fights next to you for 15 seconds. 5 in a row calls an airstrike on the biggest group of enemies. In Zombies it takes 8 and 15 zombies.","Zombies: survive as many waves as you can. If you go down, you're back when the wave ends. The game ends if everyone is down at once."],
   init(players,map,mode){
     const M=MAPS[map]||MAPS[0];
     const s={t:0,over:false,nid:1,b:[],ev:[],evn:0,feed:[],fn:0,ts:[0,0],zs:[],zk:0,wave:0,zq:0,brk:0,boss:false,spawnT:0,mode,names:players.map(p=>p.name),
       pk:M.pk.map((p,k)=>({id:k,x:p[0],z:p[1],k:p[2],w:SPECIALS[k%4],t:p[2]==="h"?0:2})),
-      e:players.map((p,i)=>{const sp=mode===2?ZSP[i]:SP[i];return{x:sp[0],z:sp[1],ry:Math.atan2(-sp[0],-sp[1]),vx:0,vz:0,stun:0,dash:0,cd:0,dcd:0,hp:100,sh:0,w:"blaster",ammo:0,kills:0,deaths:0,zk:0,dead:0,inv:2,ft:0,la:0,hf:0,sd:1,sdT:0,pa2:false}})};
+      drones:[],strikes:[],
+      e:players.map((p,i)=>{const sp=mode===2?ZSP[i]:mode===3?[BASE[i%2][0]*.9,i<2?-4:4]:SP[i];return{x:sp[0],z:sp[1],ry:Math.atan2(-sp[0],-sp[1]),vx:0,vz:0,stun:0,dash:0,cd:0,dcd:0,hp:100,sh:0,w:mode===4?GG[0]:"blaster",ammo:0,kills:0,deaths:0,zk:0,dead:0,gg:0,caps:0,streak:0,su:0,inv:2,ft:0,la:0,hf:0,sd:1,sdT:0,pa2:false}})};
     if(mode===2){s.brk=3.5}
+    if(mode===4)s.pk=s.pk.filter(p=>p.k!=="w");
+    if(mode===3){s.flags=BASE.map(b=>({x:b[0],z:b[1],home:true,carrier:-1,t:0}));s.caps=[0,0]}
     return s;
   },
   step(s,dt,ins){
     const pil=P(s),zm=s.mode===2;
     s.t+=dt;
-    if(!zm&&(s.t>=3+DUR||s.e.some(e=>e.kills>=FFA_WIN)&&s.mode===0||s.ts.some(v=>v>=TDM_WIN))){s.over=true;return}
+    if(!zm&&(s.t>=3+DUR||s.e.some(e=>e.kills>=FFA_WIN)&&s.mode===0||s.ts.some(v=>v>=TDM_WIN)||s.caps&&s.caps.some(v=>v>=CTF_WIN))){s.over=true;return}
     if(zm&&(s.t>1200||s.t>4&&s.e.every(e=>e.dead>0))){s.over=true;return}
     // pickups
     s.pk.forEach(p=>{if(p.t>0){p.t-=dt;if(p.t<=0&&p.k==="w")p.w=SPECIALS[Math.floor(Math.random()*SPECIALS.length)]}});
@@ -337,10 +360,33 @@ startGame({
           const dx=Math.sin(aa),dz=Math.cos(aa);
           s.b.push({id:s.nid++,x:e.x+dx*.9,z:e.z+dz*.9,vx:dx*spec.sp,vz:dz*spec.sp,o:i,w:e.w,l:spec.life,hit:[]});
         }
-        if(e.w!=="blaster"){e.ammo--;if(e.ammo<=0){e.w="blaster";e.ammo=0}}
+        if(e.w!=="blaster"&&s.mode!==4){e.ammo--;if(e.ammo<=0){e.w="blaster";e.ammo=0}}
       }
     });
     collideChars(s.e.filter(e=>e.dead<=0),CR);
+    // capture the flag
+    if(s.flags&&s.t>=3)s.flags.forEach((f,ft)=>{
+      if(f.carrier>=0){const c=s.e[f.carrier];f.x=c.x;f.z=c.z;const ct=teamOf(s,f.carrier),hb=BASE[ct];
+        if(Math.hypot(c.x-hb[0],c.z-hb[1])<2.2&&s.flags[ct].home){s.caps[ct]++;c.caps++;f.carrier=-1;f.home=true;f.x=BASE[ft][0];f.z=BASE[ft][1];feed(s,s.names[s.e.indexOf(c)]+" captured the flag!");ev(s,"cap",c.x,c.z,{team:ct})}
+        return}
+      if(!f.home){f.t-=dt;if(f.t<=0){f.home=true;f.x=BASE[ft][0];f.z=BASE[ft][1];feed(s,"A flag went back to its base")}}
+      s.e.forEach((e,j)=>{if(e.dead>0||f.carrier>=0||Math.hypot(e.x-f.x,e.z-f.z)>1.4)return;
+        if(teamOf(s,j)!==ft){f.carrier=j;f.home=false;feed(s,s.names[j]+" took the "+(ft?"blue":"red")+" flag!");ev(s,"grab",f.x,f.z,{team:ft})}
+        else if(!f.home){f.home=true;f.x=BASE[ft][0];f.z=BASE[ft][1];feed(s,s.names[j]+" returned their flag");ev(s,"pick",e.x,e.z,{k:"s"})}});
+    });
+    // kill streak drones
+    s.drones=s.drones.filter(d=>{
+      const o=s.e[d.o];d.t-=dt;if(d.t<=0||o.dead>0)return false;
+      d.a+=dt*1.6;const tx=o.x+Math.sin(d.a)*1.8,tz=o.z+Math.cos(d.a)*1.8;d.x+=(tx-d.x)*Math.min(1,dt*5);d.z+=(tz-d.z)*Math.min(1,dt*5);
+      d.cd-=dt;if(d.cd<=0){
+        let t=null,td=W.drone.range;const look=(q,j)=>{const dd=Math.hypot(q.x-d.x,q.z-d.z);if(dd<td&&!blockedBy(d.x,d.z,q.x,q.z,pil)){td=dd;t=q}};
+        if(zm)s.zs.forEach(z=>look(z));else s.e.forEach((q,j)=>{if(q.dead<=0&&teamOf(s,j)!==teamOf(s,d.o))look(q,j)});
+        if(t){d.cd=W.drone.cd;const a=Math.atan2(t.x-d.x,t.z-d.z)+(Math.random()-.5)*W.drone.spread;s.b.push({id:s.nid++,x:d.x,z:d.z,vx:Math.sin(a)*W.drone.sp,vz:Math.cos(a)*W.drone.sp,o:d.o,w:"drone",l:W.drone.life,hit:[]})}else d.cd=.2;
+      }
+      return true;
+    });
+    // airstrikes
+    s.strikes=s.strikes.filter(k=>{k.t-=dt;if(k.t<=0){k.n++;k.t=.22;explode(s,k.x+rand(-3,3),k.z+rand(-3,3),k.o,"strike")}return k.n<5});
     // zombies
     if(zm){
       if(s.brk>0){s.brk-=dt;if(s.brk<=0){if(s.wave>0)s.e.forEach(e=>{if(e.dead>0)respawn(s,e,60)});startWave(s)}}
@@ -413,7 +459,16 @@ startGame({
       aim=Math.atan2(t.x+(t.vx||0)*lead-e.x,t.z+(t.vz||0)*lead-e.z)+(Math.random()-.5)*sk.aim*1.2;
       act=!blockedBy(e.x,e.z,t.x,t.z,pil)&&td<spec.range&&Math.random()<.4+sk.aggro*.6;
     }
-    if(goal&&(!t||Math.hypot(goal.x-e.x,goal.z-e.z)<12)){x=goal.x-e.x;z=goal.z-e.z}
+    if(s.flags){
+      const tm=teamOf(s,i),my=s.flags[tm],th=s.flags[1-tm],B=BASE[tm];let cg=null;
+      if(th.carrier===i)cg={x:B[0],z:B[1]};
+      else if(my.carrier>=0)cg=s.e[my.carrier];
+      else if(!my.home)cg=my;
+      else if(i<2)cg=th.carrier>=0?s.e[th.carrier]:th;
+      else cg={x:B[0]*.8,z:B[1]+(Math.sin(s.t*.4+i)*6)};
+      if(cg&&(th.carrier===i||!t||Math.hypot(t.x-e.x,t.z-e.z)>6||my.carrier>=0))goal=cg;
+    }
+    if(goal&&(s.flags||!t||Math.hypot(goal.x-e.x,goal.z-e.z)<12)){x=goal.x-e.x;z=goal.z-e.z}
     [x,z]=norm(x,z);[x,z]=avoidPillars(e,x,z,pil);
     const act2=(e.hf>0&&Math.random()<sk.aggro*.5)||(goal&&Math.random()<.08);
     return{x,z,act,act2,aim};
@@ -421,12 +476,15 @@ startGame({
   focus(s,me){const e=s.e[me],c=v=>Math.max(-H+7,Math.min(H-7,v));return{x:c(e.x),z:c(e.z)}},
   hud(s,me){
     const e=s.e[me],zm=s.mode===2;
-    const rows=s.e.map((o,i)=>({slot:i,text:zm?o.zk+" zombies":o.kills+" KO",dim:o.dead>0}));
-    if(s.mode===1)rows.sort((a,b)=>a.slot%2-b.slot%2);else rows.sort((a,b)=>parseInt(b.text)-parseInt(a.text));
+    const rows=s.e.map((o,i)=>({slot:i,text:zm?o.zk+" zombies":s.mode===4?(o.gg+1)+"/"+GG.length+" "+W[GG[o.gg]].n:s.mode===3?o.caps+" caps  "+o.kills+" KO":o.kills+" KO",dim:o.dead>0}));
+    if(s.mode===4)rows.sort((a,b)=>s.e[b.slot].gg-s.e[a.slot].gg);else if(TEAMS(s))rows.sort((a,b)=>a.slot%2-b.slot%2);else rows.sort((a,b)=>parseInt(b.text)-parseInt(a.text));
     const status=[];
-    if(e.dead<=0){status.push("Health "+Math.ceil(e.hp)+(e.sh>0?" + "+Math.ceil(e.sh):""));status.push(W[e.w].n+(e.w!=="blaster"?" "+e.ammo:""));status.push(e.dcd>0?"Dash "+e.dcd.toFixed(1):"Dash ready")}
+    if(e.dead<=0){status.push("Health "+Math.ceil(e.hp)+(e.sh>0?" + "+Math.ceil(e.sh):""));status.push(W[e.w].n+(s.mode===4?" ("+(e.gg+1)+"/"+GG.length+")":e.w!=="blaster"?" "+e.ammo:""));
+      const[sa,sb]=STREAK(s);if(e.streak>0&&e.streak<sb)status.push("Streak "+e.streak+(e.streak<sa?" (drone at "+sa+")":" (airstrike at "+sb+")"));
+      if(s.flags){const tm=teamOf(s,me);if(s.flags[1-tm].carrier===me)status.push("You have the flag! Bring it home");else if(s.flags[tm].carrier>=0)status.push("Your flag was taken!")}status.push(e.dcd>0?"Dash "+e.dcd.toFixed(1):"Dash ready")}
     let timer=fmt(s.t<3?DUR:3+DUR-s.t);
     if(s.mode===1)timer="Team 1: "+s.ts[0]+"   Team 2: "+s.ts[1]+"   "+timer;
+    if(s.mode===3)timer="Red "+s.caps[0]+"   Blue "+s.caps[1]+"   "+timer;
     if(zm)timer="Wave "+Math.max(1,s.wave)+(s.brk>0&&s.wave>0?" cleared":"")+"   "+s.zs.length+(s.zq>0?" + "+s.zq:"")+" zombies";
     let banner=s.t<3?String(Math.ceil(3-s.t)):s.t<3.7?"Go!":"";
     if(!banner&&e.dead>0)banner=zm?"You're down! Back when the wave ends":"Knocked out! Back in "+Math.ceil(e.dead);
@@ -435,13 +493,16 @@ startGame({
   },
   results(s){
     const ix=s.e.map((e,i)=>i);
+    if(s.mode===3){const w=s.caps[0]>=s.caps[1]?0:1;return ix.sort((a,b)=>(a%2===w?0:1)-(b%2===w?0:1)||s.e[b].caps-s.e[a].caps||s.e[b].kills-s.e[a].kills)}
+    if(s.mode===4)return ix.sort((a,b)=>(b===s.ggWin)-(a===s.ggWin)||s.e[b].gg-s.e[a].gg||s.e[b].kills-s.e[a].kills);
     if(s.mode===2)return ix.sort((a,b)=>s.e[b].zk-s.e[a].zk);
     if(s.mode===1){const w=s.ts[0]>=s.ts[1]?0:1;return ix.sort((a,b)=>(a%2===w?0:1)-(b%2===w?0:1)||s.e[b].kills-s.e[a].kills)}
     return ix.sort((a,b)=>s.e[b].kills-s.e[a].kills||s.e[a].deaths-s.e[b].deaths);
   },
-  resultText(s,i){return s.mode===2?s.e[i].zk+" zombies":s.e[i].kills+" KOs"},
+  resultText(s,i){if(s.mode===3)return s.e[i].caps+" caps, "+s.e[i].kills+" KOs";if(s.mode===4)return"Weapon "+Math.min(GG.length,s.e[i].gg+1)+"/"+GG.length;return s.mode===2?s.e[i].zk+" zombies":s.e[i].kills+" KOs"},
   summary(s,me){
     if(s.mode===2){const w=Math.max(0,s.wave-1);return{title:"You survived "+w+" wave"+(w===1?"":"s"),lines:["Your team took down "+s.zk+" zombies. You got "+s.e[me].zk+"."],list:true}}
+    if(s.mode===3){const t=me%2,won=s.caps[t]>s.caps[1-t];return{title:won?"Your team wins!":s.caps[0]===s.caps[1]?"It's a tie":"Your team lost",lines:["Captures: "+s.caps[t]+" to "+s.caps[1-t]+". You captured "+s.e[me].caps+"."],list:true}}
     if(s.mode===1){const t=me%2,won=s.ts[t]>s.ts[1-t];return{title:won?"Your team wins!":s.ts[0]===s.ts[1]?"It's a tie":"Your team lost",lines:["Final score: "+s.ts[t]+" to "+s.ts[1-t]],list:true}}
     return null;
   },
@@ -449,9 +510,13 @@ startGame({
     const e=s.e[me];
     if(s.mode===2)return Math.min(45,Math.max(0,s.wave-1)*4+Math.floor(e.zk/3));
     if(s.mode===1){const t=me%2;return Math.min(35,e.kills*2+(s.ts[t]>s.ts[1-t]?12:0))}
+    if(s.mode===3){const t=me%2;return Math.min(40,e.caps*8+e.kills+(s.caps[t]>s.caps[1-t]?12:0))}
     return Math.min(35,e.kills*2+(rank===0?12:0));
   },
-  xp(s,me,rank){if(s.mode===2)return 15+Math.max(0,s.wave-1)*8;if(s.mode===1){const t=me%2;return s.ts[t]>s.ts[1-t]?50:25}return 20+([30,15,8][rank]||4)},
+  stats(s,me,rank){const e=s.e[me],t=me%2;
+    const win=s.mode===2?0:s.mode===1?(s.ts[t]>s.ts[1-t]?1:0):s.mode===3?(s.caps[t]>s.caps[1-t]?1:0):rank===0?1:0;
+    return{win,kos:e.kills,zombies:e.zk,caps:e.caps||0,streaks:e.su||0,ggwin:s.mode===4&&s.ggWin===me?1:0}},
+  xp(s,me,rank){if(s.mode===2)return 15+Math.max(0,s.wave-1)*8;if(s.mode===3){const t=me%2;return s.caps[t]>s.caps[1-t]?55:25}if(s.mode===1){const t=me%2;return s.ts[t]>s.ts[1-t]?50:25}return 20+([30,15,8][rank]||4)},
   createView(ctx,players,me,st){
     const M=MAPS[st.map]||MAPS[0],g=ctx.match,K=M.kind;
     buildMap(ctx,g,M);
@@ -471,12 +536,27 @@ startGame({
       const c=makeCharacter(COLORS[i],p.name,p.cos);
       const gun=new THREE.Mesh(gunG,new THREE.MeshStandardMaterial({color:0x1a2040,metalness:.6,roughness:.3}));gun.position.set(.6,1.05,.45);gun.castShadow=true;c.inner.add(gun);c.gun=gun;
       c.bar=mkBar();c.bar.position.y=2.45;c.g.add(c.bar);
-      if(st.mode===1){c.ring.material.color.setHex(i%2?0x6fb4ff:0xe8634a)}
+      if(TEAMS(st)){c.ring.material.color.setHex(i%2?0x6fb4ff:0xe8634a)}
       g.add(c.g);return c;
     });
     const bulletG=new THREE.SphereGeometry(.2,12,8);
     const bulletM={};for(const k in W)bulletM[k]=new THREE.MeshBasicMaterial({color:W[k].col});
-    return{...v0,chars,bullets:new Map(),zombies:new Map(),bulletG,bulletM,M,pk,mkBar,lastEv:st.evn||0};
+    // CTF bases and flags
+    let flags=null;
+    if(st.flags){flags=st.flags.map((f,t)=>{
+      const col=t?0x6fb4ff:0xe8634a,B=BASE[t];
+      const pad=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.3,.1,32),new THREE.MeshStandardMaterial({color:0x2a2f3a,roughness:.5}));pad.position.set(B[0],.05,B[1]);pad.receiveShadow=true;g.add(pad);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(2.2,.08,8,48),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:1.6}));ring.rotation.x=Math.PI/2;ring.position.set(B[0],.12,B[1]);g.add(ring);
+      const fg=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.6,8),new THREE.MeshStandardMaterial({color:0xdfe6f0,metalness:.6,roughness:.3}));pole.position.y=1.3;pole.castShadow=true;
+      const cloth=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.7,8,1),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.5,side:THREE.DoubleSide}));cloth.position.set(.58,2.2,0);cloth.castShadow=true;
+      const knob=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),new THREE.MeshStandardMaterial({color:0xffd84a,metalness:.7,roughness:.3}));knob.position.y=2.65;
+      fg.add(pole,cloth,knob);g.add(fg);return{fg,cloth}})}
+    const droneM=new THREE.MeshStandardMaterial({color:0x2a3040,metalness:.6,roughness:.3}),rotorM=new THREE.MeshBasicMaterial({color:0xcfe6ff,transparent:true,opacity:.35,depthWrite:false});
+    const mkDrone=slot=>{const d=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.5),droneM);b.castShadow=true;d.add(b);
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshStandardMaterial({color:COLORS[slot],emissive:COLORS[slot],emissiveIntensity:2}));eye.position.set(0,-.05,.26);d.add(eye);
+      [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,c])=>{const arm=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,.5),droneM);arm.position.set(a*.22,.02,c*.22);arm.rotation.y=a*c*Math.PI/4;d.add(arm);const r=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.01,16),rotorM);r.position.set(a*.38,.1,c*.38);d.add(r)});
+      return d};
+    return{...v0,flags,mkDrone,drones:new Map(),strikes:new Map(),chars,bullets:new Map(),zombies:new Map(),bulletG,bulletM,M,pk,mkBar,lastEv:st.evn||0};
   },
   render(ctx,s,dt,v,me){
     const now=performance.now()/1000,cam=ctx.camera;
@@ -487,6 +567,10 @@ startGame({
       else if(E.type==="ko")ctx.fx.burst(E.x,1,E.z,COLORS[E.slot],22,6,.16,.7,1.2);
       else if(E.type==="zko")ctx.fx.burst(E.x,.8,E.z,0x6b9f4e,E.big?30:12,E.big?6:4,.16,.6,1);
       else if(E.type==="pick")ctx.fx.burst(E.x,1,E.z,E.k==="h"?0x3ddc97:E.k==="s"?0x6fb4ff:0xe9a23b,14,3,.12,.5,1.5);
+      else if(E.type==="drone")ctx.fx.burst(E.x,2.6,E.z,0x6fe8ff,24,4,.14,.6,1.2);
+      else if(E.type==="strike")ctx.fx.burst(E.x,.3,E.z,0xff3a1a,30,5,.14,.5,.4);
+      else if(E.type==="cap"){ctx.fx.burst(E.x,1.2,E.z,E.team?0x6fb4ff:0xe8634a,50,8,.18,1,2);ctx.fx.burst(E.x,1.2,E.z,0xffd84a,30,6,.14,.9,2)}
+      else if(E.type==="grab")ctx.fx.burst(E.x,1.5,E.z,E.team?0x6fb4ff:0xe8634a,20,4,.14,.6,1.5);
       else if(E.type==="dash")ctx.fx.burst(E.x,.6,E.z,COLORS[E.slot],10,3,.14,.35,.4);
     }
     s.e.forEach((e,i)=>{
@@ -499,7 +583,7 @@ startGame({
       driveCharacter(ctx,c,e,dt,{dustColor:v.dust});
       c.inner.scale.set(1,e.dash>0?.85:1,e.dash>0?1.25:1);
       c.mat.emissive.setHex(e.hf>0?0xffffff:0x000000);c.mat.emissiveIntensity=e.hf>0?.7:0;
-      if(c.gw!==e.w){c.gw=e.w;const sc={blaster:[1,1,1],smg:[1,1,.8],shotgun:[1.4,1.2,1.25],rail:[.9,.9,1.8],rocket:[1.9,1.9,1.4]}[e.w];c.gun.scale.set(...sc);c.gun.material.color.setHex(e.w==="blaster"?0x1a2040:W2[e.w].col).multiplyScalar(e.w==="blaster"?1:.6)}
+      if(c.gw!==e.w){c.gw=e.w;const sc={blaster:[1,1,1],smg:[1,1,.8],shotgun:[1.4,1.2,1.25],rail:[.9,.9,1.8],rocket:[1.9,1.9,1.4]}[e.w]||[1,1,1];c.gun.scale.set(...sc);c.gun.material.color.setHex(e.w==="blaster"?0x1a2040:W2[e.w].col).multiplyScalar(e.w==="blaster"?1:.6)}
       c.bar.quaternion.copy(cam.quaternion);
       const hpf=Math.max(0,e.hp)/100,shf=e.sh/50;
       c.bar.userData.hp.scale.x=Math.max(.001,hpf);c.bar.userData.hp.position.x=-(1-hpf)/2;
@@ -518,6 +602,18 @@ startGame({
       }
       vp.item.position.y=1+Math.sin(now*2.5+k)*.12;vp.item.rotation.y=now*1.5+k;
     });
+    // flags
+    if(v.flags&&s.flags)s.flags.forEach((f,t)=>{const V=v.flags[t];V.fg.position.set(f.x,f.carrier>=0?.9:0,f.z);V.fg.rotation.y=now*.6+t;const p=V.cloth.geometry.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k);p.setZ(k,Math.sin(x*5-now*7)*.08*(x+.55))}p.needsUpdate=true});
+    // drones
+    const ds=new Set();
+    for(const d of s.drones||[]){ds.add(d.id);let m=v.drones.get(d.id);if(!m){m=v.mkDrone(d.o);m.position.set(d.x,2.6,d.z);ctx.match.add(m);v.drones.set(d.id,m)}
+      m.position.x+=(d.x-m.position.x)*Math.min(1,dt*10);m.position.z+=(d.z-m.position.z)*Math.min(1,dt*10);m.position.y=2.6+Math.sin(now*3+d.id)*.15;m.rotation.y=now*1.5;m.children.forEach(c=>{if(c.geometry&&c.geometry.type==="CylinderGeometry")c.rotation.y+=dt*30})}
+    for(const [id,m] of v.drones)if(!ds.has(id)){ctx.fx.burst(m.position.x,m.position.y,m.position.z,0x9aa3b5,10,3,.12,.4,1);ctx.match.remove(m);v.drones.delete(id)}
+    // airstrike markers
+    const ks=new Set();
+    for(const k of s.strikes||[]){ks.add(k.id);let m=v.strikes.get(k.id);if(!m){m=new THREE.Group();const r=new THREE.Mesh(new THREE.RingGeometry(3.2,3.5,48),new THREE.MeshBasicMaterial({color:0xff3a1a,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.y=.08;const fill=new THREE.Mesh(new THREE.CircleGeometry(3.5,48),new THREE.MeshBasicMaterial({color:0xff3a1a,transparent:true,opacity:.14,side:THREE.DoubleSide,depthWrite:false}));fill.rotation.x=-Math.PI/2;fill.position.y=.07;m.add(r,fill);m.position.set(k.x,0,k.z);ctx.match.add(m);v.strikes.set(k.id,m)}
+      m.children[0].material.opacity=.5+Math.sin(now*14)*.35;if(Math.random()<.5)ctx.fx.burst(k.x+rand(-3,3),12,k.z+rand(-3,3),0xffa040,1,1,.2,.5,-6)}
+    for(const [id,m] of v.strikes)if(!ks.has(id)){ctx.match.remove(m);v.strikes.delete(id)}
     // zombies
     const zs=new Set();
     for(const z of s.zs){
@@ -538,7 +634,7 @@ startGame({
     const seen=new Set(),k=1-Math.exp(-(ctx.client?28:80)*dt);
     for(const b of s.b){
       seen.add(b.id);let m=v.bullets.get(b.id);
-      if(!m){m=new THREE.Mesh(v.bulletG,v.bulletM[b.w]);const sc={blaster:[1,1,2.4],smg:[.6,.6,2],shotgun:[.55,.55,1.4],rail:[.5,.5,8],rocket:[1.5,1.5,2.4]}[b.w];m.scale.set(...sc);ctx.match.add(m);v.bullets.set(b.id,m);m.position.set(b.x,1.05,b.z)}
+      if(!m){m=new THREE.Mesh(v.bulletG,v.bulletM[b.w]);const sc={blaster:[1,1,2.4],smg:[.6,.6,2],shotgun:[.55,.55,1.4],rail:[.5,.5,8],rocket:[1.5,1.5,2.4],drone:[.5,.5,2]}[b.w]||[1,1,1];m.scale.set(...sc);ctx.match.add(m);v.bullets.set(b.id,m);m.position.set(b.x,1.05,b.z)}
       m.position.x+=(b.x-m.position.x)*k;m.position.z+=(b.z-m.position.z)*k;m.position.y=1.05;m.rotation.y=Math.atan2(b.vx,b.vz);
       if(b.w==="rocket"&&Math.random()<.6)ctx.fx.burst(m.position.x,1.05,m.position.z,0x888888,1,.6,.18,.5,.3);
     }

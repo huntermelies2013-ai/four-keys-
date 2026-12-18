@@ -1,5 +1,5 @@
-import {startGame,THREE,COLORS,ZERO,rand,makeCharacter,animateCharacter,makeLabel,canvasTex,makeTree,addClouds} from "./engine3d.js?v=24";
-import {drawChar,hexStr} from "./chars2d.js?v=24";
+import {startGame,THREE,COLORS,ZERO,rand,makeCharacter,animateCharacter,makeLabel,canvasTex,makeTree,addClouds} from "./engine3d.js?v=25";
+import {drawChar,hexStr} from "./chars2d.js?v=25";
 const CW=24,HOOPX=[2.2,21.8],RIM_Y=3.05,RIM_R=.27,BB_X=[1.55,22.45],BB_Y=[2.8,4.0],BR=.13;
 const GP=20,JV=7.6,SPD=6.6,GB=9.8,DUR=120,WIN=21,THREE_D=6.75;
 const TEAM_COL=[0xff7a59,0x8ab4ff],TEAM_NAME=["Home","Away"];
@@ -10,8 +10,28 @@ const MAPS=[
 ];
 const MODES=[
   {name:"2 on 2",desc:"You and a teammate against two rivals. First to 21, or the most points after 2 minutes.",players:4},
-  {name:"1 on 1",desc:"Just you and one rival, full court. First to 15, or the most points after 90 seconds.",players:2}
+  {name:"1 on 1",desc:"Just you and one rival, full court. First to 15, or the most points after 90 seconds.",players:2},
+  {name:"3-Point Contest",desc:"60 seconds, 5 racks of 5 balls from behind the arc. Each make is 1 point and the last ball on every rack is a 2-point money ball. Beat the 3 bots' scores to win.",players:1},
+  {name:"Dunk Contest",desc:"3 dunks scored by 5 judges. Take off from farther away and spin in the air (Shift / E while jumping) for higher scores. Beat the bots' totals to win.",players:1},
+  {name:"Tournament",desc:"Win 3 games of 2 on 2 in a row (to 11) against tougher and tougher teams: Quarterfinal, Semifinal, Final. Win it all for the Champion Trophy.",players:4}
 ];
+const CONTEST=s=>s.mode===2||s.mode===3;
+const RACK_D=[6.95,7.4,7.85,7.4,6.95],rackX=k=>HOOPX[1]-RACK_D[k];
+const RN=["Quarterfinal","Semifinal","Final"],DIFFS=["easy","normal","hard","extreme"];
+const tKey=()=>"fk-tourney-"+((typeof FK!=="undefined"&&FK.name())||"guest");
+const tRound=()=>{try{return Math.min(2,Math.max(0,+(localStorage.getItem(tKey())||0)||0))}catch(e){return 0}};
+const tSet=v=>{try{localStorage.setItem(tKey(),String(v))}catch(e){}};
+const won=(s,me)=>{if(CONTEST(s))return s.rivals&&s.rivals.every(r=>s.score[0]>r.score);const t=team(me);return s.score[t]>s.score[1-t]};
+function rivals(s){
+  const names=["Bot Rex","Bot Pixel","Bot Echo"],d=Math.max(0,DIFFS.indexOf(s.diff));
+  s.rivals=names.map(n=>{let sc;if(s.mode===2)sc=Math.round(Math.max(3,Math.min(30,[9,13,17,21][d]+gauss()*3)));else{sc=0;for(let k=0;k<3;k++)sc+=Math.round(Math.max(28,Math.min(50,[36,40,43,46][d]+gauss()*3)))}return{name:n,score:sc}});
+}
+function judge(s,e){
+  const D=s.dk,dist=Math.min(4.5,D.jumpX||1),sp=Math.min(2,D.spins);
+  const base=6.4+Math.max(0,dist-1.2)*.62+sp*.85+(D.turbo?.3:0)+(e.fire>0?.3:0);
+  const js=[0,1,2,3,4].map(()=>Math.max(5,Math.min(10,Math.round(base+gauss()*.4))));
+  return js;
+}
 const team=i=>i%2,atkHoop=t=>t===0?1:0;
 const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.75;
 
@@ -37,15 +57,37 @@ startGame({
   keyGuide:[[["A","D"],"Run left and right."],[["W"],"Jump. Jump near the rim with the ball to set up a dunk."],[["Space"],"Shoot, or dunk when you're up at the rim. On defense, it tries to steal."],[["Shift","/","E"],"Hold for turbo. Watch your stamina."],[["S"],"Pass to your teammate (2 on 2)."],[["V"],"Switch between the 2D and 3D view."]],
   rules:["Shots from beyond the 3-point line are worth 3. Everything else is worth 2.","Jump shots are most accurate right at the top of your jump. Shots with a defender in your face miss more.","Score 3 baskets in a row and you're on fire: your shots get way more accurate and dunks are worth 3, until the other team scores.","Turbo makes you faster but drains stamina. Let go to recharge.","If the score is tied when time runs out, the next basket wins."],
   init(players,map,mode){
-    const s={t:0,over:false,score:[0,0],win:mode===1?15:WIN,clock:mode===1?90:DUR,pause:0,reset:-1,ot:false,ev:[],evn:0,
-      e:players.map((p,i)=>({x:0,y:0,vx:0,vy:0,face:1,stun:0,cd:0,pj:false,pa:false,pp:false,pts:0,bot:!p.human,spot:i<2?5.2:7.4,st:100,streak:0,fire:0}))};
-    place(s,0);return s;
+    const s={t:0,over:false,mode,score:[0,0],win:mode===1?15:mode===4?11:WIN,clock:mode===1||mode===4?90:mode===2?60:DUR,pause:0,reset:-1,ot:false,ev:[],evn:0,
+      e:players.map((p,i)=>({x:0,y:0,vx:0,vy:0,face:1,stun:0,cd:0,pj:false,pa:false,pp:false,pa2:false,pts:0,dunks:0,bot:!p.human,spot:i<2?5.2:7.4,st:100,streak:0,fire:0,spinT:0}))};
+    place(s,0);
+    if(mode===2){s.c3={rack:0,ball:0,wait:0,walk:false};s.e[0].x=rackX(0)}
+    if(mode===3){s.dk={att:0,wait:0,spins:0,jumpX:0,turbo:false,best:0,last:null};s.e[0].x=8}
+    if(mode===4)s.tr=tRound();
+    return s;
   },
   step(s,dt,ins){
     s.t+=dt;
     const b=s.ball,live=s.t>=3&&s.pause<=0&&!s.over;
+    if(CONTEST(s)&&!s.rivals)rivals(s);
+    const heldBefore=b.held;
+    if(s.mode===2&&live){
+      const c=s.c3,e=s.e[0],raw=ins[0]||ZERO,tx=rackX(Math.min(4,c.rack));
+      if(c.walk){if(Math.abs(tx-e.x)<.15&&e.y<=0){c.walk=false;e.vx=0;b.held=0;b.scored=false}ins=[{x:Math.sign(tx-e.x),z:0,act:false,act2:false}]}
+      else ins=[{x:0,z:raw.z<-.5?-1:0,act:!!raw.act,act2:false}];
+      s.clock-=dt;if(s.clock<=0){s.clock=0;s.over=true}
+    }
+    if(s.mode===3&&live){
+      const D=s.dk,e=s.e[0],raw=ins[0]||ZERO;
+      if(D.wait>0){D.wait-=dt;ins=[ZERO];if(D.wait<=0){if(D.att>=3){s.over=true}else{e.x=8;e.y=0;e.vx=0;e.vy=0;e.face=1;b.held=0;b.scored=false;D.spins=0;D.jumpX=0;D.inAir=false}}}
+      else{
+        if(e.y>0&&raw.act2&&!e.pa2&&e.spinT<=0&&b.held===0){e.spinT=.38;D.spins++;ev(s,"spin",e.x,e.y+1.2)}
+        e.pa2=!!raw.act2;
+        if(e.y>0)ins=[{x:raw.x,z:raw.z,act:raw.act,act2:false}];
+      }
+    }
+    s.e.forEach(e=>{if(e.spinT>0)e.spinT-=dt});
     if(s.pause>0){s.pause-=dt;if(s.pause<=0&&s.reset>=0){place(s,s.reset);s.reset=-1}}
-    if(live&&!s.ot){s.clock-=dt;if(s.clock<=0){s.clock=0;if(s.score[0]!==s.score[1])s.over=true;else{s.ot=true;ev(s,"ot",12,4)}}}
+    if(live&&!s.ot&&!CONTEST(s)){s.clock-=dt;if(s.clock<=0){s.clock=0;if(s.score[0]!==s.score[1])s.over=true;else{s.ot=true;ev(s,"ot",12,4)}}}
     s.e.forEach((e,i)=>{
       const inp=live?ins[i]:ZERO,t=team(i),hk=atkHoop(t),hx=HOOPX[hk];
       if(e.stun>0)e.stun-=dt;if(e.cd>0)e.cd-=dt;if(e.fire>0)e.fire-=dt;
@@ -56,7 +98,7 @@ startGame({
       e.vx+=(target-e.vx)*Math.min(1,(ground?14:4)*dt);
       if(Math.abs(inp.x)>.2)e.face=Math.sign(inp.x);
       const jump=inp.z<-.5,shoot=!!inp.act,pass=inp.z>.5;
-      if(jump&&!e.pj&&ground&&e.stun<=0)e.vy=JV;
+      if(jump&&!e.pj&&ground&&e.stun<=0){e.vy=JV*(s.mode===3?1.2:1);if(s.mode===3&&hold){s.dk.jumpX=Math.abs(hx-e.x);s.dk.turbo=e.turbo;s.dk.spins=0}}
       e.vy-=GP*dt;e.y+=e.vy*dt;if(e.y<0){e.y=0;e.vy=0}
       e.x=Math.max(.4,Math.min(CW-.4,e.x+e.vx*dt));
       if(shoot&&!e.pa){
@@ -65,7 +107,10 @@ startGame({
           if(e.y>0&&d<1.2&&e.y+1.95>=RIM_Y-.3){
             const blocker=s.e.find((o,j)=>team(j)!==t&&o.y>.3&&Math.abs(o.x-e.x)<.9&&o.y>e.y-.25);
             if(blocker&&Math.random()<.5){b.held=-1;b.vx=-Math.sign(hx-e.x)*rand(3,5);b.vy=2;b.last=s.e.indexOf(blocker);b.lastT=s.t;ev(s,"block",blocker.x,blocker.y+2)}
-            else{const pv=e.fire>0?3:2;s.score[t]+=pv;e.pts+=pv;scored(s,i,t);b.held=-1;b.x=hx;b.y=RIM_Y-.25;b.vx=0;b.vy=-4;b.scored=true;b.last=i;b.lastT=s.t;ev(s,"dunk",hx,RIM_Y,{team:t});s.pause=1.3;s.reset=1-t;e.vy=Math.min(e.vy,1)}
+            else if(s.mode===3){const js=judge(s,e),tot=js.reduce((a,c)=>a+c,0);s.score[0]+=tot;e.pts+=tot;e.dunks++;s.dk.best=Math.max(s.dk.best,tot);s.dk.att++;s.dk.last={js,tot};s.dk.wait=2.8;b.held=-1;b.x=hx;b.y=RIM_Y-.25;b.vx=0;b.vy=-4;b.scored=true;ev(s,"dunk",hx,RIM_Y,{team:0});ev(s,"judges",hx,RIM_Y+1,{js,tot});e.vy=Math.min(e.vy,1)}
+            else{const pv=e.fire>0?3:2;e.dunks++;s.score[t]+=pv;e.pts+=pv;scored(s,i,t);b.held=-1;b.x=hx;b.y=RIM_Y-.25;b.vx=0;b.vy=-4;b.scored=true;b.last=i;b.lastT=s.t;ev(s,"dunk",hx,RIM_Y,{team:t});s.pause=1.3;s.reset=1-t;e.vy=Math.min(e.vy,1)}
+          }else if(s.mode===3){
+            if(e.y>0){const js=[0,1,2,3,4].map(()=>Math.round(rand(3,5)));const tot=js.reduce((a,c)=>a+c,0);s.score[0]+=tot;s.dk.att++;s.dk.last={js,tot,miss:true};s.dk.wait=2.8;b.held=-1;b.vx=-1.5;b.vy=3;b.x=e.x;b.y=e.y+1.9;b.scored=true;ev(s,"judges",hx,RIM_Y+1,{js,tot,miss:true})}
           }else{
             const bx=e.x+e.face*.3,by=e.y+1.95,dx=hx-bx,T=.72+Math.abs(dx)*.058;
             let err=.012+Math.abs(dx)*.0065;
@@ -74,8 +119,9 @@ startGame({
             if(s.e.some((o,j)=>team(j)!==t&&Math.abs(o.x-e.x)<1.3&&Math.sign(o.x-e.x)===Math.sign(dx)))err*=1.6;
             if(e.bot)err*=e.skillErr||1;
             if(e.fire>0)err*=.4;
+            if(s.mode===2)err*=.5;
             b.held=-1;b.x=bx;b.y=by;b.vx=dx/T*(1+gauss()*err*1.4);b.vy=((RIM_Y+.05-by)/T+.5*GB*T)*(1+gauss()*err);
-            b.shooter=i;b.team=t;b.pts=Math.abs(dx)>THREE_D?3:2;b.shotT=.45;b.last=i;b.lastT=s.t;b.passTo=-1;b.scored=false;
+            b.shooter=i;b.team=t;b.pts=Math.abs(dx)>THREE_D?3:2;b.money=s.mode===2&&s.c3.ball===4;b.shotT=.45;b.last=i;b.lastT=s.t;b.passTo=-1;b.scored=false;
           }
         }else if(b.held>=0&&team(b.held)!==t&&e.cd<=0){
           const h=s.e[b.held];e.cd=.7;
@@ -102,6 +148,8 @@ startGame({
         if(d<BR+.03&&d>1e-4){const nx=dx/d,ny=dy/d;b.x=rx+nx*(BR+.03);b.y=RIM_Y+ny*(BR+.03);const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.55*vn*nx;b.vy-=1.55*vn*ny}}
       }));
       HOOPX.forEach((hx,k)=>{
+        if(s.mode===2&&!b.scored&&py>=RIM_Y&&b.y<RIM_Y&&Math.abs(b.x-hx)<RIM_R-.03&&b.vy<0&&live){const pts=b.money?2:1;s.score[0]+=pts;s.e[0].pts+=pts;b.scored=true;ev(s,"score",hx,RIM_Y,{team:0,pts,money:!!b.money});return}
+        if(CONTEST(s))return;
         if(!b.scored&&py>=RIM_Y&&b.y<RIM_Y&&Math.abs(b.x-hx)<RIM_R-.03&&b.vy<0&&live){
           const t=k===1?0:1,pts=b.team===t?b.pts:2;
           s.score[t]+=pts;b.scored=true;if(b.shooter>=0&&team(b.shooter)===t){s.e[b.shooter].pts+=pts;scored(s,b.shooter,t)}else scored(s,-1,t);
@@ -109,11 +157,18 @@ startGame({
         }
       });
       if(b.shotT>0)s.e.forEach((o,j)=>{if(team(j)!==b.team&&o.y>.25&&Math.abs(b.x-o.x)<.55&&b.y>o.y+1&&b.y<o.y+2.5){b.vx=-b.vx*.35+rand(-1,1);b.vy=1.5;b.shotT=0;b.last=j;b.lastT=s.t;b.team=team(j);ev(s,"block",o.x,o.y+2.6)}});
-      if(live&&!b.scored){
+      if(live&&!b.scored&&!CONTEST(s)){
         const all=s.e.map((_,k)=>k),order=b.passTo>=0?[b.passTo,...all]:all;
         for(const j of order){const o=s.e[j];if(o.stun>0||(j===b.last&&s.t-b.lastT<.35))continue;if(Math.abs(b.x-o.x)<.6&&b.y>o.y-.1&&b.y<o.y+2.3){b.held=j;b.passTo=-1;b.shotT=0;b.last=j;b.lastT=s.t;break}}
       }
     }
+    if(s.mode===2&&live){
+      const c=s.c3;
+      if(heldBefore===0&&b.held===-1){c.ball++;c.wait=1.4}
+      if(b.held<0&&!c.walk&&c.wait>0){c.wait-=dt;if(b.scored&&c.wait>.5)c.wait=.5;
+        if(c.wait<=0){if(c.ball>=5){c.rack++;c.ball=0;if(c.rack>=5){s.over=true}else{c.walk=true;b.held=0}}else{b.held=0;b.scored=false}}}
+    }
+    if(CONTEST(s))return;
     if(s.score[0]>=s.win||s.score[1]>=s.win||(s.ot&&s.score[0]!==s.score[1]))s.over=true;
     if(s.t>400)s.over=true;
   },
@@ -158,18 +213,34 @@ startGame({
   focus(){return{x:0,z:0}},
   hud(s,me){
     const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
-    return{rows:s.e.map((e,i)=>({slot:i,text:e.pts+" pts"})),timer:s.ot?"Overtime":fmt(s.clock),
+    const intro=s.t<1?"Ready…":s.t<2?"Set…":s.t<3?"Ball up!":s.t<3.6?"Go!":"";
+    if(s.mode===2){const c=s.c3;return{rows:[{slot:0,text:s.score[0]+" pts"}],timer:fmt(s.clock),banner:intro||(c.walk?"Next rack!":""),
+      status:c.rack<5?["Rack "+(c.rack+1)+" of 5","Ball "+Math.min(5,c.ball+1)+" of 5"+(c.ball===4?" · MONEY BALL (2 pts)":"")]:["Done!"]}}
+    if(s.mode===3){const D=s.dk,L=D.last;return{rows:[{slot:0,text:s.score[0]+" pts"}],timer:"Dunk "+Math.min(3,D.att+(D.wait>0?0:1))+" of 3",
+      banner:intro||(D.wait>0&&L?(L.miss?"Missed! ":"")+L.js.join("  ")+"  =  "+L.tot:""),
+      status:["Total "+s.score[0],"Best "+D.best+"/50",D.spins?"Spins "+D.spins:"Jump far, spin with Shift / E, dunk with Space"]}}
+    return{rows:s.e.map((e,i)=>({slot:i,text:e.pts+" pts"})),timer:(s.mode===4?RN[s.tr]+"   ":"")+(s.ot?"Overtime":fmt(s.clock)),
       banner:s.t<1?"Ready…":s.t<2?"Set…":s.t<3?"Ball up!":s.t<3.6?"Go!":"",
       status:["Turbo "+Math.round(s.e[me].st)+"%"].concat(s.e[me].fire>0?["ON FIRE "+Math.ceil(s.e[me].fire)+"s"]:s.e[me].streak>0?["Streak "+s.e[me].streak]:[])};
   },
-  results(s){const w=s.score[0]>=s.score[1]?0:1;return s.e.map((_,k)=>k).sort((a,b)=>(team(a)===w?0:1)-(team(b)===w?0:1)||s.e[b].pts-s.e[a].pts)},
+  results(s){if(CONTEST(s))return[0];const w=s.score[0]>=s.score[1]?0:1;return s.e.map((_,k)=>k).sort((a,b)=>(team(a)===w?0:1)-(team(b)===w?0:1)||s.e[b].pts-s.e[a].pts)},
   resultText(s,i){return s.e[i].pts+" pts"},
   summary(s,me){
-    const t=team(me),won=s.score[t]>s.score[1-t];
-    return{title:s.e.length===2?(won?"You win!":"You lost"):won?"Your team wins!":"Your team lost",lines:["Final score: "+s.score[t]+" to "+s.score[1-t],"You scored "+s.e[me].pts+" points."],list:true};
+    if(CONTEST(s)){const W=won(s,me),name=s.mode===2?"3-Point Contest":"Dunk Contest",all=[{name:"You",score:s.score[0]},...(s.rivals||[])].sort((a,b)=>b.score-a.score);
+      return{title:W?"You win the "+name+"!":"You placed "+["1st","2nd","3rd","4th"][all.findIndex(r=>r.name==="You")],lines:all.map((r,k)=>(k+1)+". "+r.name+": "+r.score+(s.mode===2?" pts":" points")).concat(s.mode===3?["Your best dunk: "+s.dk.best+" out of 50."]:[]),list:false}}
+    const t=team(me),wn=s.score[t]>s.score[1-t];
+    if(s.mode===4)return{title:wn?(s.tr===2?"Champions! You won the Tournament!":"You win the "+RN[s.tr]+"!"):"Knocked out in the "+RN[s.tr],lines:["Final score: "+s.score[t]+" to "+s.score[1-t],"You scored "+s.e[me].pts+" points."],list:true};
+    return{title:s.e.length===2?(wn?"You win!":"You lost"):wn?"Your team wins!":"Your team lost",lines:["Final score: "+s.score[t]+" to "+s.score[1-t],"You scored "+s.e[me].pts+" points."],list:true};
   },
-  reward(s,me){const t=team(me),won=s.score[t]>s.score[1-t];return(won?20:2)+Math.min(10,Math.floor(s.e[me].pts/2))},
-  xp(s,me){const t=team(me);return s.score[t]>s.score[1-t]?50:25},
+  stats(s,me){const e=s.e[me],W=won(s,me)?1:0;return{win:W,points:CONTEST(s)?0:e.pts,dunks:e.dunks||0,threes:s.mode===2?s.score[0]:0,dunkscore:s.mode===3?s.dk.best:0,tourney:s.mode===4&&W&&s.tr===2?1:0}},
+  after(s,me){if(s.mode!==4)return"";const W=won(s,me);
+    if(W&&s.tr<2){tSet(s.tr+1);return"You're through to the "+RN[s.tr+1]+"! The next team is tougher."}
+    tSet(0);return W?"You won all 3 games. The Champion Trophy is yours: wear it from the Locker (Hands).":"Start a new tournament to try again."},
+  againLabel(s,me){if(s.mode!==4)return"";return won(s,me)&&s.tr<2?"Play the "+RN[s.tr+1]:"Start a new tournament"},
+  diffFor(st,diff){if(st.mode!==4)return diff;return DIFFS[Math.min(3,Math.max(0,DIFFS.indexOf(diff))+st.tr)]},
+  reward(s,me){if(s.mode===2)return Math.min(40,s.score[0]+(won(s,me)?15:0));if(s.mode===3)return Math.floor(s.score[0]/8)+(won(s,me)?15:0);if(s.mode===4){const W=won(s,me);return(W?20+s.tr*10:3)+Math.min(10,Math.floor(s.e[me].pts/2))}
+    const t=team(me),won=s.score[t]>s.score[1-t];return(won?20:2)+Math.min(10,Math.floor(s.e[me].pts/2))},
+  xp(s,me){if(CONTEST(s))return 25+(won(s,me)?30:0);if(s.mode===4)return won(s,me)?50+s.tr*15:25;const t=team(me);return s.score[t]>s.score[1-t]?50:25},
   createView(ctx,players,me,st){
     const v={players,map:st.map,parts:[],texts:[],lastEv:st.evn||0,swish:[0,0],shake:[0,0],t:0};
     if(ctx.has3D)build3D(ctx,v,players,st);
@@ -193,11 +264,13 @@ startGame({
       v.lastEv=E.n;
       if(E.type==="score"||E.type==="dunk"){const k=E.x<12?0:1;v.swish[k]=1;if(E.type==="dunk")v.shake[k]=1;
         for(let n=0;n<40;n++)v.parts.push({x:E.x,y:E.y,vx:rand(-5,5),vy:rand(1,7),l:rand(.6,1.3),c:[ "#ffd84a","#ff7a59","#8ab4ff","#3ddc97","#ffffff"][n%5]});
-        v.texts.push({x:E.x,y:E.y+1.2,s:E.type==="dunk"?"DUNK!":E.pts===3?"THREE!":"+2",l:1.2,c:hexStr(TEAM_COL[E.team])})}
+        v.texts.push({x:E.x,y:E.y+1.2,s:E.type==="dunk"?"DUNK!":s.mode===2?(E.money?"MONEY! +2":"+1"):E.pts===3?"THREE!":"+2",l:1.2,c:E.money?"#3ddc97":hexStr(TEAM_COL[E.team])})}
       else if(E.type==="block")v.texts.push({x:E.x,y:E.y,s:"BLOCKED!",l:1,c:"#ffffff"});
       else if(E.type==="steal")v.texts.push({x:E.x,y:E.y,s:"STEAL!",l:1,c:"#ffd84a"});
       else if(E.type==="fire")v.texts.push({x:E.x,y:E.y,s:"ON FIRE!",l:1.6,c:"#ff8a3a"});
       else if(E.type==="ot")v.texts.push({x:12,y:4.5,s:"Overtime! Next basket wins",l:2.2,c:"#ffd84a"});
+      else if(E.type==="judges"){v.texts.push({x:17,y:5.4,s:E.js.join("   "),l:2.6,c:"#ffffff"});v.texts.push({x:17,y:4.5,s:(E.miss?"Missed!  ":"")+"= "+E.tot,l:2.6,c:E.tot>=45?"#ffd84a":"#8ab4ff"})}
+      else if(E.type==="spin")v.texts.push({x:E.x,y:E.y+1.4,s:"360!",l:.6,c:"#ffd84a"});
     }
     // hoops
     HOOPX.forEach((hx,k)=>{
@@ -215,6 +288,10 @@ startGame({
       g.strokeStyle="#ff6a1a";g.lineWidth=4;g.beginPath();g.moveTo(X(bx),top);g.lineTo(k===0?l:r,top);g.stroke();
       g.beginPath();g.ellipse((l+r)/2,top,(r-l)/2,4,0,0,Math.PI*2);g.stroke();
     });
+    // 3-point racks
+    if(s.mode===2)for(let k=0;k<5;k++){const rx=rackX(k),left=k<s.c3.rack?0:k===s.c3.rack?5-s.c3.ball-(s.ball.held===0&&!s.c3.walk?1:0):5;
+      g.fillStyle="#3a3f4a";g.fillRect(X(rx+.55),Y(.55),sc*.9,sc*.06);g.fillRect(X(rx+.6),Y(.55),3,Y(0)-Y(.55));g.fillRect(X(rx+1.4),Y(.55),3,Y(0)-Y(.55));
+      for(let n=0;n<left;n++){const bx=X(rx+.68+n*.17),by=Y(.64);g.fillStyle=n===4?"#f0f4ff":"#e0662a";g.beginPath();g.arc(bx,by,sc*.09,0,7);g.fill()}}
     // players
     const order=s.e.map((_,k)=>k).sort((a,b)=>s.e[a].y-s.e[b].y);v.px=v.px||[];v.py=v.py||[];const placed=[];
     for(const i of order){
@@ -226,7 +303,7 @@ startGame({
       g.fillStyle=hexStr(TEAM_COL[team(i)]);g.beginPath();g.ellipse(X(rx),Y(0)+2,sc*.55,sc*.12,0,0,7);g.globalAlpha=.55;g.fill();g.globalAlpha=1;
       if(e.fire>0&&Math.random()<.7)v.parts.push({x:rx+rand(-.35,.35),y:ry2+rand(.3,1.8),vx:rand(-.3,.3),vy:rand(1.5,3),l:rand(.25,.5),c:Math.random()<.5?"#ff8a3a":"#ffd84a"});
       if(e.turbo&&Math.random()<.5)v.parts.push({x:rx-e.face*.5,y:ry2+rand(.1,.6),vx:-e.face*rand(1,2),vy:rand(0,.5),l:.25,c:"#e9e3d6"});
-      drawChar(g,{x:X(rx),y:Y(ry2),s:sc,color:COLORS[i],cos:p.cos,face:e.face,t:v.t,run:Math.min(1,Math.abs(e.vx)/5),air:ry2>.05,hold:s.ball.held===i,noShadow:true});
+      drawChar(g,{x:X(rx),y:Y(ry2),s:sc,color:COLORS[i],cos:p.cos,face:e.spinT>0?(Math.sin(e.spinT*33)>0?1:-1):e.face,t:v.t,run:Math.min(1,Math.abs(e.vx)/5),air:ry2>.05,hold:s.ball.held===i,noShadow:true});
       g.font="700 "+Math.max(11,sc*.3)+"px 'Archivo',system-ui,sans-serif";g.textAlign="center";g.lineWidth=4;g.strokeStyle="rgba(6,9,22,.85)";
       const tw=g.measureText(p.name).width;let ly=Y(ry2+2.35);
       for(let tries=0;tries<4&&placed.some(q=>Math.abs(q.x-X(rx))<(q.w+tw)/2+4&&Math.abs(q.y-ly)<Math.max(14,sc*.34));tries++)ly-=Math.max(15,sc*.36);
@@ -247,6 +324,8 @@ startGame({
     // scoreboard
     const myT=team(me),y0=Math.max(64,H*.1);
     g.font="700 "+Math.max(14,sc*.42)+"px 'Archivo',system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+    if(CONTEST(s)){const ct=(s.mode===2?"3-Point Contest":"Dunk Contest")+"   ·   "+s.score[0]+" pts",cw=g.measureText(ct).width+40;g.fillStyle="rgba(14,21,48,.85)";g.beginPath();g.roundRect(W/2-cw/2,y0,cw,Math.max(30,sc*.8),10);g.fill();g.fillStyle="#ffd84a";g.textAlign="center";g.fillText(ct,W/2,y0+Math.max(30,sc*.8)/2);
+      g.textBaseline="alphabetic";g.font="500 "+Math.max(12,sc*.32)+"px 'Archivo',system-ui,sans-serif";g.fillStyle="#cfd8f5";g.fillText(s.rivals?"To beat: "+s.rivals.map(r=>r.name+" "+r.score).join(" · "):"",W/2,y0+Math.max(30,sc*.8)+18);return}
     const txt=TEAM_NAME[0]+"  "+s.score[0]+"  :  "+s.score[1]+"  "+TEAM_NAME[1];const tw=g.measureText(txt).width+40;
     g.fillStyle="rgba(14,21,48,.85)";g.beginPath();g.roundRect(W/2-tw/2,y0,tw,Math.max(30,sc*.8),10);g.fill();
     g.fillStyle=hexStr(TEAM_COL[0]);g.textAlign="right";g.fillText(TEAM_NAME[0]+"  "+s.score[0],W/2-12,y0+Math.max(30,sc*.8)/2);
@@ -338,13 +417,19 @@ function render3D(ctx,s,dt,v,me){
     else if(E.type==="steal"){pop("STEAL!",0xffd84a)}
     else if(E.type==="fire"){pop("ON FIRE!",0xff8a3a)}
     else if(E.type==="ot"){pop("OVERTIME",0xffd84a)}
+    else if(E.type==="judges"){const a=makeLabel(E.js.join("  "),0xffffff);a.scale.set(6,1.5,1);a.position.set(5,6.2,0);ctx.match.add(a);v.pops.push({sp:a,l:2.6});const t=makeLabel((E.miss?"Missed! ":"")+"= "+E.tot,E.tot>=45?0xffd84a:0x8ab4ff);t.scale.set(5,1.25,1);t.position.set(5,5.1,0);ctx.match.add(t);v.pops.push({sp:t,l:2.6})}
+    else if(E.type==="spin"){pop("360!",0xffd84a)}
   }
+  if(s.mode===2){if(!v.racks){v.racks=[];const ballG=new THREE.SphereGeometry(.12,12,8),bm=new THREE.MeshStandardMaterial({color:0xe0662a,roughness:.6}),mm=new THREE.MeshStandardMaterial({color:0xf0f4ff,roughness:.5}),stand=new THREE.MeshStandardMaterial({color:0x3a3f4a,metalness:.5});
+      for(let k=0;k<5;k++){const r=new THREE.Group();r.position.set(rackX(k)-12+1,0,-1.6+(k-2)*.15);const top=new THREE.Mesh(new THREE.BoxGeometry(1,.06,.3),stand);top.position.y=.55;r.add(top);[-.45,.45].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.05,.55,.05),stand);l.position.set(x,.27,0);r.add(l)});
+        const balls=[0,1,2,3,4].map(n=>{const m=new THREE.Mesh(ballG,n===4?mm:bm);m.position.set(-.38+n*.19,.7,0);m.castShadow=true;r.add(m);return m});ctx.match.add(r);v.racks.push(balls)}}
+    v.racks.forEach((balls,k)=>{const left=k<s.c3.rack?0:k===s.c3.rack?5-s.c3.ball-(s.ball.held===0&&!s.c3.walk?1:0):5;balls.forEach((m,n)=>m.visible=n<left)})}
   v.pops=v.pops.filter(p=>{p.l-=dt;p.sp.position.y+=dt*.9;p.sp.material.opacity=Math.min(1,p.l*2);if(p.l<=0){ctx.match.remove(p.sp);return false}return true});
   v.rims.forEach(r=>{if(r.swish>0){r.swish=Math.max(0,r.swish-dt*1.6);r.net.scale.set(1,1+r.swish*.3,1);r.net.rotation.y+=dt*8*r.swish}});
   s.e.forEach((e,i)=>{
     const c=v.chars[i],p=c.g.position;
     p.x+=(e.x-12-p.x)*k;p.y+=(e.y-p.y)*k;p.z+=(zl[i]-p.z)*k;
-    c.g.rotation.y=e.face>0?Math.PI/2:-Math.PI/2;
+    c.g.rotation.y=(e.face>0?Math.PI/2:-Math.PI/2)+(e.spinT>0?(1-e.spinT/.38)*Math.PI*2:0);
     animateCharacter(c,Math.abs(e.vx),dt,e.y>.05);
     const hold=s.ball.held===i;
     if(hold){c.arms[1].position.y=e.y>.05?1.7:1.2;c.arms[1].position.z=.35}

@@ -33,6 +33,7 @@ function over(){
   $("hint").textContent="Game over. You scored "+score+".";
   if(coins&&FK.add(coins))FK.pop($("stage"),"+"+coins+" coins");
   FK.addXP(5+Math.min(40,score*2));
+  if(FK.track)FK.track("snake",{apples:score,win:0,xp:5+Math.min(40,score*2)}).forEach((m,k)=>setTimeout(()=>FK.pop($("stage"),m.text,"small"),900+k*1500));
   $("start").textContent="Play again";
   upd();draw(true);
 }

@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v24)](https://huntermelies2013-ai.github.io/four-keys-/?v=24)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=24
+▶️ [PLAY NOW — latest version (v25)](https://huntermelies2013-ai.github.io/four-keys-/?v=25)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=25
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v25 | https://huntermelies2013-ai.github.io/four-keys-/?v=25 | 🎮 16 new ideas you picked! Blaster Arena: Capture the Flag and Gun Game modes, plus kill streaks (3 knockouts in a row calls a drone, 5 calls an airstrike). Sumo Smash: Hot Potato mode, moving pinball bumpers on every map, grab and throw (Shift / E) and a Super Slam you charge by landing hits. Basketball Dunk: 3-Point Contest, Dunk Contest (5 judges, spin in the air for bigger scores) and a 3-round Tournament. Everywhere: daily rewards with a 7-day streak, 3 daily challenges, 27 achievements, Season 1: Frostbite pass with 30 tiers and exclusive Locker items, a new Profile page, a Today card on the home page, and the 🏆 Champion Trophy for winning a Basketball Tournament |
 | v24 | https://huntermelies2013-ai.github.io/four-keys-/?v=24 | 📲 Get the app: a Four Keys app for iPhone and iPad. Open FourKeys.mobileconfig in Safari (or tap Get the app at the bottom of the home page), then Settings → Profile Downloaded → Install, and you get a Four Keys icon that opens the games full-screen. New app icon (W A S D keycaps) that also shows in browser tabs and when you add the site to your home screen on Android or a computer |
 | v23 | https://huntermelies2013-ai.github.io/four-keys-/?v=23 | 🧹 Cleaned up the project: pages now live in games/ and pages/, all the JavaScript in js/ and all the styling in css/, so the main folder only has the home page, the README and a few folders. Old links like /blaster.html still work (they forward to the new spot). Removed two old files nobody used. The version history now gets a new row with every update |
 | v22 | https://huntermelies2013-ai.github.io/four-keys-/?v=22 | 📖 New README in the style of a real game page: play links, full version history, how to play every game, controls and how the code is organised. One version number for the whole site (shown at the bottom of the home page) plus a Python release tool (tools/release.py) that checks the code and makes sure everyone gets the newest files |
@@ -56,9 +57,9 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Game | Type | Players | Description |
 |---|---|---|---|
-| 🔫 Blaster Arena | Featured | 1–4 + bots | Top-down shooter with three modes, five weapons, pickups and four big arenas |
-| 🤼 Sumo Smash | Featured | 1–4 + bots | Shove everyone off a huge floating platform. Power-ups, hazards and four maps |
-| 🏀 Basketball Dunk | Featured | 1–4 + bots | Street ball in 2D or full 3D. 2 on 2 or 1 on 1 |
+| 🔫 Blaster Arena | Featured | 1–4 + bots | Top-down shooter with five modes, kill streaks, pickups and four big arenas |
+| 🤼 Sumo Smash | Featured | 1–4 + bots | Shove, grab and throw everyone off a huge floating platform. Four modes, power-ups, bumpers and four maps |
+| 🏀 Basketball Dunk | Featured | 1–4 + bots | Street ball in 2D or full 3D: 2 on 2, 1 on 1, a 3-Point Contest, a Dunk Contest and a Tournament |
 | 🏃 Track Race | More games | 1–4 + bots | A 150 m hurdle sprint: tap left and right as fast as you can |
 | ☁️ Sky Runner | More games | Solo | Endless runner on a path floating in the sky |
 | 🪙 Coin Rush | Mini game | 1–4 + bots | Grab the most coins in 60 seconds |
@@ -72,6 +73,10 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 | Free-for-all | Every player for themselves. First to 15 knockouts, or the most when the 3:00 clock runs out |
 | Team Deathmatch | 2 on 2. Your team is you and the player across from you. First team to 20 knockouts |
 | Zombies | Co-op against endless waves. Runners show up from wave 3, Brutes from wave 5, and a Boss every 5th wave. If you go down you're back when the wave ends; the game ends if everyone is down at once |
+| Capture the Flag | 2 on 2. Grab the other team's flag and bring it back to your base while your own flag is home. Drop it if you get knocked out; touch your own dropped flag to send it home. First to 3 captures |
+| Gun Game | Every knockout moves you to the next weapon (unlimited ammo, no crates). The first player to get a knockout with all 8 wins |
+
+**Kill streaks:** 3 knockouts in a row without going down calls in a drone that flies next to you and shoots for 15 seconds. 5 in a row calls an airstrike on the biggest group of enemies (red circles warn everyone first). In Zombies it takes 8 and 15 zombies.
 
 You have 100 health, and shields soak up damage first. Green crosses heal 45, blue gems give a 50 shield, and crates hold a special weapon with limited ammo. When the ammo runs out you're back to your Blaster.
 
@@ -92,6 +97,9 @@ You have 100 health, and shields soak up damage first. Green crosses heal 45, bl
 | Classic | Last one standing wins the round. The platform starts shrinking after 15 seconds. Win 2 rounds to take the match |
 | King of the Hill | Stand alone in the glowing zone to score 1 point a second, and get 3 for knocking someone off. The zone moves every 20 seconds. First to 30 |
 | Teams | 2 on 2. Knock both rivals off to win the round. Win 2 rounds |
+| Hot Potato | Someone holds a bomb. Bump into a player to pass it on! Whoever holds it when the fuse runs out is out. Last one standing wins the round; win 2 rounds |
+
+**Grab and throw:** press Shift or E next to someone to grab them, then press it again (or wait a second) to throw them. **Super move:** landing dash hits and throws fills your super meter. When it's full, your next Space is a Super Slam that blasts everyone around you. **Bumpers:** three pinball bumpers orbit the middle of every map and bounce you away hard.
 
 | Power-up | What it does |
 |---|---|
@@ -113,6 +121,9 @@ You have 100 health, and shields soak up damage first. Green crosses heal 45, bl
 |---|---|
 | 2 on 2 | You and a teammate. First to 21, or the most points after 2 minutes |
 | 1 on 1 | Just you and one rival. First to 15, or the most after 90 seconds |
+| 3-Point Contest | 60 seconds, 5 racks of 5 balls from behind the arc. Each make is 1 point and the last ball on every rack is a 2-point money ball. Beat the 3 bots' scores |
+| Dunk Contest | 3 dunks, each scored by 5 judges out of 50. Take off from farther away and spin in the air (Shift or E while jumping) for bigger scores |
+| Tournament | Win 3 games of 2 on 2 in a row (to 11) against tougher and tougher teams: Quarterfinal, Semifinal, Final. Win it all for the 🏆 Champion Trophy |
 
 Shots from beyond the 3-point line are worth 3, everything else 2. Jump shots are most accurate at the top of your jump. Score 3 baskets in a row and you're **on fire**: your shots get way more accurate and dunks are worth 3, until the other team scores. Turbo makes you faster but drains stamina. Press V anytime to switch between 2D and 3D. If it's tied when time runs out, the next basket wins.
 
@@ -123,6 +134,15 @@ Shots from beyond the 3-point line are worth 3, everything else 2. Jump shots ar
 - **Coin Rush:** grab coins for 60 seconds. Golden coins are worth 5, and bumping into rivals knocks their coins loose so you can steal them. Maps: Plaza, Garden and Neon City.
 - **Snake:** each apple is 1 coin when the game ends, up to 30 per game. Swiping works on phones.
 - **Guess the Number:** a win pays 20 coins for a 1-guess win, 2 less for each extra guess, and at least 2.
+
+## 🎁 Daily rewards, challenges, achievements & season pass
+
+Everything is on the home page's **Today** card and on the **Profile** page.
+
+- **Daily reward:** claim free coins once a day: 25, 35, 50, 70, 90, 120, then 200 every day. Miss a day and the streak starts over.
+- **Daily challenges:** 3 new goals every day at midnight (the same for everyone), like "Get 10 knockouts in Blaster Arena" or "Score 20 points in Basketball Dunk". Each pays 40 to 60 coins and bonus pass XP the moment you finish it.
+- **Achievements:** 27 badges with coin rewards, from First Win to Pass Master. They pop up on the results screen when you unlock them.
+- **Season pass (Season 1: Frostbite, until Jan 31):** every game you play earns pass XP. 30 tiers of coins, and the big tiers unlock exclusive Locker items you can't buy: Snowflake Beanie (5), Frost Visor (10), Frost Boots (15), Aurora color (20), Ice Wings (25) and Frost Crown (30).
 
 ## Coins, levels & bots
 
@@ -152,7 +172,7 @@ Spend coins on gear. Whatever you wear shows up on your character in every game,
 | Shoes | 12 | Sneakers, Bunny Slippers, Rain Boots, Clown Shoes, Roller Skates, Rocket Boots, Gold Kicks |
 | Colors | 15 | Ocean, Grape, Charcoal, Neon Glow, Chrome, Rose Gold, Emerald, Solid Gold |
 
-Prices go from 30 coins up to 600. Some gear moves: capes blow back when you run, wings flap and rocket boots fire up when you jump.
+Prices go from 30 coins up to 600. Exclusive items can't be bought: the season pass items and the 🏆 Champion Trophy (Hands), which you get for winning a Basketball Tournament. Some gear moves: capes blow back when you run, wings flap and rocket boots fire up when you jump.
 
 ## Controls
 
@@ -165,6 +185,8 @@ Prices go from 30 coins up to 600. Some gear moves: capes blow back when you run
 | Slide (Sky Runner) | S | Joystick down |
 | Pass (Basketball 2 on 2) | S | Joystick down |
 | Switch 2D / 3D (Basketball) | V | 2D / 3D buttons in the menu |
+| Grab and throw (Sumo) | Shift or E | Second action button |
+| Spin (Dunk Contest, in the air) | Shift or E | Second action button |
 
 Track Race has big on-screen Left / Right / Jump buttons you can turn on with or without a keyboard.
 
@@ -187,10 +209,12 @@ Every 3D game's menu has:
 
 - `index.html`: the home page (games, leaderboard, sign in, forgot password)
 - `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number)
-- `pages/`: the Locker (`shop.html`) and the owner page (`owner.html`)
+- `pages/`: the Locker (`shop.html`), the Profile page (`profile.html`) and the owner page (`owner.html`)
 - `js/`: all the JavaScript
   - `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
   - `shared.js`: accounts, coins, levels, the Locker item list, the leaderboard and password resets, used by every page
+  - `progress.js`: daily rewards, daily challenges, achievements and the season pass (every game reports its results here)
+  - `progress-ui.js`: draws the Today card and the Profile page
   - `cosmetics3d.js` and `chars2d.js`: every piece of gear in 3D and in 2D
   - one file per game (`blaster.js`, `sumo.js`, …) plus `index.js`, `shop.js` and `owner.js`
 - `css/`: all the styling

@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,makeTree,canvasTex,rand} from "./engine3d.js?v=24";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,makeTree,canvasTex,rand} from "./engine3d.js?v=25";
 const LEN=150,LANES=[-4.5,-1.5,1.5,4.5],HURDLES=[22,44,66,88,110,132],VMAX=10.5,GRAV=24,JV=7.4;
 const MAPS=[
   {name:"Stadium",sky:[0x0e1640,0x3a4a9a,0x1a1840],stars:.8,moon:0xfff1cf,sun:0xfff0dc,sunI:2.3,hemiI:.7,track:"#c2452f",lines:"#f4f0e8",ground:0x2f7a3a,kind:"stadium"},
@@ -71,6 +71,7 @@ startGame({
   results(s){return s.e.map((e,i)=>i).sort((a,b)=>(s.e[a].fin&&s.e[b].fin)?s.e[a].fin-s.e[b].fin:s.e[a].fin?-1:s.e[b].fin?1:s.e[b].d-s.e[a].d)},
   resultText(s,i){const e=s.e[i];return e.fin?e.fin.toFixed(2)+" s":Math.floor(e.d)+" m"},
   reward(s,me,rank){return[25,12,6,2][rank]||0},
+  stats(s,me,rank){return{top2:rank<2?1:0}},
   createView(ctx,players,me,st){
     const M=MAPS[st.map]||MAPS[0],g=ctx.match;
     const trackTex=canvasTex((x,S)=>{

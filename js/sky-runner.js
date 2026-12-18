@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,makeCharacter,animateCharacter,makeCoin,makeTree,canvasTex,rand} from "./engine3d.js?v=24";
+import {startGame,THREE,COLORS,makeCharacter,animateCharacter,makeCoin,makeTree,canvasTex,rand} from "./engine3d.js?v=25";
 const LANE=2.4,GRAV=28,JV=9.8,TILE=4,POOL=48;
 const MAPS=[
   {name:"Clouds",sky:[0x1c2a6a,0x8aa8f0,0x4a5aa0],stars:.5,moon:0xfff1cf,sun:0xfff0dc,sunI:2.4,fog:[45,160],tile:[0x2f4489,0x34509b],line:0x8ab4ff,edge:0xff7a59,deco:"clouds"},
@@ -93,6 +93,7 @@ startGame({
     return{title:s.cause==="fell"?"You fell off!":"You crashed!",lines:["Distance: "+m+" m","Coins grabbed: "+s.coins,m>=b&&m>0?"New best distance!":"Best distance: "+b+" m"]};
   },
   reward(s){return Math.min(30,s.coins)},
+  stats(s){return{win:0,dist:Math.floor(s.z)}},
   xp(s){return 10+Math.min(60,Math.floor(s.z/15))},
   createView(ctx,players,me,st){
     const M=MAPS[st.map]||MAPS[0],g=ctx.match,W=LANE*3+1.6;

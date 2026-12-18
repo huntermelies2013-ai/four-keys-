@@ -4,7 +4,7 @@
 // and empty spots are played by bots.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=24";
+import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=25";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -427,7 +427,7 @@ export function startGame(G){
     if(ctx.has3D){ctx.match=new THREE.Group();scene.add(ctx.match);ctx.applyMap(G.maps[st.map]||G.maps[0])}
     return G.createView(ctx,players,me,st);
   }
-  function makeState(players,map,diff){const st=G.init(players,map,modeIdx);st.map=map;st.diff=diff;st.mode=modeIdx;return st}
+  function makeState(players,map,diff){const st=G.init(players,map,modeIdx);st.map=map;st.mode=modeIdx;st.diff=G.diffFor?G.diffFor(st,diff):diff;return st}
   function showPreview(){
     const players=Array.from({length:maxP()},(_,i)=>({name:i===0?myName():BOT_NAMES[i],human:i===0,cos:i===0?myCos():botCos(myDiff(),i)}));
     const st=makeState(players,mapIdx,myDiff());ctx.client=false;
@@ -556,6 +556,8 @@ export function startGame(G){
     if(coins>0)earned=hasFK()&&FK.add(coins)?"+"+coins+" coins":"Sign in on the home page to earn coins and XP.";
     const xp=G.xp?G.xp(s.state,s.me,rank):20+([30,15,8][rank]||4);
     const lv=hasFK()?FK.addXP(xp):null;
+    let awards=[];
+    if(hasFK()&&FK.name()&&FK.track){try{const ev=Object.assign({win:rank===0?1:0},G.stats?G.stats(s.state,s.me,rank):{});ev.xp=xp;awards=FK.track(G.id,ev)}catch(e){console.warn(e)}}
     updCoins();
     show(p=>{
       p.append(el("h1",null,sum?sum.title:(rank===0?"You win!":"You placed "+ord(rank+1))));
@@ -566,6 +568,8 @@ export function startGame(G){
         p.append(ol);
       }
       p.append(el("p","earn",earned+(lv?"   +"+lv.gained+" XP":"")));
+      if(awards.length){const ul=el("ul","awards");awards.forEach(a=>{const li=el("li",a.kind);li.append(el("span",null,a.text));if(a.coins)li.append(el("span","val","+"+a.coins+" coins"));ul.append(li)});p.append(ul)}
+      if(G.after){const extra=G.after(s.state,s.me,rank);if(extra)p.append(el("p","muted",extra))}
       if(lv&&lv.after>lv.before){
         p.append(el("p","lvlup","Level up! You're now level "+lv.after+"."));
         const d0=FK.diffForLevel(lv.before),d1=FK.diffForLevel(lv.after);
@@ -573,7 +577,7 @@ export function startGame(G){
         else if(d0!==d1&&G.hasBots)p.append(el("p","muted","Bots will now play on "+DIFF_NAME[d1]+"."));
       }
       const row=el("div","btns");
-      if(s.role==="solo")row.append(btn("Play again","solid",startSolo),btn("Menu","",()=>{endSession();menu()}));
+      if(s.role==="solo")row.append(btn((G.againLabel&&G.againLabel(s.state,s.me,rank))||"Play again","solid",startSolo),btn("Menu","",()=>{endSession();menu()}));
       else if(s.role==="host")row.append(btn("Play again","solid",hostStart),btn("Back to room","",()=>{endSession();cleanLobby();sendLobby();roomView()}));
       else{p.append(el("p","muted","Waiting for the host to start another round."));row.append(btn("Leave room","",leave))}
       p.append(row);

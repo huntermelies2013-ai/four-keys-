@@ -27,6 +27,7 @@ function check(){
     try{const b=Number(localStorage.getItem("guess-best"));if(!b||tries<b)localStorage.setItem("guess-best",tries)}catch(e){}
     if(FK.add(r))FK.pop($("stage"),"+"+r+" coins");
     FK.addXP(15);
+    if(FK.track)FK.track("guess",{win:1,xp:15}).forEach((m,k)=>setTimeout(()=>FK.pop($("stage"),m.text,"small"),900+k*1500));
   }
   $("guess").value="";if(!$("guess").disabled)$("guess").focus();
   draw();

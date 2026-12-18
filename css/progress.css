@@ -1,0 +1,36 @@
+/* daily reward, challenges, season pass and achievements cards (home page and Profile) */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.pcard h3{margin:0;font-size:1.1rem}
+.pcard p{margin:0;font-size:.9rem}
+.pcard .muted{color:var(--muted)}
+.pcard button.solid{align-self:flex-start;background:var(--amber,#e9a23b);border:1px solid var(--amber,#e9a23b);color:#14110a;font-weight:700;border-radius:6px;padding:8px 16px;cursor:pointer;font:inherit}
+.pcard button:disabled{opacity:.8;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{border:1px solid var(--line);border-radius:6px;padding:5px 2px;text-align:center;font-size:.72rem;line-height:1.25;color:var(--muted)}
+.day b{display:block;font-weight:600}.day span{color:var(--text);font-weight:700;font-size:.8rem}
+.day.got{background:rgba(127,191,154,.14);border-color:rgba(127,191,154,.45)}
+.day.now{border-color:var(--amber,#e9a23b);box-shadow:0 0 0 1px var(--amber,#e9a23b) inset}
+.pbar{height:7px;border-radius:4px;background:#232833;overflow:hidden}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#e9a23b,#f3c56a);border-radius:4px}
+.chals{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chals li{display:grid;gap:4px;font-size:.9rem}
+.chals .ct{display:flex;justify-content:space-between;gap:10px}
+.chals .cc{color:var(--amber,#e9a23b);font-weight:700;white-space:nowrap}
+.chals li.done .pbar i{background:#7fbf9a}
+.chals small{font-size:.78rem}
+.tier{font-weight:800;font-size:1.4rem;font-stretch:110%}
+.pcard a.more{margin-top:auto;font-weight:700;color:var(--text);text-decoration:none;border-bottom:1px solid var(--amber,#e9a23b);align-self:flex-start}
+.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.tiers .t{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:.78rem;color:var(--muted);display:grid;gap:2px;background:var(--panel)}
+.tiers .t b{font-size:1rem;color:var(--text)}
+.tiers .t.big{border-color:#2a4a6a}.tiers .t.big span{color:#6fd8ff;font-weight:700}
+.tiers .t.got{background:rgba(127,191,154,.14);border-color:rgba(127,191,154,.5)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.ach{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:3px;background:var(--panel);opacity:.6}
+.ach b{font-size:.98rem}.ach span{font-size:.85rem;color:var(--muted)}.ach small{color:var(--amber,#e9a23b);font-weight:700}
+.ach.got{opacity:1;border-color:rgba(233,162,59,.5);background:rgba(233,162,59,.08)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.stats .st{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:.9rem}
+.stats .st span{color:var(--muted)}
+@media (max-width:900px){.pgrid{grid-template-columns:1fr}}

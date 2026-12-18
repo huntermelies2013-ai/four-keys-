@@ -27,3 +27,4 @@ html,body,button,a,canvas,.ui,.stage,input{touch-action:manipulation}
 button{-webkit-tap-highlight-color:transparent}
 
 h1{font-stretch:112%;font-weight:800;letter-spacing:-.02em}
+.pop.small{font-size:1.05rem;white-space:nowrap;top:22%}
