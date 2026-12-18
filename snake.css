@@ -1,0 +1,5 @@
+.field{width:min(100%,400px);margin:14px auto}
+canvas{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 0 0 4px #12151b,0 24px 40px -12px rgba(0,0,0,.8);touch-action:none}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);gap:8px;justify-content:center;margin:16px auto}
+.pad button{padding:0;font-size:1.1rem;box-shadow:0 4px 0 #0b0d11;touch-action:manipulation}
+.pad .w{grid-column:2}.pad .a{grid-column:1;grid-row:2}.pad .s{grid-column:2;grid-row:2}.pad .d{grid-column:3;grid-row:2}

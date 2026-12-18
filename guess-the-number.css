@@ -1,0 +1,4 @@
+.big{font-size:clamp(4rem,18vw,6.5rem);font-weight:700;line-height:1;margin:14px 0;font-stretch:115%;font-weight:800;text-shadow:0 6px 30px rgba(233,162,59,.25)}
+.track{height:14px;max-width:420px;margin:14px auto 4px;background:#1b2029;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+#fill{height:100%;background:var(--ice);transition:margin-left .25s,width .25s}
+.range{color:var(--muted);margin:0 0 16px}

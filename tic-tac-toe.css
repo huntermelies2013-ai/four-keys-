@@ -1,0 +1,10 @@
+.scene{perspective:800px;margin:26px auto 14px;width:min(80vw,330px)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;background:#1b2029;border-radius:8px;border:1px solid #2c3340;transform:rotateX(30deg) rotateZ(-4deg);transform-style:preserve-3d;box-shadow:0 30px 40px -18px rgba(0,0,0,.8)}
+.cell{aspect-ratio:1;padding:0;font-size:clamp(2.2rem,11vw,3.4rem);border:0;border-radius:4px;background:#232933;box-shadow:inset 0 -3px 0 #181c23;transition:transform .12s;color:var(--text)}
+.cell:empty{cursor:pointer}
+.cell:empty:hover{transform:translateZ(16px)}
+.cell.x{color:var(--coral);text-shadow:0 4px 14px rgba(222,107,79,.35)}
+.cell.o{color:var(--ice);text-shadow:0 4px 14px rgba(233,162,59,.35)}
+.cell.win{background:#3a3226;transform:translateZ(22px)}
+@media (prefers-reduced-motion:no-preference){.cell.win{animation:lift .7s infinite alternate}}
+@keyframes lift{from{transform:translateZ(14px)}to{transform:translateZ(30px)}}
