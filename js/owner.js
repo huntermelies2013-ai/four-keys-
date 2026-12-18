@@ -12,20 +12,19 @@ $("lockform").onsubmit=async e=>{
   else $("lockmsg").textContent="Wrong password.";
 };
 
-/* owner perks: they use the same admin password */
+/* owner perks: anyone who knows the owner password can turn them on for their own account */
 function perks(){
-  const on=FK.ownerUnlocked();
-  $("ownername").textContent=FK.OWNER;
-  $("perkstate").textContent=on?"Owner perks are ON on this device. Sign in as "+FK.OWNER+" to get infinite coins, every item, and level ∞. That name never shows on the leaderboard."
-    :"Owner perks are OFF on this device. The "+FK.OWNER+" account is a normal account right now.";
-  $("perkon").hidden=on;$("perkoff").hidden=!on;
+  const me=FK.name(),on=me&&FK.isOwner(me),list=FK.owners();
+  $("ownername").textContent=me||"nobody (sign in on the home page first)";
+  $("perkstate").textContent=(on?"Owner perks are ON for "+me+": infinite coins, every item, and level ∞. Owners never show on the leaderboard.":me?"Owner perks are off for "+me+".":"Sign in on the home page, then come back here.")+(list.length?"  Accounts with owner perks on this device: "+list.join(", ")+".":"");
+  $("perkon").hidden=!me||on;$("perkoff").hidden=!on;
 }
 $("perkon").onclick=async()=>{
-  const pw=prompt("Enter the admin password to turn on owner perks.");if(pw==null)return;
+  const pw=prompt("Enter the owner password to give "+FK.name()+" owner perks.");if(pw==null)return;
   const ok=await FK.unlockOwner(pw);
-  $("perkmsg").textContent=ok?"Owner perks are on. Sign in as "+FK.OWNER+" on the home page.":"That password isn't right.";render();
+  $("perkmsg").textContent=ok?FK.name()+" now has owner perks.":"That password isn't right.";render();
 };
-$("perkoff").onclick=()=>{FK.lockOwner();$("perkmsg").textContent="Owner perks are off.";render()};
+$("perkoff").onclick=()=>{FK.lockOwner();$("perkmsg").textContent="Owner perks are off for "+FK.name()+".";render()};
 
 /* players */
 function players(){

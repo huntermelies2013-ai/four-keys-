@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v27)](https://huntermelies2013-ai.github.io/four-keys-/?v=27)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=27
+▶️ [PLAY NOW — latest version (v28)](https://huntermelies2013-ai.github.io/four-keys-/?v=28)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=28
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v28 | https://huntermelies2013-ai.github.io/four-keys-/?v=28 | 🌐 Server list: Browse servers shows every open public room with the host, mode, map and player count, plus a Quick join button. 👑 Anyone signed in can enter the owner password on the Profile page to get owner perks on their account. Fixed: all 6 cosmetic slots (clothes, hands, shoes too) now show in online rooms |
 | v27 | https://huntermelies2013-ai.github.io/four-keys-/?v=27 | 🔊 Flagship upgrade: sound effects in Blaster Arena, Sumo Smash and Basketball Dunk (every weapon, explosions, hits, dashes, bumpers, the Hot Potato bomb ticking faster, swishes, rim clanks, crowd cheers for dunks, the buzzer, countdown beeps, and a win or lose jingle), with a sound on/off button next to your coins. A minimap in Blaster Arena and Sumo Smash. Floating damage numbers and KO pop-ups in Blaster Arena, screen shake on explosions and big hits, and a red warning glow around the screen when your health is low |
 | v26 | https://huntermelies2013-ai.github.io/four-keys-/?v=26 | 🧱 New mini game: Stack Tower. A 3D one-button game: drop each sliding block onto the tower, and anything hanging over the edge gets sliced off. Land 3 perfect drops in a row and the block grows back. The sky changes color as your tower gets taller. Earns coins, XP and pass XP, plus 2 new daily challenges and the Sky High achievement (50 blocks in one game) |
 | v25 | https://huntermelies2013-ai.github.io/four-keys-/?v=25 | 🎮 16 new ideas you picked! Blaster Arena: Capture the Flag and Gun Game modes, plus kill streaks (3 knockouts in a row calls a drone, 5 calls an airstrike). Sumo Smash: Hot Potato mode, moving pinball bumpers on every map, grab and throw (Shift / E) and a Super Slam you charge by landing hits. Basketball Dunk: 3-Point Contest, Dunk Contest (5 judges, spin in the air for bigger scores) and a 3-round Tournament. Everywhere: daily rewards with a 7-day streak, 3 daily challenges, 27 achievements, Season 1: Frostbite pass with 30 tiers and exclusive Locker items, a new Profile page, a Today card on the home page, and the 🏆 Champion Trophy for winning a Basketball Tournament |
@@ -49,9 +50,11 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 1. Open the link above on a computer, phone or tablet.
 2. Tap **Sign in**, type a player name, your email and a password, and tap **Create account**. You stay signed in on that device.
-3. Pick a game. Every 3D game has **Play vs bots**, **Create room** and **Join**.
+3. Pick a game. Every 3D game has **Play vs bots**, **Browse servers**, **Quick join**, **Create room** and **Join**.
 
 **Play with friends:** tap **Create room** to get a 4-letter room code and send it to your friends. They tap **Join**, type the code and land in your room. When the host starts, bots fill every empty spot, so a match always has a full lineup.
+
+**Servers:** tap **Browse servers** to see every open public room for that game, with the host's name, mode, map and how many players are in it. Tap **Join** on one, or tap **Quick join** to jump into the fullest open room (if there isn't one, it makes a new room for you). Rooms you create show up on the server list unless you untick **Show rooms I create on the server list**. A room stays listed while its host has the game open.
 
 **Forgot your password?** Tap **Sign in**, then **Forgot password?**, and we'll email a 6-digit code to the address on your account. Type the code and pick a new password.
 
@@ -210,8 +213,10 @@ During a game:
 ## Notes
 
 - Accounts, coins, levels and Locker items are saved in the browser on your device. Signing in on another device starts a new account there.
+- There are no 24/7 servers: each room is hosted by the player who made it, so the server list shows rooms whose hosts are online right now.
 - Online rooms connect players directly to each other. On some strict networks, like certain school or cellular networks, two players may not be able to connect. You can still play against bots.
 - Password reset emails come from EmailJS. The three EmailJS values are set in `FK.EMAIL` in `shared.js`.
+- **Owner code:** on the Profile page, anyone signed in can enter the owner password under **Owner code** to get owner perks (infinite coins, every Locker item, level ∞, hidden from the leaderboard) on their own account on that device. **Turn off my perks** removes them.
 - Ideas or bugs? Email fourkeysgames@gmail.com.
 
 ## 🗂️ How the code is organised

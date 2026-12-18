@@ -4,3 +4,8 @@ main.prof{display:block;max-width:1100px}
 .prof .sub{color:var(--muted);margin:0 0 12px}
 .stat a{text-decoration:none;color:var(--text)}
 :root{--amber:#e9a23b}
+.ownercode form{display:flex;gap:8px;flex-wrap:wrap}
+.ownercode input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#12151b;color:var(--text);width:14em}
+.ownercode button{font:inherit;font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 16px;cursor:pointer}
+.ownercode button.solid{background:var(--amber);border-color:var(--amber);color:#14110a}
+.ownercode .msg{color:var(--amber);min-height:1.3em;margin:10px 0 0}

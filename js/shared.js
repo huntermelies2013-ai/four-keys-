@@ -4,9 +4,12 @@ const FK={
   OWNER:"Hunter-ceo",OWNER_SALT:"YO+5Fo68v9PlKVFERFAHow==",OWNER_HASH:"8/yNeNAycap4hGcvQPsbNVHblQYgjiE3SGO+UGQToGY=",
   isOwnerName(n){return String(n||"").trim().toLowerCase()===this.OWNER.toLowerCase()},
   ownerUnlocked(){try{return localStorage.getItem("fk-owner-ok")==="1"}catch(e){return false}},
-  isOwner(n){n=n===undefined?this.name():n;return!!n&&this.isOwnerName(n)&&this.ownerUnlocked()},
-  async unlockOwner(code){const h=await this.hash(String(code||"").trim(),this.OWNER_SALT);if(h!==this.OWNER_HASH)return false;try{localStorage.setItem("fk-owner-ok","1")}catch(e){}return true},
-  lockOwner(){try{localStorage.removeItem("fk-owner-ok")}catch(e){}},
+  // Anyone who enters the owner password gets owner perks on their own account (saved on this device).
+  owners(){return this.get("fk-owners",[])},
+  isOwner(n){n=n===undefined?this.name():n;if(!n)return false;const k=String(n).trim().toLowerCase();return this.owners().includes(k)||(this.isOwnerName(n)&&this.ownerUnlocked())},
+  async checkOwnerCode(code){return await this.hash(String(code||"").trim(),this.OWNER_SALT)===this.OWNER_HASH},
+  async unlockOwner(code,who){if(!await this.checkOwnerCode(code))return false;const n=who||this.name();if(n){const o=this.owners(),k=n.trim().toLowerCase();if(!o.includes(k)){o.push(k);this.set("fk-owners",o)}}if(this.isOwnerName(n||""))try{localStorage.setItem("fk-owner-ok","1")}catch(e){}return true},
+  lockOwner(who){const n=who||this.name();if(n){const k=n.trim().toLowerCase();this.set("fk-owners",this.owners().filter(x=>x!==k));if(this.isOwnerName(n))try{localStorage.removeItem("fk-owner-ok")}catch(e){}}},
   levelLabel(){return this.isOwner()?"∞":String(this.level())},
   coinsLabel(){return this.isOwner()?"∞":String(this.coins())},
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -157,7 +160,7 @@ const FK={
   unequip(type){const d=this.myCos();d[type]=null;this.saveCos(d)},
 
   /* leaderboard */
-  board(){return Object.entries(this.get("fk-coins",{})).filter(([n])=>!this.isBanned(n)&&!this.isOwnerName(n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,c])=>[n,c,this.levelOf(n)])},
+  board(){return Object.entries(this.get("fk-coins",{})).filter(([n])=>!this.isBanned(n)&&!this.isOwner(n)&&!this.isOwnerName(n)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,c])=>[n,c,this.levelOf(n)])},
 
   /* email and password resets.
      Reset codes are emailed through EmailJS (emailjs.com, free). Fill in the three values below to switch it on. */

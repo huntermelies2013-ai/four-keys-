@@ -4,8 +4,8 @@
 // and empty spots are played by bots.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {SFX} from "./sfx.js?v=27";
-import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=27";
+import {SFX} from "./sfx.js?v=28";
+import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=28";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -524,12 +524,14 @@ export function startGame(G){
       modePicker(p,menu);botInfo(p,menu);mapPicker(p,menu);viewPicker(p,menu);gfxPicker(p,menu);
       const row=el("div","btns");row.append(btn(G.online?"Play vs bots":"Play","solid",startSolo));p.append(row);
       if(G.online){
-        p.append(el("h2",null,"Play online with friends"),el("p","muted","Create a room and share the code. Empty spots are filled with bots."));
-        const r2=el("div","btns");r2.append(btn("Create room","",()=>createRoom(0)));
+        p.append(el("h2",null,"Play online"),el("p","muted","Browse open servers and jump in, or create your own room. Empty spots are filled with bots."));
+        const r2=el("div","btns");r2.append(btn("Browse servers","",serversView),btn("Quick join","",quickJoin),btn("Create room","",()=>createRoom(0)));
+        const pl=el("label","tapopt"),pc=el("input");pc.type="checkbox";pc.checked=isPublic();pc.onchange=()=>{try{localStorage.setItem("fk-public",pc.checked?"1":"0")}catch(e){}};
+        pl.append(pc,document.createTextNode(" Show rooms I create on the server list (anyone can join)"));p.append(r2,pl);
         const inp=el("input");inp.placeholder="CODE";inp.maxLength=4;inp.setAttribute("aria-label","Room code");inp.autocomplete="off";
         const jb=btn("Join","",()=>{const c=inp.value.trim().toUpperCase();if(c.length!==4){setErr("Enter the 4-letter room code.");return}joinRoom(c)});
         inp.addEventListener("keydown",e=>{if(e.key==="Enter")jb.click()});
-        const jr=el("div","join");jr.append(inp,jb);p.append(r2,jr);
+        const jr=el("div","join");jr.append(el("span","muted","Have a code?"),inp,jb);p.append(jr);
       }
       p.append(el("p","err",errMsg));errMsg="";
     });
@@ -539,7 +541,8 @@ export function startGame(G){
     if(!session&&!preview)showPreview();
     show(p=>{
       p.append(el("h1",null,G.title),el("p","muted","Room code"),el("div","code",net.code));
-      p.append(el("p","muted","Friends open "+G.title+" on this site, choose Join, and type this code."));
+      p.append(el("p","muted",net.role==="host"&&net.pub?"Your room is on the server list, so anyone can join. Friends can also type this code under Join.":"Friends open "+G.title+" on this site, choose Join, and type this code."));
+      if(net.role==="host")pushInfo();
       const names=net.role==="host"?net.lobby.map(l=>l.name):(net.names||[]);
       const ul=el("ul","slots");
       for(let i=0;i<maxP();i++){
@@ -562,6 +565,7 @@ export function startGame(G){
     board.classList.add("hidden");timer.classList.add("hidden");banner.classList.add("hidden");keyHint.classList.add("hidden");feedEl.classList.add("hidden");statusEl.classList.add("hidden");ui.classList.remove("playing");
   }
   function leave(){
+    stopRegistry();stopBrowse();
     const n=net;net=null;if(n&&n.peer){try{n.peer.destroy()}catch(e){}}
     endSession();menu();
   }
@@ -649,17 +653,18 @@ export function startGame(G){
   const broadcast=m=>{if(net&&net.lobby)net.lobby.forEach(l=>{if(l.conn&&l.conn.open)l.conn.send(m)})};
   const sendLobby=()=>{if(!net||!net.lobby)return;const names=net.lobby.map(l=>l.name);net.lobby.forEach((l,i)=>{if(l.conn&&l.conn.open)l.conn.send({t:"lobby",names,you:i,map:mapIdx,mode:modeIdx,diff:myDiff()})})};
   const cleanLobby=()=>{net.lobby=net.lobby.filter(l=>!l.conn||l.conn.open);while(net.lobby.length>maxP()){const l=net.lobby.pop();if(l.conn&&l.conn.open){l.conn.send({t:"full"})}}};
-  function createRoom(tries){
+  function createRoom(tries,pub){
     if(!window.Peer){setErr("Online play couldn't load. Check your internet connection and refresh the page.");return}
     const code=Array.from({length:4},()=>CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join("");
+    stopBrowse();
     const peer=new Peer(peerId(code),PEER_OPTS);
-    net={peer,role:"host",code,lobby:[{name:myName(),conn:null,cos:myCos()}],inputs:{},slotConn:new Map()};
+    net={peer,role:"host",code,pub:pub??isPublic(),lobby:[{name:myName(),conn:null,cos:myCos()}],inputs:{},slotConn:new Map()};
     show(p=>p.append(el("h1",null,G.title),el("p",null,"Creating your room…")));
-    peer.on("open",()=>{if(net&&net.peer===peer)roomView()});
+    peer.on("open",()=>{if(net&&net.peer===peer){if(net.pub)startRegistry();roomView()}});
     peer.on("disconnected",()=>{if(net&&net.peer===peer&&!peer.destroyed)peer.reconnect()});
     peer.on("error",e=>{
       if(!net||net.peer!==peer)return;
-      if(e.type==="unavailable-id"&&tries<4){net=null;peer.destroy();createRoom(tries+1);return}
+      if(e.type==="unavailable-id"&&tries<4){const pb=net.pub;net=null;peer.destroy();createRoom(tries+1,pb);return}
       if(!session){setErr("Online play isn't working right now ("+e.type+"). Try again in a moment.");leave()}
     });
     peer.on("connection",conn=>{
@@ -667,7 +672,7 @@ export function startGame(G){
       conn.on("close",()=>{if(net&&net.peer===peer)hostDrop(conn)});
     });
   }
-  function cleanCos(c){const o={};if(c&&typeof c==="object"&&hasFK())for(const t of["hat","face","color"]){const it=FK.cosItem(c[t]);if(it&&it.type===t)o[t]=it.id}return o}
+  function cleanCos(c){const o={};if(c&&typeof c==="object"&&hasFK())for(const t of(FK.SLOTS||["hat","face","color"])){const it=FK.cosItem(c[t]);if(it&&it.type===t)o[t]=it.id}return o}
   function hostData(conn,m){
     if(!net||!m)return;
     if(m.t==="hello"){
@@ -694,9 +699,10 @@ export function startGame(G){
     net.lobby.forEach((L,i)=>{if(L.conn)net.slotConn.set(L.conn,i)});
     const st=makeState(players,mapIdx,diff);
     net.lobby.forEach((L,i)=>{if(L.conn&&L.conn.open)L.conn.send({t:"start",players,slot:i,st})});
-    beginMatch(players,0,st,"host");
+    beginMatch(players,0,st,"host");pushInfo();
   }
   function joinRoom(code){
+    stopBrowse();
     if(!window.Peer){setErr("Online play couldn't load. Check your internet connection and refresh the page.");return}
     const peer=new Peer(PEER_OPTS);
     net={peer,role:"client",code,names:[]};
@@ -729,7 +735,88 @@ export function startGame(G){
     else if(m.t==="start"){net.mySlot=m.slot;beginMatch(m.players,m.slot,m.st,"client")}
     else if(m.t==="s"&&session&&session.role==="client")session.state=m.st;
   }
-  addEventListener("pagehide",()=>{if(net&&net.peer)net.peer.destroy()});
+  /* ----- server list -----
+     There is no always-on server: rooms are hosted by players. The first public host takes a shared
+     "server list" address for this game and keeps the list; other public hosts report their room to it.
+     If that host leaves, another host takes over the list. Players browsing connect to it to see the rooms. */
+  const regId=()=>"fourkeys-"+G.id+"-servers";
+  const isPublic=()=>{try{return localStorage.getItem("fk-public")!=="0"}catch(e){return true}};
+  let reg=null,browse=null;
+  function roomInfo(){if(!net||net.role!=="host"||!net.pub)return null;return{code:net.code,host:myName(),mode:G.modes?modeIdx:0,map:mapIdx,n:net.lobby.length,max:maxP(),playing:!!session&&!session.done}}
+  function cleanRoom(r){if(!r||typeof r!=="object"||!/^[A-Z0-9]{4}$/.test(String(r.code)))return null;return{code:String(r.code),host:String(r.host||"Player").slice(0,20),mode:Math.max(0,r.mode|0),map:Math.max(0,r.map|0),n:Math.max(0,Math.min(8,r.n|0)),max:Math.max(1,Math.min(8,r.max|0)),playing:!!r.playing,ts:Date.now()}}
+  function pushInfo(){if(!reg)return;const info=roomInfo();if(!info)return;if(reg.isReg)reg.rooms.set(info.code,{...info,ts:Date.now()});else if(reg.conn&&reg.conn.open)reg.conn.send({t:"reg",room:info})}
+  function startRegistry(){
+    stopRegistry();if(!window.Peer)return;
+    const A={peer:null,isReg:false,conn:null,rooms:new Map(),timer:null};reg=A;
+    const become=()=>{
+      if(reg!==A)return;const p=new Peer(regId(),PEER_OPTS);A.peer=p;
+      p.on("open",()=>{if(reg!==A){p.destroy();return}A.isReg=true;pushInfo()});
+      p.on("connection",c=>{c.on("data",m=>{
+        if(!m)return;
+        if(m.t==="reg"){const r=cleanRoom(m.room);if(r){A.rooms.set(r.code,r);c.roomCode=r.code}}
+        else if(m.t==="unreg")A.rooms.delete(String(m.code));
+        else if(m.t==="list"){pushInfo();const now=Date.now();for(const [k,r] of A.rooms)if(now-r.ts>13000)A.rooms.delete(k);c.send({t:"rooms",list:[...A.rooms.values()]})}
+      });c.on("close",()=>{if(c.roomCode)A.rooms.delete(c.roomCode)})});
+      p.on("disconnected",()=>{if(!p.destroyed)p.reconnect()});
+      p.on("error",e=>{if(reg!==A)return;if(e.type==="unavailable-id"){p.destroy();member()}});
+    };
+    const member=()=>{
+      if(reg!==A)return;A.isReg=false;const p=new Peer(PEER_OPTS);A.peer=p;
+      p.on("open",()=>{if(reg!==A){p.destroy();return}const c=p.connect(regId(),{reliable:true});A.conn=c;
+        c.on("open",pushInfo);c.on("close",()=>{if(reg!==A)return;A.conn=null;p.destroy();setTimeout(become,400+Math.random()*1600)})});
+      p.on("error",e=>{if(reg!==A)return;if(e.type==="peer-unavailable"){p.destroy();setTimeout(become,300+Math.random()*1200)}});
+    };
+    become();A.timer=setInterval(pushInfo,4000);
+  }
+  function stopRegistry(){const A=reg;reg=null;if(!A)return;clearInterval(A.timer);try{if(A.conn&&A.conn.open&&net)A.conn.send({t:"unreg",code:net.code})}catch(e){}setTimeout(()=>{try{A.peer&&A.peer.destroy()}catch(e){}},200)}
+  function fetchRooms(cb){
+    // asks the server list once; cb(list) or cb(null) if nobody is hosting it right now
+    if(!window.Peer){cb(null);return}
+    if(!browse){const B={peer:new Peer(PEER_OPTS),conn:null,ready:false,waiting:[]};browse=B;
+      B.peer.on("open",()=>{if(browse!==B)return;const c=B.peer.connect(regId(),{reliable:true});B.conn=c;
+        c.on("open",()=>{B.ready=true;B.waiting.splice(0).forEach(f=>f())});
+        c.on("data",m=>{if(m&&m.t==="rooms"&&B.cb){const f=B.cb;B.cb=null;f((m.list||[]).map(cleanRoom).filter(Boolean))}});
+        c.on("close",()=>{if(browse===B){browse=null;try{B.peer.destroy()}catch(e){}}})});
+      B.peer.on("error",e=>{if(browse!==B)return;browse=null;try{B.peer.destroy()}catch(x){}const f=B.cb;B.cb=null;B.waiting.splice(0);if(f)f(e.type==="peer-unavailable"?[]:null)})}
+    const B=browse;B.cb=cb;
+    const ask=()=>{if(B.conn&&B.conn.open)B.conn.send({t:"list"})};
+    if(B.ready)ask();else B.waiting.push(ask);
+    setTimeout(()=>{if(B.cb===cb){B.cb=null;cb(browse===B&&B.ready?null:[])}},8000);
+  }
+  function stopBrowse(){clearInterval(stopBrowse.t);const B=browse;browse=null;if(B)try{B.peer.destroy()}catch(e){}}
+  function serversView(){
+    if(!session&&!preview)showPreview();
+    let listEl,info;
+    show(p=>{
+      p.append(el("h1",null,G.title+" servers"),el("p","muted","Open rooms hosted by other players right now. Pick one to join."));
+      info=el("p","muted","Looking for servers…");listEl=el("ul","servers");
+      const row=el("div","btns");row.append(btn("Quick join","solid",quickJoin),btn("Create a room","",()=>createRoom(0,true)),btn("Back","",()=>{stopBrowse();menu()}));
+      p.append(info,listEl,row,el("p","err",errMsg));errMsg="";
+    });
+    let lastKey="";
+    const draw=list=>{
+      if(!listEl||!listEl.isConnected)return;
+      if(list===null){if(!lastKey)info.textContent="Couldn't reach the server list. Check your internet and try again.";return}
+      const key=JSON.stringify(list.map(r=>[r.code,r.n,r.max,r.playing,r.mode,r.map]));if(key===lastKey)return;lastKey=key;
+      listEl.replaceChildren();
+      if(!list.length){info.textContent="No open servers right now. Create a room and others will see it here.";return}
+      info.textContent=list.length+(list.length===1?" server":" servers")+" open.";
+      list.sort((a,b)=>(a.playing-b.playing)||(b.n-a.n)).forEach(r=>{
+        const li=el("li",r.playing?"busy":null),full=r.n>=r.max;
+        const t=el("div","sv");t.append(el("b",null,r.host+"'s room"),el("span","muted",(G.modes&&G.modes[r.mode]?G.modes[r.mode].name+" · ":"")+(G.maps[r.map]?G.maps[r.map].name:"")));
+        li.append(t,el("span","cnt",r.playing?"In a game":r.n+" / "+r.max));
+        const b=btn(r.playing?"Wait":full?"Full":"Join",r.playing||full?"":"solid",()=>joinRoom(r.code));if(r.playing||full)b.disabled=true;li.append(b);listEl.append(li);
+      });
+    };
+    const tick=()=>{if(!listEl||!listEl.isConnected){stopBrowse();return}fetchRooms(draw)};
+    tick();clearInterval(stopBrowse.t);stopBrowse.t=setInterval(tick,3000);
+  }
+  function quickJoin(){
+    show(p=>p.append(el("h1",null,G.title),el("p",null,"Finding a server…")));
+    fetchRooms(list=>{const open=(list||[]).filter(r=>!r.playing&&r.n<r.max).sort((a,b)=>b.n-a.n);
+      setTimeout(()=>{if(open.length)joinRoom(open[0].code);else{stopBrowse();createRoom(0,true)}},0)});
+  }
+  addEventListener("pagehide",()=>{stopRegistry();stopBrowse();if(net&&net.peer)net.peer.destroy()});
 
   /* ----- main loop ----- */
   let last=performance.now(),idle=0;
