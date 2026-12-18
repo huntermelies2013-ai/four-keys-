@@ -1,9 +1,17 @@
-import {startGame,COLORS,ZERO,rand} from "./engine3d.js";
+import {startGame,THREE,COLORS,ZERO,rand,makeCharacter,animateCharacter,makeLabel,canvasTex,makeTree,addClouds} from "./engine3d.js";
 import {drawChar,hexStr} from "./chars2d.js";
 const CW=24,HOOPX=[2.2,21.8],RIM_Y=3.05,RIM_R=.27,BB_X=[1.55,22.45],BB_Y=[2.8,4.0],BR=.13;
 const GP=20,JV=7.6,SPD=6.6,GB=9.8,DUR=120,WIN=21,THREE_D=6.75;
 const TEAM_COL=[0xff7a59,0x8ab4ff],TEAM_NAME=["Home","Away"];
-const MAPS=[{name:"Playground"},{name:"School Gym"},{name:"Rooftop"}];
+const MAPS=[
+  {name:"Playground",sky:[0x3a8ad8,0xcfeaff,0x8ab0d8],stars:0,sun:0xfff2d8,sunI:2.6,hemi:[0xeaf6ff,0x5a6a5a],hemiI:.8,fog:[60,200],exposure:.95},
+  {name:"School Gym",sky:[0x3a2c20,0x6a5440,0x3a2c20],stars:0,sun:0xfff0dc,sunI:1.6,hemi:[0xfff2e0,0x8a6a4a],hemiI:1.1,fog:[60,200]},
+  {name:"Rooftop",sky:[0x060a24,0x2a2060,0x0a0820],stars:1,moon:0xfff1cf,sun:0xc8d0ff,sunI:1.5,hemi:[0x9aa8ff,0x201830],hemiI:.7,fog:[60,220]}
+];
+const MODES=[
+  {name:"2 on 2",desc:"You and a teammate against two rivals. First to 21, or the most points after 2 minutes.",players:4},
+  {name:"1 on 1",desc:"Just you and one rival, full court. First to 15, or the most points after 90 seconds.",players:2}
+];
 const team=i=>i%2,atkHoop=t=>t===0?1:0;
 const gauss=()=>(Math.random()+Math.random()+Math.random()-1.5)/.75;
 
@@ -11,20 +19,26 @@ function place(s,t){
   // team t gets the ball at its own end
   const back=t===0?4:20,dir=t===0?1:-1;
   s.e.forEach((e,i)=>{
-    const mine=team(i)===t,first=i<2;
+    const mine=team(i)===t,first=i<2;e.turbo=false;
     e.x=mine?back+(first?0:dir*2.5):12+dir*(first?1.5:3.8);e.y=0;e.vx=e.vy=0;e.stun=0;e.face=dir*(mine?1:-1);
   });
   const h=t===0?0:1;s.ball={x:0,y:1,vx:0,vy:0,held:h,last:h,lastT:s.t,shooter:-1,team:t,pts:2,shotT:0,passTo:-1,scored:false};
 }
+function scored(s,i,t){
+  s.e.forEach((o,j)=>{if(team(j)!==t){o.streak=0;o.fire=0}});
+  if(i>=0){const e=s.e[i];e.streak++;if(e.streak>=3&&e.fire<=0){e.fire=30;ev(s,"fire",e.x,e.y+2.4,{slot:i})}}
+}
 function ev(s,type,x,y,extra){s.evn=(s.evn||0)+1;s.ev.push({n:s.evn,type,x,y,...extra});if(s.ev.length>8)s.ev.shift()}
 
 startGame({
-  id:"hoops",title:"Basketball Dunk",maxPlayers:4,online:true,hasBots:true,twoD:true,actLabel:"Shoot",maps:MAPS,
-  howTo:"2 on 2 street basketball. Drive to the hoop and jump to dunk, or pull up for a shot. Shots from far out are worth 3. First to 21 or the most points after 2 minutes wins.",
-  controls:"A and D move. W jumps. Space shoots (or dunks when you're up at the rim), and steals on defense. S passes to your teammate.",
-  init(players){
-    const s={t:0,over:false,score:[0,0],clock:DUR,pause:0,reset:-1,ot:false,ev:[],evn:0,
-      e:players.map((p,i)=>({x:0,y:0,vx:0,vy:0,face:1,stun:0,cd:0,pj:false,pa:false,pp:false,pts:0,bot:!p.human,spot:i<2?5.2:7.4}))};
+  id:"hoops",title:"Basketball Dunk",maxPlayers:4,online:true,hasBots:true,twoD:true,dual:true,actLabel:"Shoot",act2Label:"Turbo",maps:MAPS,modes:MODES,idleCam:{r:17,y:7},
+  howTo:"Street basketball. Drive to the hoop and jump to dunk, pull up for threes, block shots, and steal. Hit three baskets in a row and you catch fire.",
+  controls:"A and D move. W jumps. Space shoots (or dunks at the rim) and steals on defense. Hold Shift or E for turbo. S passes.",
+  keyGuide:[[["A","D"],"Run left and right."],[["W"],"Jump. Jump near the rim with the ball to set up a dunk."],[["Space"],"Shoot, or dunk when you're up at the rim. On defense, it tries to steal."],[["Shift","/","E"],"Hold for turbo. Watch your stamina."],[["S"],"Pass to your teammate (2 on 2)."],[["V"],"Switch between the 2D and 3D view."]],
+  rules:["Shots from beyond the 3-point line are worth 3. Everything else is worth 2.","Jump shots are most accurate right at the top of your jump. Shots with a defender in your face miss more.","Score 3 baskets in a row and you're on fire: your shots get way more accurate and dunks are worth 3, until the other team scores.","Turbo makes you faster but drains stamina. Let go to recharge.","If the score is tied when time runs out, the next basket wins."],
+  init(players,map,mode){
+    const s={t:0,over:false,score:[0,0],win:mode===1?15:WIN,clock:mode===1?90:DUR,pause:0,reset:-1,ot:false,ev:[],evn:0,
+      e:players.map((p,i)=>({x:0,y:0,vx:0,vy:0,face:1,stun:0,cd:0,pj:false,pa:false,pp:false,pts:0,bot:!p.human,spot:i<2?5.2:7.4,st:100,streak:0,fire:0}))};
     place(s,0);return s;
   },
   step(s,dt,ins){
@@ -34,9 +48,11 @@ startGame({
     if(live&&!s.ot){s.clock-=dt;if(s.clock<=0){s.clock=0;if(s.score[0]!==s.score[1])s.over=true;else{s.ot=true;ev(s,"ot",12,4)}}}
     s.e.forEach((e,i)=>{
       const inp=live?ins[i]:ZERO,t=team(i),hk=atkHoop(t),hx=HOOPX[hk];
-      if(e.stun>0)e.stun-=dt;if(e.cd>0)e.cd-=dt;
+      if(e.stun>0)e.stun-=dt;if(e.cd>0)e.cd-=dt;if(e.fire>0)e.fire-=dt;
       const ground=e.y<=0,hold=b.held===i;
-      const target=inp.x*SPD*(hold?.92:1)*(e.stun>0?.3:1);
+      e.turbo=!!inp.act2&&e.st>4&&Math.abs(inp.x)>.2;
+      if(e.turbo)e.st=Math.max(0,e.st-38*dt);else e.st=Math.min(100,e.st+(inp.act2?6:20)*dt);
+      const target=inp.x*SPD*(hold?.92:1)*(e.stun>0?.3:1)*(e.turbo?1.38:1);
       e.vx+=(target-e.vx)*Math.min(1,(ground?14:4)*dt);
       if(Math.abs(inp.x)>.2)e.face=Math.sign(inp.x);
       const jump=inp.z<-.5,shoot=!!inp.act,pass=inp.z>.5;
@@ -49,7 +65,7 @@ startGame({
           if(e.y>0&&d<1.2&&e.y+1.95>=RIM_Y-.3){
             const blocker=s.e.find((o,j)=>team(j)!==t&&o.y>.3&&Math.abs(o.x-e.x)<.9&&o.y>e.y-.25);
             if(blocker&&Math.random()<.5){b.held=-1;b.vx=-Math.sign(hx-e.x)*rand(3,5);b.vy=2;b.last=s.e.indexOf(blocker);b.lastT=s.t;ev(s,"block",blocker.x,blocker.y+2)}
-            else{s.score[t]+=2;e.pts+=2;b.held=-1;b.x=hx;b.y=RIM_Y-.25;b.vx=0;b.vy=-4;b.scored=true;b.last=i;b.lastT=s.t;ev(s,"dunk",hx,RIM_Y,{team:t});s.pause=1.3;s.reset=1-t;e.vy=Math.min(e.vy,1)}
+            else{const pv=e.fire>0?3:2;s.score[t]+=pv;e.pts+=pv;scored(s,i,t);b.held=-1;b.x=hx;b.y=RIM_Y-.25;b.vx=0;b.vy=-4;b.scored=true;b.last=i;b.lastT=s.t;ev(s,"dunk",hx,RIM_Y,{team:t});s.pause=1.3;s.reset=1-t;e.vy=Math.min(e.vy,1)}
           }else{
             const bx=e.x+e.face*.3,by=e.y+1.95,dx=hx-bx,T=.72+Math.abs(dx)*.058;
             let err=.012+Math.abs(dx)*.0065;
@@ -57,6 +73,7 @@ startGame({
             if(Math.abs(e.vx)>3)err*=1.3;
             if(s.e.some((o,j)=>team(j)!==t&&Math.abs(o.x-e.x)<1.3&&Math.sign(o.x-e.x)===Math.sign(dx)))err*=1.6;
             if(e.bot)err*=e.skillErr||1;
+            if(e.fire>0)err*=.4;
             b.held=-1;b.x=bx;b.y=by;b.vx=dx/T*(1+gauss()*err*1.4);b.vy=((RIM_Y+.05-by)/T+.5*GB*T)*(1+gauss()*err);
             b.shooter=i;b.team=t;b.pts=Math.abs(dx)>THREE_D?3:2;b.shotT=.45;b.last=i;b.lastT=s.t;b.passTo=-1;b.scored=false;
           }
@@ -65,7 +82,7 @@ startGame({
           if(Math.abs(h.x-e.x)<1.15&&Math.abs(h.y-e.y)<1.3&&Math.random()<(e.bot?e.stealP||.3:.42)){b.held=i;b.last=i;b.lastT=s.t;ev(s,"steal",e.x,e.y+2.3);h.stun=.35}
         }
       }
-      if(pass&&!e.pp&&hold){
+      if(pass&&!e.pp&&hold&&s.e[i^2]){
         const m=s.e[i^2],bx=e.x+e.face*.3,by=e.y+1.4,dx=m.x-bx,T=.42+Math.abs(dx)*.03;
         b.held=-1;b.x=bx;b.y=by;b.vx=dx/T;b.vy=(m.y+1.3-by)/T+.5*GB*T;b.passTo=i^2;b.last=i;b.lastT=s.t;b.shotT=0;b.team=t;
       }
@@ -87,17 +104,17 @@ startGame({
       HOOPX.forEach((hx,k)=>{
         if(!b.scored&&py>=RIM_Y&&b.y<RIM_Y&&Math.abs(b.x-hx)<RIM_R-.03&&b.vy<0&&live){
           const t=k===1?0:1,pts=b.team===t?b.pts:2;
-          s.score[t]+=pts;b.scored=true;if(b.shooter>=0&&team(b.shooter)===t)s.e[b.shooter].pts+=pts;
+          s.score[t]+=pts;b.scored=true;if(b.shooter>=0&&team(b.shooter)===t){s.e[b.shooter].pts+=pts;scored(s,b.shooter,t)}else scored(s,-1,t);
           ev(s,"score",hx,RIM_Y,{team:t,pts});s.pause=1.2;s.reset=1-t;
         }
       });
       if(b.shotT>0)s.e.forEach((o,j)=>{if(team(j)!==b.team&&o.y>.25&&Math.abs(b.x-o.x)<.55&&b.y>o.y+1&&b.y<o.y+2.5){b.vx=-b.vx*.35+rand(-1,1);b.vy=1.5;b.shotT=0;b.last=j;b.lastT=s.t;b.team=team(j);ev(s,"block",o.x,o.y+2.6)}});
       if(live&&!b.scored){
-        const order=b.passTo>=0?[b.passTo,0,1,2,3]:[0,1,2,3];
+        const all=s.e.map((_,k)=>k),order=b.passTo>=0?[b.passTo,...all]:all;
         for(const j of order){const o=s.e[j];if(o.stun>0||(j===b.last&&s.t-b.lastT<.35))continue;if(Math.abs(b.x-o.x)<.6&&b.y>o.y-.1&&b.y<o.y+2.3){b.held=j;b.passTo=-1;b.shotT=0;b.last=j;b.lastT=s.t;break}}
       }
     }
-    if(s.score[0]>=WIN||s.score[1]>=WIN||(s.ot&&s.score[0]!==s.score[1]))s.over=true;
+    if(s.score[0]>=s.win||s.score[1]>=s.win||(s.ot&&s.score[0]!==s.score[1]))s.over=true;
     if(s.t>400)s.over=true;
   },
   bot(s,i,sk){
@@ -116,11 +133,11 @@ startGame({
         if(d<1.9){e.plan="dunk";z=-1;x=dir*.6}
         else if(d>THREE_D+.15&&d<8.4&&Math.random()<(.05+.22*sk.iq)*(blocker?.4:1)){e.plan="shot";z=-1}
         else if(d>2.5&&d<5.8&&Math.random()<(.1+.14*sk.iq)*(blocker?.5:1)){e.plan="shot";z=-1}
-        else if(blocker&&Math.random()<.25*sk.iq){z=1}
+        else if(blocker&&s.e[i^2]&&Math.random()<.25*sk.iq){z=1}
         else if(blocker&&Math.random()<.2){x=-dir}
         else x=dir;
       }
-    }else if(b.held===(i^2)){
+    }else if(s.e[i^2]&&b.held===(i^2)){
       const tx=hx-dir*e.spot;x=Math.abs(tx-e.x)>.4?Math.sign(tx-e.x):0;
     }else if(b.held>=0){
       const man=s.e[i^1],ddir=Math.sign(dhx-man.x)||1;
@@ -130,29 +147,42 @@ startGame({
         if(man.y>.3&&Math.abs(man.x-e.x)<1.3&&e.y<=0&&Math.random()<sk.iq)z=-1;
       }else{const tx=man.x+ddir*1.6;x=Math.abs(tx-e.x)>.3?Math.sign(tx-e.x):0}
     }else{
-      const mate=s.e[i^2],mine=Math.abs(b.x-e.x),theirs=Math.abs(b.x-mate.x);
+      const mate=s.e[i^2]||e,mine=Math.abs(b.x-e.x),theirs=mate===e?1e9:Math.abs(b.x-mate.x);
       if(mine<=theirs||Math.random()>sk.iq){x=Math.abs(b.x-e.x)>.2?Math.sign(b.x-e.x):0;if(b.y>e.y+2.3&&Math.abs(b.x-e.x)<1.2&&e.y<=0)z=-1}
       else{const tx=(hx+dhx)/2;x=Math.sign(tx-e.x)*.5}
       if(b.shotT>0&&team(b.shooter)!==t&&Math.abs(b.x-e.x)<1.2&&e.y<=0&&Math.random()<sk.iq*.7)z=-1;
     }
-    return{x,z,act};
+    const act2=e.st>35&&Math.abs(x)>.5&&(b.held===i||b.held<0)&&Math.random()<sk.iq;
+    return{x,z,act,act2};
   },
   focus(){return{x:0,z:0}},
   hud(s,me){
     const fmt=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
     return{rows:s.e.map((e,i)=>({slot:i,text:e.pts+" pts"})),timer:s.ot?"Overtime":fmt(s.clock),
-      banner:s.t<1?"Ready…":s.t<2?"Set…":s.t<3?"Ball up!":s.t<3.6?"Go!":""};
+      banner:s.t<1?"Ready…":s.t<2?"Set…":s.t<3?"Ball up!":s.t<3.6?"Go!":"",
+      status:["Turbo "+Math.round(s.e[me].st)+"%"].concat(s.e[me].fire>0?["ON FIRE "+Math.ceil(s.e[me].fire)+"s"]:s.e[me].streak>0?["Streak "+s.e[me].streak]:[])};
   },
-  results(s){const w=s.score[0]>=s.score[1]?0:1;return[0,1,2,3].sort((a,b)=>(team(a)===w?0:1)-(team(b)===w?0:1)||s.e[b].pts-s.e[a].pts)},
+  results(s){const w=s.score[0]>=s.score[1]?0:1;return s.e.map((_,k)=>k).sort((a,b)=>(team(a)===w?0:1)-(team(b)===w?0:1)||s.e[b].pts-s.e[a].pts)},
   resultText(s,i){return s.e[i].pts+" pts"},
   summary(s,me){
     const t=team(me),won=s.score[t]>s.score[1-t];
-    return{title:won?"Your team wins!":"Your team lost",lines:["Final score: "+s.score[t]+" to "+s.score[1-t],"You scored "+s.e[me].pts+" points."],list:true};
+    return{title:s.e.length===2?(won?"You win!":"You lost"):won?"Your team wins!":"Your team lost",lines:["Final score: "+s.score[t]+" to "+s.score[1-t],"You scored "+s.e[me].pts+" points."],list:true};
   },
   reward(s,me){const t=team(me),won=s.score[t]>s.score[1-t];return(won?20:2)+Math.min(10,Math.floor(s.e[me].pts/2))},
   xp(s,me){const t=team(me);return s.score[t]>s.score[1-t]?50:25},
-  createView(ctx,players,me,st){return{players,map:st.map,parts:[],texts:[],lastEv:st.evn||0,swish:[0,0],shake:[0,0],t:0}},
+  createView(ctx,players,me,st){
+    const v={players,map:st.map,parts:[],texts:[],lastEv:st.evn||0,swish:[0,0],shake:[0,0],t:0};
+    if(ctx.has3D)build3D(ctx,v,players,st);
+    return v;
+  },
+  camera(ctx,s,me,dt){
+    const v=ctx.v3;if(!v)return;const c=ctx.camera,k=1-Math.exp(-3*dt);
+    const bx=(v.bx3??0);
+    c.position.x+=(bx*.55-c.position.x)*k;c.position.y+=(6.4-c.position.y)*k;c.position.z+=(15.5-c.position.z)*k;
+    v.lx=(v.lx??0)+(bx*.65-(v.lx??0))*k;c.lookAt(v.lx,2.1,0);ctx.look.set(v.lx,0,0);
+  },
   render(ctx,s,dt,v,me){
+    if(ctx.view==="3D"&&v.r3){render3D(ctx,s,dt,v,me);return}
     const g=ctx.g,W=ctx.W,H=ctx.H;v.t+=dt;
     const feet=H*.8,sc=Math.min(W/25,(feet-60)/5.1),ox=W/2-12*sc;
     const X=x=>ox+x*sc,Y=y=>feet-y*sc;
@@ -166,6 +196,7 @@ startGame({
         v.texts.push({x:E.x,y:E.y+1.2,s:E.type==="dunk"?"DUNK!":E.pts===3?"THREE!":"+2",l:1.2,c:hexStr(TEAM_COL[E.team])})}
       else if(E.type==="block")v.texts.push({x:E.x,y:E.y,s:"BLOCKED!",l:1,c:"#ffffff"});
       else if(E.type==="steal")v.texts.push({x:E.x,y:E.y,s:"STEAL!",l:1,c:"#ffd84a"});
+      else if(E.type==="fire")v.texts.push({x:E.x,y:E.y,s:"ON FIRE!",l:1.6,c:"#ff8a3a"});
       else if(E.type==="ot")v.texts.push({x:12,y:4.5,s:"Overtime! Next basket wins",l:2.2,c:"#ffd84a"});
     }
     // hoops
@@ -185,7 +216,7 @@ startGame({
       g.beginPath();g.ellipse((l+r)/2,top,(r-l)/2,4,0,0,Math.PI*2);g.stroke();
     });
     // players
-    const order=[0,1,2,3].sort((a,b)=>s.e[a].y-s.e[b].y);v.px=v.px||[];v.py=v.py||[];const placed=[];
+    const order=s.e.map((_,k)=>k).sort((a,b)=>s.e[a].y-s.e[b].y);v.px=v.px||[];v.py=v.py||[];const placed=[];
     for(const i of order){
       const e=s.e[i],p=v.players[i];
       const k=Math.min(1,dt*(ctx.client?16:60));
@@ -193,6 +224,8 @@ startGame({
       const rx=v.px[i],ry2=v.py[i];
       g.globalAlpha=.3;g.fillStyle="#000";g.beginPath();g.ellipse(X(rx),Y(0)+2,sc*.5*(1-Math.min(.5,ry2*.2)),sc*.1,0,0,7);g.fill();g.globalAlpha=1;
       g.fillStyle=hexStr(TEAM_COL[team(i)]);g.beginPath();g.ellipse(X(rx),Y(0)+2,sc*.55,sc*.12,0,0,7);g.globalAlpha=.55;g.fill();g.globalAlpha=1;
+      if(e.fire>0&&Math.random()<.7)v.parts.push({x:rx+rand(-.35,.35),y:ry2+rand(.3,1.8),vx:rand(-.3,.3),vy:rand(1.5,3),l:rand(.25,.5),c:Math.random()<.5?"#ff8a3a":"#ffd84a"});
+      if(e.turbo&&Math.random()<.5)v.parts.push({x:rx-e.face*.5,y:ry2+rand(.1,.6),vx:-e.face*rand(1,2),vy:rand(0,.5),l:.25,c:"#e9e3d6"});
       drawChar(g,{x:X(rx),y:Y(ry2),s:sc,color:COLORS[i],cos:p.cos,face:e.face,t:v.t,run:Math.min(1,Math.abs(e.vx)/5),air:ry2>.05,hold:s.ball.held===i,noShadow:true});
       g.font="700 "+Math.max(11,sc*.3)+"px 'Archivo',system-ui,sans-serif";g.textAlign="center";g.lineWidth=4;g.strokeStyle="rgba(6,9,22,.85)";
       const tw=g.measureText(p.name).width;let ly=Y(ry2+2.35);
@@ -224,6 +257,109 @@ startGame({
     g.fillText("You're on "+TEAM_NAME[myT]+". Shoot at the "+(myT===0?"right":"left")+" hoop.",W/2,y0+Math.max(30,sc*.8)+18);
   }
 });
+
+/* ---------- optional 3D view ---------- */
+const ZL4=[1.1,-1.1,2.6,-2.6],ZL2=[.7,-.7];
+function courtTex(map){
+  return canvasTex((x,S)=>{
+    const W=S,H=S*14/26,y0=(S-H)/2,m=v=>v/26*W;
+    if(map===1){x.fillStyle="#c98d4e";x.fillRect(0,0,S,S);for(let k=0;k<S;k+=12){x.fillStyle=k%24?"rgba(120,70,30,.12)":"rgba(255,230,190,.08)";x.fillRect(0,k,S,12)}for(let k=0;k<300;k++){x.fillStyle="rgba(90,50,20,.18)";x.fillRect(Math.random()*S,Math.floor(Math.random()*S/12)*12,1,12)}}
+    else if(map===2){x.fillStyle="#2f6a5a";x.fillRect(0,0,S,S);for(let k=0;k<3000;k++){x.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;x.fillRect(Math.random()*S,Math.random()*S,2,2)}}
+    else{x.fillStyle="#4d525c";x.fillRect(0,0,S,S);for(let k=0;k<6000;k++){x.fillStyle=`rgba(255,255,255,${Math.random()*.08})`;x.fillRect(Math.random()*S,Math.random()*S,2,2)}x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=1.5;for(let k=0;k<12;k++){x.beginPath();let a=Math.random()*S,b=Math.random()*S;x.moveTo(a,b);for(let j=0;j<5;j++){a+=rand(-30,30);b+=rand(-30,30);x.lineTo(a,b)}x.stroke()}}
+    const paint=map===2?"rgba(255,122,89,.5)":"rgba(59,111,216,.55)";
+    x.strokeStyle="rgba(255,255,255,.9)";x.lineWidth=5;
+    x.strokeRect(m(1),y0+m(.5),m(24),H-m(1));
+    x.beginPath();x.moveTo(m(13),y0+m(.5));x.lineTo(m(13),y0+H-m(.5));x.stroke();
+    x.beginPath();x.arc(m(13),S/2,m(1.8),0,7);x.stroke();
+    [[3.2,1],[22.8,-1]].forEach(([hx,d])=>{
+      x.fillStyle=paint;x.fillRect(d>0?m(1):m(hx-1-4.8+1),S/2-m(2.45),m(5.8),m(4.9));x.strokeRect(d>0?m(1):m(hx-1-4.8+1),S/2-m(2.45),m(5.8),m(4.9));
+      x.beginPath();x.arc(m(hx),S/2,m(6.75),d>0?-Math.PI/2:Math.PI/2,d>0?Math.PI/2:Math.PI*1.5);x.stroke();
+    });
+  },1024);
+}
+function build3D(ctx,v,players,st){
+  const g=ctx.match,map=st.map;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(26,26),new THREE.MeshStandardMaterial({map:courtTex(map),roughness:map===1?.35:.85,metalness:map===1?.1:0}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;g.add(floor);
+  const apron=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshStandardMaterial({color:map===1?0x6a4a2e:map===2?0x1c2230:0x3a3f48,roughness:1}));apron.rotation.x=-Math.PI/2;apron.position.y=-.02;apron.receiveShadow=true;g.add(apron);
+  // hoops
+  const steel=new THREE.MeshStandardMaterial({color:0x3a3f4a,metalness:.6,roughness:.4});
+  v.rims=[];
+  HOOPX.forEach((hx,k)=>{
+    const side=k===0?-1:1,X=hx-12;
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,4.3,12),steel);pole.position.set(X+side*1.9,2.15,0);pole.castShadow=true;g.add(pole);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.12),steel);arm.position.set(X+side*1.1,3.5,0);g.add(arm);
+    const board=new THREE.Mesh(new THREE.BoxGeometry(.06,1.2,1.8),new THREE.MeshStandardMaterial({color:0xf4f4f0,roughness:.3,transparent:true,opacity:.92}));board.position.set(BB_X[k]-12,3.4,0);board.castShadow=true;g.add(board);
+    const sq=new THREE.Mesh(new THREE.BoxGeometry(.07,.46,.6),new THREE.MeshBasicMaterial({color:0xe8453c,wireframe:true}));sq.position.set(BB_X[k]-12-side*.01,3.3,0);g.add(sq);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(RIM_R+.03,.025,8,28),new THREE.MeshStandardMaterial({color:0xff6a1a,metalness:.4,roughness:.4}));rim.rotation.x=Math.PI/2;rim.position.set(X,RIM_Y,0);g.add(rim);
+    const net=new THREE.Mesh(new THREE.CylinderGeometry(RIM_R+.02,.17,.5,12,3,true),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.8}));net.position.set(X,RIM_Y-.25,0);g.add(net);
+    v.rims.push({rim,net,X});
+  });
+  // scenery per map
+  if(map===0){
+    const fence=canvasTex((x,S)=>{x.clearRect(0,0,S,S);x.strokeStyle="rgba(210,215,225,.85)";x.lineWidth=2;for(let a=-S;a<S*2;a+=22){x.beginPath();x.moveTo(a,0);x.lineTo(a+S,S);x.moveTo(a+S,0);x.lineTo(a,S);x.stroke()}},256,[14,2]);
+    const fm=new THREE.MeshBasicMaterial({map:fence,transparent:true,side:THREE.DoubleSide,depthWrite:false});
+    const back=new THREE.Mesh(new THREE.PlaneGeometry(34,4),fm);back.position.set(0,2,-8.5);g.add(back);
+    [-17,17].forEach(x=>{const sd=new THREE.Mesh(new THREE.PlaneGeometry(17,4),fm);sd.rotation.y=Math.PI/2;sd.position.set(x,2,0);g.add(sd)});
+    for(let x=-17;x<=17;x+=3.4){const post=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,4.2,6),steel);post.position.set(x,2.1,-8.5);g.add(post)}
+    const brick=canvasTex((x,S)=>{x.fillStyle="#9a4a38";x.fillRect(0,0,S,S);x.fillStyle="#7a3628";for(let r=0;r<S;r+=16)for(let c=(r/16%2)*16;c<S;c+=32)x.fillRect(c,r,30,1),x.fillRect(c,r,1,16);x.fillStyle="#cfe6ff";for(let r=0;r<3;r++)for(let c=0;c<6;c++)x.fillRect(30+c*80,40+r*150,44,70)},512);
+    const school=new THREE.Mesh(new THREE.BoxGeometry(28,10,6),new THREE.MeshStandardMaterial({map:brick,roughness:.9}));school.position.set(-6,5,-20);g.add(school);
+    for(let k=0;k<26;k++){const tr=makeTree(k%5?"round":"autumn",rand(1.3,2.2));tr.position.set(rand(-40,40),0,rand(-36,-11));g.add(tr)}
+    addClouds(g,12,{rMin:60,rMax:140,yMin:25,yMax:40});
+  }else if(map===1){
+    const wall=new THREE.MeshStandardMaterial({color:0xd8c4a0,roughness:.9,side:THREE.BackSide});
+    const room=new THREE.Mesh(new THREE.BoxGeometry(46,16,40),wall);room.position.set(0,8,0);g.add(room);
+    const crowd=canvasTex((x,S)=>{x.fillStyle="#3a2c20";x.fillRect(0,0,S,S);for(let k=0;k<900;k++){x.fillStyle=["#e9a23b","#8ab4ff","#7fbf9a","#de6b4f","#ffffff","#b48cff"][k%6];x.beginPath();x.arc(Math.random()*S,Math.random()*S,6,0,7);x.fill()}},512,[5,1]);
+    for(let r=0;r<6;r++){const b=new THREE.Mesh(new THREE.BoxGeometry(36,.9,1.4),new THREE.MeshStandardMaterial({color:r%2?0x8a6a44:0x7a5a38}));b.position.set(0,r*.9+.45,-9.5-r*1.4);g.add(b);const c=new THREE.Mesh(new THREE.PlaneGeometry(36,.9),new THREE.MeshStandardMaterial({map:crowd}));c.position.set(0,r*.9+1.35,-9.5-r*1.4-.3);g.add(c)}
+    for(let k=0;k<6;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(3,.2,1.2),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff2d8,emissiveIntensity:2}));l.position.set(-15+k*6,15.6,-4+(k%2)*8);g.add(l)}
+    ["#de6b4f","#3b6fd8","#7fbf9a","#e9a23b"].forEach((col,k)=>{const ban=new THREE.Mesh(new THREE.PlaneGeometry(2.2,3.2),new THREE.MeshStandardMaterial({color:new THREE.Color(col),side:THREE.DoubleSide}));ban.position.set(-12+k*8,11,-19.8);g.add(ban)});
+  }else{
+    const win=canvasTex((x,S)=>{x.fillStyle="#0e0c20";x.fillRect(0,0,S,S);for(let a=0;a<16;a++)for(let b=0;b<32;b++)if(Math.random()<.4){x.fillStyle=["#ffd84a","#ffeeaa","#4ff3ff","#ffffff"][Math.random()*4|0];x.globalAlpha=.4+Math.random()*.6;x.fillRect(a*32+8,b*16+4,14,8)}x.globalAlpha=1},512);
+    for(let k=0;k<46;k++){const h=rand(14,60),w=rand(6,14),b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshStandardMaterial({color:0x141230,emissive:0xffffff,emissiveMap:win,emissiveIntensity:.9}));const a=rand(-Math.PI*.9,-Math.PI*.1),d=rand(42,90);b.position.set(Math.cos(a)*d,h/2-20,Math.sin(a)*d);g.add(b)}
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(34,.08,.08),steel);rail.position.set(0,1.1,-8);g.add(rail);
+    for(let x=-17;x<=17;x+=2){const p=new THREE.Mesh(new THREE.BoxGeometry(.06,1.1,.06),steel);p.position.set(x,.55,-8);g.add(p)}
+    for(let k=0;k<=24;k++){const t=k/24,x=-15+t*30,y=6.5-Math.sin(t*Math.PI)*1.4;const bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshStandardMaterial({color:0xffd84a,emissive:[0xffd84a,0xff7a59,0x4ff3ff,0xff86c8][k%4],emissiveIntensity:2.5}));bulb.position.set(x,y,-3);g.add(bulb)}
+  }
+  v.chars=players.map((p,i)=>{const c=makeCharacter(COLORS[i],p.name,p.cos);c.ring.material.color.setHex(TEAM_COL[team(i)]);g.add(c.g);return c});
+  const ballTex=canvasTex((x,S)=>{x.fillStyle="#d9641e";x.fillRect(0,0,S,S);x.strokeStyle="#3a1404";x.lineWidth=6;x.beginPath();x.moveTo(0,S/2);x.lineTo(S,S/2);x.moveTo(S/4,0);x.lineTo(S/4,S);x.moveTo(S*3/4,0);x.lineTo(S*3/4,S);x.stroke();for(let k=0;k<3000;k++){x.fillStyle="rgba(0,0,0,.1)";x.fillRect(Math.random()*S,Math.random()*S,2,2)}},256);
+  v.ball3=new THREE.Mesh(new THREE.SphereGeometry(.2,24,16),new THREE.MeshStandardMaterial({map:ballTex,roughness:.7}));v.ball3.castShadow=true;g.add(v.ball3);
+  v.bshadow=new THREE.Mesh(new THREE.CircleGeometry(.22,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));v.bshadow.rotation.x=-Math.PI/2;v.bshadow.position.y=.02;g.add(v.bshadow);
+  v.pops=[];v.r3=true;v.lastEv3=st.evn||0;v.bz=0;
+  ctx.v3=v;
+}
+function render3D(ctx,s,dt,v,me){
+  const zl=s.e.length>2?ZL4:ZL2,k=Math.min(1,dt*(ctx.client?16:60));
+  for(const E of s.ev)if(E.n>v.lastEv3){
+    v.lastEv3=E.n;v.lastEv=Math.max(v.lastEv,E.n);
+    const X=E.x-12;
+    const pop=(txt,col)=>{const sp=makeLabel(txt,col);sp.scale.set(5,1.25,1);sp.position.set(X,E.y+.6,.5);ctx.match.add(sp);v.pops.push({sp,l:1.3})};
+    if(E.type==="score"||E.type==="dunk"){ctx.fx.burst(X,RIM_Y,0,TEAM_COL[E.team],30,5,.12,.9,1.5);pop(E.type==="dunk"?"DUNK!":E.pts===3?"THREE!":"+2",TEAM_COL[E.team]);const r=v.rims[E.x<12?0:1];r.swish=1}
+    else if(E.type==="block"){ctx.fx.burst(X,E.y,0,0xffffff,14,4,.1,.4,1);pop("BLOCKED!",0xffffff)}
+    else if(E.type==="steal"){pop("STEAL!",0xffd84a)}
+    else if(E.type==="fire"){pop("ON FIRE!",0xff8a3a)}
+    else if(E.type==="ot"){pop("OVERTIME",0xffd84a)}
+  }
+  v.pops=v.pops.filter(p=>{p.l-=dt;p.sp.position.y+=dt*.9;p.sp.material.opacity=Math.min(1,p.l*2);if(p.l<=0){ctx.match.remove(p.sp);return false}return true});
+  v.rims.forEach(r=>{if(r.swish>0){r.swish=Math.max(0,r.swish-dt*1.6);r.net.scale.set(1,1+r.swish*.3,1);r.net.rotation.y+=dt*8*r.swish}});
+  s.e.forEach((e,i)=>{
+    const c=v.chars[i],p=c.g.position;
+    p.x+=(e.x-12-p.x)*k;p.y+=(e.y-p.y)*k;p.z+=(zl[i]-p.z)*k;
+    c.g.rotation.y=e.face>0?Math.PI/2:-Math.PI/2;
+    animateCharacter(c,Math.abs(e.vx),dt,e.y>.05);
+    const hold=s.ball.held===i;
+    if(hold){c.arms[1].position.y=e.y>.05?1.7:1.2;c.arms[1].position.z=.35}
+    c.shadow.position.y=.02-e.y;c.ring.position.y=.03-e.y;
+    if(e.fire>0&&Math.random()<.6)ctx.fx.burst(p.x,p.y+rand(.5,1.8),p.z,Math.random()<.5?0xff8a3a:0xffd84a,1,.8,.12,.35,2);
+    if(e.turbo&&Math.random()<.4)ctx.fx.burst(p.x,.15,p.z,0xe9e3d6,1,1,.1,.3,.5);
+  });
+  const b=s.ball,h=b.held>=0?s.e[b.held]:null;
+  const tz=h?zl[b.held]+.35:0;v.bz+=(tz-v.bz)*Math.min(1,dt*(h?14:3));
+  const bx=b.x-12;v.ball3.position.x+=(bx-v.ball3.position.x)*Math.min(1,dt*(ctx.client?20:80));v.ball3.position.y+=(b.y-v.ball3.position.y)*Math.min(1,dt*(ctx.client?20:80));v.ball3.position.z=v.bz;
+  if(Math.abs(bx-v.ball3.position.x)>3){v.ball3.position.x=bx;v.ball3.position.y=b.y}
+  v.ball3.rotation.z-=b.vx*dt*4;
+  v.bshadow.position.set(v.ball3.position.x,.02,v.bz);v.bshadow.scale.setScalar(Math.max(.4,1-b.y*.12));
+  v.bx3=v.ball3.position.x;
+}
 
 function drawBackground(map,W,H,dpr,feet,sc,ox){
   const c=document.createElement("canvas");c.width=W*dpr;c.height=H*dpr;const g=c.getContext("2d");g.scale(dpr,dpr);

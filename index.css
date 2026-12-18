@@ -77,3 +77,31 @@ dialog .row{display:flex;gap:10px;flex-wrap:wrap}
 @media (max-width:760px){.links{gap:12px;font-size:.88rem}.lvlnav i,#who{display:none}.hero .wrap{padding:80px 22px 70px}.wrap{padding:0 20px}.lb li{grid-template-columns:2.4em 1fr auto;}.lb .lv{display:none}}
 @media (max-width:520px){.links>a:first-child{display:none}.logo .lt{display:none}.links button{padding:6px 12px}nav .wrap{gap:10px}}
 @media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
+
+/* featured flagship games */
+.featured{display:flex;flex-direction:column;gap:36px}
+.feat{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:32px;align-items:center}
+.feat:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.feat:nth-child(even) .thumb{order:2}
+.feat .thumb{aspect-ratio:16/9}
+.feat:hover .thumb img{transform:scale(1.03);filter:brightness(1.08)}
+.fi h3{margin:0 0 10px;font-size:2.2rem;font-weight:800;font-stretch:118%;letter-spacing:-.025em;line-height:1}
+.fi p{margin:0 0 16px;color:#c9cdd5}
+.feats{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
+.feats li{padding-left:18px;position:relative;color:var(--text);font-size:.95rem}
+.feats li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:2px;background:var(--amber)}
+.play.big{padding:12px 26px;background:var(--amber);color:#16120a}
+.play.big:hover{filter:brightness(1.08)}
+.cards.two{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+/* mini games */
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.mini{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);transition:border-color .15s}
+.mini:hover{border-color:#4a5160}
+.mini img{width:140px;height:79px;object-fit:cover;border-radius:5px;display:block}
+.mt{display:flex;flex-direction:column;gap:2px}
+.mt b{font-size:1.05rem}
+.mt span{color:var(--muted);font-size:.9rem;line-height:1.4}
+.mt .best{color:var(--amber)}
+@media (max-width:860px){.feat,.feat:nth-child(even){grid-template-columns:1fr;gap:16px}.feat:nth-child(even) .thumb{order:0}.cards.two{grid-template-columns:1fr}}
+@media (max-width:420px){.mini{grid-template-columns:110px 1fr}.mini img{width:110px;height:62px}}
+@media (max-width:760px){.head{flex-direction:column;align-items:flex-start;gap:6px}}

@@ -32,7 +32,7 @@ document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 let lastTouchEnd=0;
 document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTouchEnd<350&&!(e.target.closest&&e.target.closest(".panel")))e.preventDefault();lastTouchEnd=now},{passive:false});
 document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-const keys={};const touch={x:0,z:0,act:false};
+const keys={};const touch={x:0,z:0,act:false,act2:false};
 let tapSide=0,taps=0,jumps=0;
 addEventListener("keydown",e=>{
   if(e.target&&e.target.tagName==="INPUT")return;
@@ -51,7 +51,7 @@ export function readInput(){
   if(keys.w||keys.arrowup)z-=1;if(keys.s||keys.arrowdown)z+=1;
   if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;
   const m=Math.hypot(x,z);if(m>1){x/=m;z/=m}
-  return{x:Math.round(x*100)/100,z:Math.round(z*100)/100,act:!!(keys[" "]||touch.act),tp:taps,jp:jumps};
+  return{x:Math.round(x*100)/100,z:Math.round(z*100)/100,act:!!(keys[" "]||touch.act),act2:!!(keys.shift||keys.e||keys.f||touch.act2),tp:taps,jp:jumps};
 }
 // Big on-screen Left / Right / Jump buttons for games where you tap back and forth (phones, tablets, mouse).
 function setupTapPad(ui){
@@ -64,9 +64,10 @@ function setupTapPad(ui){
   );
   ui.append(pad);return pad;
 }
-function setupTouch(ui,label){
+function setupTouch(ui,label,label2){
   const pad=el("div","joy"),knob=el("div","knob"),btn=el("button","actbtn",label);
   pad.append(knob);ui.append(pad,btn);
+  if(label2){const b2=el("button","actbtn actbtn2",label2);ui.append(b2);b2.addEventListener("pointerdown",e=>{e.preventDefault();touch.act2=true});["pointerup","pointercancel","pointerleave"].forEach(t=>b2.addEventListener(t,()=>{touch.act2=false}))}
   let id=null,cx=0,cy=0;
   const move=e=>{
     let dx=(e.clientX-cx)/52,dy=(e.clientY-cy)/52;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
@@ -326,11 +327,16 @@ export function canvasTex(fn,size=512,repeat){
 export function startGame(G){
   const root=document.getElementById("game");
   let renderer=null,scene=null,camera=null;
-  const ctx={onFrame:[],tick:[],match:null,client:false,twoD:!!G.twoD};
-  if(G.twoD){
+  const viewKey="fk-view-"+G.id;
+  const ctx={onFrame:[],tick:[],match:null,client:false,twoD:!!G.twoD,dual:!!G.dual};
+  ctx.view=G.dual?(localStorage.getItem(viewKey)||"2D"):(G.twoD?"2D":"3D");
+  ctx.has2D=!!(G.twoD||G.dual);ctx.has3D=!G.twoD||!!G.dual;
+  const is2D=()=>ctx.view==="2D";
+  if(ctx.has2D){
     const cv=document.createElement("canvas");root.append(cv);
     ctx.canvas=cv;ctx.g=cv.getContext("2d");
-  }else{
+  }
+  if(ctx.has3D){
     renderer=new THREE.WebGLRenderer({antialias:true});
     renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -342,9 +348,13 @@ export function startGame(G){
   }
   const resize=()=>{
     const w=root.clientWidth,h=root.clientHeight;
-    if(G.twoD){const d=Math.min(devicePixelRatio,2);ctx.canvas.width=w*d;ctx.canvas.height=h*d;ctx.canvas.style.width=w+"px";ctx.canvas.style.height=h+"px";ctx.W=w;ctx.H=h;ctx.dpr=d;ctx.bg=null}
-    else{renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+    if(ctx.has2D){const d=Math.min(devicePixelRatio,2);ctx.canvas.width=w*d;ctx.canvas.height=h*d;ctx.canvas.style.width=w+"px";ctx.canvas.style.height=h+"px";ctx.W=w;ctx.H=h;ctx.dpr=d;ctx.bg=null}
+    if(ctx.has3D){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   };
+  const showView=()=>{if(ctx.has2D)ctx.canvas.style.display=is2D()?"block":"none";if(ctx.has3D)renderer.domElement.style.display=is2D()?"none":"block"};
+  const setView=v=>{ctx.view=v;try{localStorage.setItem(viewKey,v)}catch(e){}showView()};
+  showView();
+  if(G.dual)addEventListener("keydown",e=>{if(e.key.toLowerCase()==="v"&&!(e.target&&e.target.tagName==="INPUT"))setView(is2D()?"3D":"2D")});
   addEventListener("resize",resize);resize();
 
   const ui=el("div","ui");root.append(ui);
@@ -358,8 +368,9 @@ export function startGame(G){
   const tapWanted=()=>{try{const v=localStorage.getItem("fk-tapbtns");return v==null?coarse:v==="1"}catch(e){return coarse}};
   const setTapPad=on=>{try{localStorage.setItem("fk-tapbtns",on?"1":"0")}catch(e){}if(on&&!tapPad)tapPad=setupTapPad(ui);if(!on&&tapPad){tapPad.remove();tapPad=null}};
   if(G.tapPad){if(tapWanted())tapPad=setupTapPad(ui)}
-  else if(coarse)setupTouch(ui,G.actLabel||"Go");
+  else if(coarse)setupTouch(ui,G.actLabel||"Go",G.act2Label);
   const keyHint=el("div","keyhint hidden");ui.append(keyHint);
+  const feedEl=el("div","feed hidden"),statusEl=el("div","status hidden");ui.append(feedEl,statusEl);
 
   const myName=()=>((hasFK()&&FK.name())||"Player").slice(0,20);
   const myCos=()=>hasFK()?FK.equipped():{};
@@ -367,6 +378,9 @@ export function startGame(G){
   const updCoins=()=>{const n=hasFK()&&FK.name();coinsTag.textContent=n?"Lv "+FK.levelLabel()+"   "+FK.coinsLabel()+" coins":"Not signed in"};
   const mapKey="fk-map-"+G.id;
   let mapIdx=Math.min(G.maps.length-1,Math.max(0,+(localStorage.getItem(mapKey)||0)||0));
+  const modeKey="fk-mode-"+G.id;
+  let modeIdx=G.modes?Math.min(G.modes.length-1,Math.max(0,+(localStorage.getItem(modeKey)||0)||0)):0;
+  const maxP=()=>(G.modes&&G.modes[modeIdx].players)||G.maxPlayers;
   let net=null,session=null,errMsg="",preview=null;
   const btn=(t,c,f)=>{const b=el("button",c,t);b.onclick=f;return b};
   const dot=i=>{const d=el("span","dot");d.style.background=hex(COLORS[i]);return d};
@@ -381,17 +395,17 @@ export function startGame(G){
     return{hat:pick(["crown","halo"]),face:"cyber",color:pick(["c_gold","c_chrome"])};
   }
   function clearMatch(){
-    if(!G.twoD){if(ctx.match)scene.remove(ctx.match);ctx.fx.clear()}
+    if(ctx.has3D){if(ctx.match)scene.remove(ctx.match);ctx.fx.clear()}
     ctx.match=null;ctx.tick=[];
   }
   function newMatchView(players,me,st){
     clearMatch();
-    if(!G.twoD){ctx.match=new THREE.Group();scene.add(ctx.match);ctx.applyMap(G.maps[st.map]||G.maps[0])}
+    if(ctx.has3D){ctx.match=new THREE.Group();scene.add(ctx.match);ctx.applyMap(G.maps[st.map]||G.maps[0])}
     return G.createView(ctx,players,me,st);
   }
-  function makeState(players,map,diff){const st=G.init(players,map);st.map=map;st.diff=diff;return st}
+  function makeState(players,map,diff){const st=G.init(players,map,modeIdx);st.map=map;st.diff=diff;st.mode=modeIdx;return st}
   function showPreview(){
-    const players=Array.from({length:G.maxPlayers},(_,i)=>({name:i===0?myName():BOT_NAMES[i],human:i===0,cos:i===0?myCos():botCos(myDiff(),i)}));
+    const players=Array.from({length:maxP()},(_,i)=>({name:i===0?myName():BOT_NAMES[i],human:i===0,cos:i===0?myCos():botCos(myDiff(),i)}));
     const st=makeState(players,mapIdx,myDiff());ctx.client=false;
     preview={st,view:newMatchView(players,0,st)};
   }
@@ -402,6 +416,20 @@ export function startGame(G){
     const row=el("div","seg");
     G.maps.forEach((m,i)=>row.append(btn(m.name,i===mapIdx?"on":"",()=>{setMap(i);onPick()})));
     p.append(row);
+  }
+  function modePicker(p,onPick){
+    if(!G.modes||G.modes.length<2)return;
+    p.append(el("h2",null,"Mode"));
+    const row=el("div","seg");
+    G.modes.forEach((m,i)=>row.append(btn(m.name,i===modeIdx?"on":"",()=>{modeIdx=i;try{localStorage.setItem(modeKey,i)}catch(e){}preview=null;showPreview();onPick()})));
+    p.append(row,el("p","muted",G.modes[modeIdx].desc||""));
+  }
+  function viewPicker(p,onPick){
+    if(!G.dual)return;
+    p.append(el("h2",null,"View"));
+    const row=el("div","seg");
+    ["2D","3D"].forEach(v=>row.append(btn(v,v===ctx.view?"on":"",()=>{setView(v);onPick()})));
+    p.append(row,el("p","muted","You can switch anytime during a game with the V key."));
   }
   function botInfo(p,onPick){
     if(!G.hasBots)return;
@@ -431,7 +459,7 @@ export function startGame(G){
         const lab=el("label","tapopt"),cb=el("input");cb.type="checkbox";cb.checked=!!tapPad;cb.onchange=()=>setTapPad(cb.checked);
         lab.append(cb,document.createTextNode(" Show big on-screen buttons (for phones, tablets, or a mouse)"));p.append(lab);
       }
-      botInfo(p,menu);mapPicker(p,menu);
+      modePicker(p,menu);botInfo(p,menu);mapPicker(p,menu);viewPicker(p,menu);
       const row=el("div","btns");row.append(btn(G.online?"Play vs bots":"Play","solid",startSolo));p.append(row);
       if(G.online){
         p.append(el("h2",null,"Play online with friends"),el("p","muted","Create a room and share the code. Empty spots are filled with bots."));
@@ -452,23 +480,24 @@ export function startGame(G){
       p.append(el("p","muted","Friends open "+G.title+" on this site, choose Join, and type this code."));
       const names=net.role==="host"?net.lobby.map(l=>l.name):(net.names||[]);
       const ul=el("ul","slots");
-      for(let i=0;i<G.maxPlayers;i++){
+      for(let i=0;i<maxP();i++){
         const li=el("li",names[i]?null:"empty");li.append(dot(i),document.createTextNode(names[i]?names[i]+(i===0?" (host)":""):"Open spot, a bot will play here"));
         if(net.role==="client"&&i===net.mySlot)li.classList.add("me");ul.append(li);
       }
       p.append(ul);
-      if(net.role==="host"){botInfo(p,roomView);mapPicker(p,()=>{sendLobby();roomView()})}
+      if(net.role==="host"){modePicker(p,()=>{cleanLobby();sendLobby();roomView()});botInfo(p,roomView);mapPicker(p,()=>{sendLobby();roomView()})}
       else{
-        if(net.map!=null&&G.maps[net.map])p.append(el("p","muted","Map: "+G.maps[net.map].name+(G.hasBots&&net.diff?". Bots: "+DIFF_NAME[net.diff]+" (the host's level sets this).":"")));
+        if(net.map!=null&&G.maps[net.map])p.append(el("p","muted",(G.modes&&net.mode!=null&&G.modes[net.mode]?"Mode: "+G.modes[net.mode].name+". ":"")+"Map: "+G.maps[net.map].name+(G.hasBots&&net.diff?". Bots: "+DIFF_NAME[net.diff]+" (the host's level sets this).":"")));
         p.append(el("p",null,"Waiting for the host to start the game."));
       }
+      viewPicker(p,roomView);
       const row=el("div","btns");if(net.role==="host")row.append(btn("Start game","solid",hostStart));
       row.append(btn("Leave room","",leave));p.append(row,el("p","err",errMsg));errMsg="";
     });
   }
   function endSession(){
     session=null;preview=null;clearMatch();
-    board.classList.add("hidden");timer.classList.add("hidden");banner.classList.add("hidden");keyHint.classList.add("hidden");ui.classList.remove("playing");
+    board.classList.add("hidden");timer.classList.add("hidden");banner.classList.add("hidden");keyHint.classList.add("hidden");feedEl.classList.add("hidden");statusEl.classList.add("hidden");ui.classList.remove("playing");
   }
   function leave(){
     const n=net;net=null;if(n&&n.peer){try{n.peer.destroy()}catch(e){}}
@@ -480,16 +509,16 @@ export function startGame(G){
     session={players,me,state:st,role,view,acc:0,sendT:0,hudT:0,done:false,bots:{}};
     panel.classList.add("hidden");ui.classList.add("playing");board.classList.remove("hidden");timer.classList.remove("hidden");
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-    if(!G.twoD){const f=G.focus(st,me);ctx.look.set(f.x,f.y||0,f.z)}
+    if(ctx.has3D){const f=G.focus(st,me);ctx.look.set(f.x,f.y||0,f.z)}
   }
   function startSolo(){
     const diff=myDiff();
     const players=[{name:myName(),human:true,cos:myCos()}];
-    for(let i=1;i<G.maxPlayers;i++)players.push({name:BOT_NAMES[i],human:false,cos:botCos(diff,i)});
+    for(let i=1;i<maxP();i++)players.push({name:BOT_NAMES[i],human:false,cos:botCos(diff,i)});
     beginMatch(players,0,makeState(players,mapIdx,diff),"solo");
   }
   function showResults(){
-    const s=session;s.done=true;ui.classList.remove("playing");keyHint.classList.add("hidden");
+    const s=session;s.done=true;ui.classList.remove("playing");keyHint.classList.add("hidden");feedEl.classList.add("hidden");statusEl.classList.add("hidden");
     const order=G.results(s.state),rank=order.indexOf(s.me),coins=G.reward(s.state,s.me,rank);
     const sum=G.summary?G.summary(s.state,s.me):null;
     let earned="No coins this time.";
@@ -527,6 +556,8 @@ export function startGame(G){
     }));
     timer.textContent=h.timer||"";timer.classList.toggle("hidden",!h.timer);
     banner.textContent=h.banner||"";banner.classList.toggle("hidden",!h.banner);
+    if(h.feed&&h.feed.length){feedEl.replaceChildren(...h.feed.map(t=>el("div",null,t)));feedEl.classList.remove("hidden")}else feedEl.classList.add("hidden");
+    if(h.status){statusEl.replaceChildren(...[].concat(h.status).map(t=>el("span",null,t)));statusEl.classList.remove("hidden")}else statusEl.classList.add("hidden");
     const hk=tapPad?h.tapHint:h.keys;
     if(hk){
       if(typeof hk==="string"){keyHint.replaceChildren(el("span","hk",hk))}
@@ -540,15 +571,15 @@ export function startGame(G){
     const b=session.bots[i]||(session.bots[i]={t:0,inp:ZERO,pulse:false});
     b.t-=dt;
     if(b.t<=0){b.inp=G.bot(s,i,sk)||ZERO;b.t=sk.react*(.6+Math.random()*.8);b.pulse=true}
-    const out={x:b.inp.x*sk.speed,z:b.inp.z*sk.speed,act:b.pulse&&!!b.inp.act,aim:b.inp.aim,tp:0,jp:0};
+    const out={x:b.inp.x*sk.speed,z:b.inp.z*sk.speed,act:b.pulse&&!!b.inp.act,act2:!!b.inp.act2,aim:b.inp.aim,tp:0,jp:0};
     b.pulse=false;return out;
   }
 
   /* ----- online rooms ----- */
   const peerId=code=>"fourkeys-"+G.id+"-"+code;
   const broadcast=m=>{if(net&&net.lobby)net.lobby.forEach(l=>{if(l.conn&&l.conn.open)l.conn.send(m)})};
-  const sendLobby=()=>{if(!net||!net.lobby)return;const names=net.lobby.map(l=>l.name);net.lobby.forEach((l,i)=>{if(l.conn&&l.conn.open)l.conn.send({t:"lobby",names,you:i,map:mapIdx,diff:myDiff()})})};
-  const cleanLobby=()=>{net.lobby=net.lobby.filter(l=>!l.conn||l.conn.open)};
+  const sendLobby=()=>{if(!net||!net.lobby)return;const names=net.lobby.map(l=>l.name);net.lobby.forEach((l,i)=>{if(l.conn&&l.conn.open)l.conn.send({t:"lobby",names,you:i,map:mapIdx,mode:modeIdx,diff:myDiff()})})};
+  const cleanLobby=()=>{net.lobby=net.lobby.filter(l=>!l.conn||l.conn.open);while(net.lobby.length>maxP()){const l=net.lobby.pop();if(l.conn&&l.conn.open){l.conn.send({t:"full"})}}};
   function createRoom(tries){
     if(!window.Peer){setErr("Online play couldn't load. Check your internet connection and refresh the page.");return}
     const code=Array.from({length:4},()=>CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join("");
@@ -574,11 +605,11 @@ export function startGame(G){
       if(net.lobby.some(l=>l.conn===conn))return;
       if(session){conn.send({t:"busy"});return}
       cleanLobby();
-      if(net.lobby.length>=G.maxPlayers){conn.send({t:"full"});return}
+      if(net.lobby.length>=maxP()){conn.send({t:"full"});return}
       net.lobby.push({name:String(m.name||"Player").slice(0,20),conn,cos:cleanCos(m.cos)});sendLobby();roomView();
     }else if(m.t==="i"&&m.in){
       const i=net.slotConn.get(conn),c=v=>Math.max(-1,Math.min(1,+v||0));
-      if(i!=null)net.inputs[i]={x:c(m.in.x),z:c(m.in.z),act:!!m.in.act,tp:Math.max(0,+m.in.tp||0),jp:Math.max(0,+m.in.jp||0)};
+      if(i!=null)net.inputs[i]={x:c(m.in.x),z:c(m.in.z),act:!!m.in.act,act2:!!m.in.act2,tp:Math.max(0,+m.in.tp||0),jp:Math.max(0,+m.in.jp||0)};
     }
   }
   function hostDrop(conn){
@@ -589,7 +620,7 @@ export function startGame(G){
   function hostStart(){
     if(!net)return;cleanLobby();
     const diff=myDiff(),players=[];
-    for(let i=0;i<G.maxPlayers;i++){const L=net.lobby[i];players.push(L?{name:L.name,human:true,cos:L.cos||{}}:{name:BOT_NAMES[i],human:false,cos:botCos(diff,i)})}
+    for(let i=0;i<maxP();i++){const L=net.lobby[i];players.push(L?{name:L.name,human:true,cos:L.cos||{}}:{name:BOT_NAMES[i],human:false,cos:botCos(diff,i)})}
     net.slotConn=new Map();net.inputs={};
     net.lobby.forEach((L,i)=>{if(L.conn)net.slotConn.set(L.conn,i)});
     const st=makeState(players,mapIdx,diff);
@@ -620,6 +651,7 @@ export function startGame(G){
     if(!net||!m)return;
     if(m.t==="lobby"){
       net.names=m.names;net.mySlot=m.you;net.diff=m.diff;
+      if(G.modes&&m.mode!=null&&net.mode!==m.mode&&!session){net.mode=m.mode;modeIdx=Math.min(G.modes.length-1,m.mode|0);preview=null}
       if(net.map!==m.map&&!session){net.map=m.map;mapIdx=Math.min(G.maps.length-1,m.map|0);preview=null}
       if(session)endSession();roomView();
     }
@@ -652,7 +684,7 @@ export function startGame(G){
         else if(s.role==="client"&&net&&net.conn&&net.conn.open)net.conn.send({t:"i",in:readInput()});
       }
       G.render(ctx,s.state,dt,s.view,s.me);
-      if(!G.twoD){
+      if(ctx.has3D&&!is2D()){
         if(G.camera)G.camera(ctx,s.state,s.me,dt);
         else{
           const f=G.focus(s.state,s.me),k=1-Math.exp(-4.5*dt),o=G.camOffset||{y:15,z:12};
@@ -663,14 +695,14 @@ export function startGame(G){
       s.hudT-=dt;if(s.hudT<=0){s.hudT=.1;drawHud()}
       if(s.state.over&&!s.done)showResults();
     }else if(preview){
-      if(!G.twoD){
+      if(ctx.has3D&&!is2D()){
         idle+=dt*.07;const c=G.idleCam||{r:27,y:15};
         camera.position.set(Math.sin(idle)*c.r,c.y,Math.cos(idle)*c.r+(c.z||0));ctx.look.set(0,0,c.z||0);camera.lookAt(ctx.look);
       }
       G.render(ctx,preview.st,dt,preview.view,0);
     }
     for(const f of ctx.tick)f(dt,now);
-    if(!G.twoD){
+    if(ctx.has3D&&!is2D()){
       ctx.env.sun.position.set(ctx.look.x+12,ctx.look.y+26,ctx.look.z+10);ctx.env.sun.target.position.copy(ctx.look);
       for(const f of ctx.onFrame)f(dt,now);
       ctx.fx.update(dt);
