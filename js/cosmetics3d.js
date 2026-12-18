@@ -28,6 +28,28 @@ export function addCosmetics(inner,cos,parts){
   const decal=(y0,y1,half,off,w,h,fn,o={})=>add(latheGeo(y0,y1,off,10,-half,half*2,24),std(0xffffff,{map:ctex(w,h,fn),transparent:true,roughness:o.r??.6,depthWrite:false,...o.m}));
   const ringAt=(y,off,tube,mat)=>add(new THREE.TorusGeometry(capR(y)+off,tube,8,48),mat,0,y,0,Math.PI/2);
 
+  /* ---------- season pass items (made from the season's theme colors) ---------- */
+  const gi=id=>(typeof FK!=="undefined"&&id&&/^ps\d/.test(id))?FK.cosItem(id):null;
+  for(const slot of ["hat","face","outfit"]){
+    const it=gi(cos[slot]);if(!it||!it.gen)continue;const G=it.gen;
+    const main=std(G.c1,{roughness:.35,emissive:G.glow,emissiveIntensity:.2}),acc=std(G.c2,{emissive:G.glow,emissiveIntensity:1.6,roughness:.2});
+    switch(G.shape){
+      case"beanie":add(dome(.53),std(G.c1,{roughness:.95}),0,1.68,0);add(new THREE.TorusGeometry(.52,.085,8,24),std(G.c2,{roughness:.9}),0,1.72,0,Math.PI/2);add(new THREE.SphereGeometry(.14,12,8),acc,0,2.24,0);break;
+      case"horns":[-1,1].forEach(k=>add(new THREE.ConeGeometry(.12,.5,14),main,k*.3,2.0,.05,0,0,-k*.45));add(new THREE.TorusGeometry(.5,.045,8,32),acc,0,1.76,0,Math.PI/2);break;
+      case"tophat":add(new THREE.CylinderGeometry(.34,.34,.62,24),main,0,2.12,0);add(new THREE.CylinderGeometry(.56,.56,.05,28),main,0,1.82,0);add(new THREE.CylinderGeometry(.35,.35,.1,24),acc,0,1.9,0);break;
+      case"crown":{const cr=std(G.c1,{roughness:.1,metalness:.5,emissive:G.glow,emissiveIntensity:.5,flatShading:true});add(new THREE.CylinderGeometry(.42,.42,.28,6,1,true),cr,0,1.93,0);for(let k=0;k<6;k++){const an=k/6*Math.PI*2;add(new THREE.ConeGeometry(.09,k%2?.3:.45,6),cr,Math.sin(an)*.4,k%2?2.2:2.28,Math.cos(an)*.4)}add(new THREE.OctahedronGeometry(.1),acc,0,1.95,.42);break}
+      case"halo":{const h=add(new THREE.TorusGeometry(.38,.055,10,32),acc,0,2.48,0,Math.PI/2);const h2=add(new THREE.TorusGeometry(.3,.02,6,32),main,0,2.48,0,Math.PI/2);out.anim.push((dt,c)=>{h.position.y=h2.position.y=2.48+Math.sin(c.t*.3)*.05;h2.rotation.z+=dt});break}
+      case"visor":add(new THREE.BoxGeometry(.74,.21,.12),acc,0,1.43,.6);add(new THREE.BoxGeometry(.78,.04,.13),main,0,1.55,.6);break;
+      case"mask":add(new THREE.BoxGeometry(.72,.18,.06),main,0,1.42,.62);add(new THREE.TorusGeometry(.6,.03,6,40),main,0,1.44,0,Math.PI/2);[-1,1].forEach(k=>add(new THREE.SphereGeometry(.06,10,8),acc,k*.15,1.42,.65).scale.set(1.2,.8,.4));break;
+      case"wings":{const wm=std(G.c2,{roughness:.1,metalness:.3,transparent:true,opacity:.9,emissive:G.glow,emissiveIntensity:.9});
+        const sh=new THREE.Shape();sh.moveTo(0,.05);sh.bezierCurveTo(.25,.45,.7,.85,1.15,.95);sh.quadraticCurveTo(1.05,.6,.95,.45);sh.quadraticCurveTo(.95,.25,.78,.2);sh.quadraticCurveTo(.75,0,.55,-.02);sh.quadraticCurveTo(.45,-.22,.25,-.2);sh.quadraticCurveTo(.1,-.25,0,-.15);sh.closePath();
+        const wg=new THREE.ExtrudeGeometry(sh,{depth:.04,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2,curveSegments:16});
+        const wings=[-1,1].map(s2=>{const w=grp(s2*.12,1.18,-.55);const m=add(wg,wm,0,0,0,0,0,0,w);m.scale.x=s2;return w});
+        out.anim.push((dt,c,spd,air)=>{const f=Math.sin(c.t*(air?2.4:.7))*(air?.5:.12);wings.forEach((w,i)=>{w.rotation.y=(i?1:-1)*(.45+f);w.rotation.z=(i?1:-1)*.08})});break}
+      case"cape":{const cm=std(G.c1,{roughness:.6,side:THREE.DoubleSide,emissive:G.glow,emissiveIntensity:.15}),g=grp(0,1.22,-.02);add(new THREE.CylinderGeometry(.64,.95,1.15,28,4,true,Math.PI-1.35,2.7),cm,0,-.58,0,0,0,0,g);[-1,1].forEach(k=>add(new THREE.SphereGeometry(.07,10,8),acc,k*.34,1.2,.5));out.anim.push((dt,c,spd,air)=>{const k=Math.min(1,spd/7);g.rotation.x+=((-.08-k*.75-(air?.5:0)+Math.sin(c.t*.9)*.06*k)-g.rotation.x)*Math.min(1,dt*6)});break}
+    }
+  }
+
   /* ---------- hats ---------- */
   switch(cos.hat){
     case"cap":add(dome(.5),std(0xe8453c),0,1.72,0);add(new THREE.BoxGeometry(.5,.05,.42),std(0xb72f28),0,1.74,.5);break;
@@ -148,6 +170,7 @@ export function addCosmetics(inner,cos,parts){
       case"s_iceskates":{const w=std(0xf6f6f6,{roughness:.5});body(w);shaft(w,.24,.145);both(g=>{add(new THREE.BoxGeometry(.02,.1,.54),metal(0xdfe6f0,.15),0,-.2,.02,0,0,0,g);add(new THREE.BoxGeometry(.12,.03,.4),metal(0x9aa3b5),0,-.14,0,0,0,0,g)});break}
       case"s_rocket":{const m=metal(0x8a93a6,.3);body(m);const fl=[];both(g=>{add(new THREE.CylinderGeometry(.08,.1,.1,12),std(0x30333c),0,-.16,-.05,0,0,0,g);add(new THREE.BoxGeometry(.3,.02,.06),std(0xe8453c),0,.07,.05,0,0,0,g);const f=add(new THREE.ConeGeometry(.08,.35,12),glowM(0xffa23a),0,-.38,-.05,Math.PI,0,0,g);f.castShadow=false;fl.push(f)});out.anim.push((dt,c,spd,air)=>fl.forEach(f=>{const k=(air?1.4:.45)+Math.random()*.3;f.scale.set(1,k,1);f.position.y=-.2-.175*k}));break}
       case"s_gold":{body(metal(0xffc23d,.2));sole(std(0xf6f6f6),.06);break}
+      default:{const it=gi(S);if(!it||!it.gen)break;const G=it.gen;const b=std(G.c1,{roughness:.2,metalness:.3,emissive:G.glow,emissiveIntensity:.3});body(b);shaft(b,.3,.15);both(g=>add(new THREE.TorusGeometry(.16,.05,8,20),std(G.c2,{roughness:.6}),0,.28,-.06,Math.PI/2,0,0,g));sole(std(G.c2,{emissive:G.glow,emissiveIntensity:1.2}),.05);break}
     }
   }
   return out;

@@ -1,6 +1,6 @@
-import {THREE,makeCharacter,animateCharacter,COLORS} from "./engine3d.js?v=28";
+import {THREE,makeCharacter,animateCharacter,COLORS} from "./engine3d.js?v=29";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {drawChar} from "./chars2d.js?v=28";
+import {drawChar} from "./chars2d.js?v=29";
 const $=id=>document.getElementById(id);
 const TABS=[["hat","Hats"],["face","Faces"],["outfit","Clothes"],["hands","Hands"],["shoes","Shoes"],["color","Colors"]];
 let tab="hat",trying=null;
@@ -67,7 +67,7 @@ function render(){
   stats();
   $("tabs").replaceChildren(...TABS.map(([t,l])=>{const b=document.createElement("button");b.textContent=l;if(t===tab)b.className="on";b.onclick=()=>{tab=t;trying=null;rebuild();render()};return b}));
   const d=FK.myCos(),lvl=FK.level();
-  $("grid").replaceChildren(...FK.COS.filter(i=>i.type===tab).map(it=>{
+  $("grid").replaceChildren(...FK.COS.filter(i=>i.type===tab&&(FK.available(i)||d.own.includes(i.id))).map(it=>{
     const own=d.own.includes(it.id),on=d[it.type]===it.id,locked=lvl<it.lvl&&!it.excl,excl=it.excl&&!own;
     const card=document.createElement("div");card.className="item"+(locked||excl?" locked":"")+(it.excl?" excl":"")+(trying===it.id?" sel":"");card.tabIndex=0;
     card.onclick=e=>{if(e.target.tagName==="BUTTON")return;trying=on?null:it.id;rebuild();render()};

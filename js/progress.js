@@ -57,10 +57,11 @@ Object.assign(FK,{
   },
 
   /* ---------- season pass ---------- */
-  SEASON:{id:"S1",name:"Season 1: Frostbite",start:"2026-12-17",end:"2027-01-31",tiers:30,xpPer:120},
-  passReward(t){const it={5:"p_snowbeanie",10:"p_frostvisor",15:"p_frostboots",20:"c_aurora",25:"p_icewings",30:"p_frostcrown"}[t];return it?{item:it}:{coins:t%2?25:40}},
+  // the season changes by itself from the date (see seasonInfo in shared.js)
+  season(){return this.seasonInfo(this.seasonNum())},
+  passReward(t){const ids=this.seasonItemIds(this.seasonNum()),k=[5,10,15,20,25,30].indexOf(t);return k>=0?{item:ids[k]}:{coins:t%2?25:40}},
   passState(){
-    const S=this.SEASON,t=this.today(),p=this.prog();
+    const S=this.season(),t=this.today(),p=this.prog();
     const live=t>=S.start&&t<=S.end,xp=p&&p.pass.season===S.id?p.pass.xp:0;
     const tier=Math.min(S.tiers,Math.floor(xp/S.xpPer));
     return{...S,live,xp,tier,into:xp-tier*S.xpPer,daysLeft:Math.max(0,this.dayNum(S.end)-this.dayNum(t)),upcoming:t<S.start};
@@ -126,7 +127,7 @@ Object.assign(FK,{
       if(p.chal.prog[k]>=c.n){p.chal.done[k]=true;this.add(c.c);msgs.push({kind:"chal",text:"Challenge done: "+c.t,coins:c.c});ev.xp=(ev.xp||0)+100}
     });
     // season pass
-    const S=this.SEASON;
+    const S=this.season();
     if(t>=S.start&&t<=S.end){
       if(p.pass.season!==S.id)p.pass={season:S.id,xp:0,got:[]};
       p.pass.xp+=Math.round(ev.xp||20);
