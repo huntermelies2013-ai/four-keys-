@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v34)](https://huntermelies2013-ai.github.io/four-keys-/?v=34)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=34
+▶️ [PLAY NOW — latest version (v35)](https://huntermelies2013-ai.github.io/four-keys-/?v=35)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=35
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v35 | https://huntermelies2013-ai.github.io/four-keys-/?v=35 | 🔧 Fixed: during weekend events, items in Kart Racer could be used over and over, and some game effects broke. Kart Racer now gives you one item at a time, and the Grand Prix keeps going until you finish all 3 laps. 🐦 Sky Hopper: you now fly as your own character wearing your Locker cosmetics |
 | v34 | https://huntermelies2013-ai.github.io/four-keys-/?v=34 | 🏎️ New game: Kart Racer (3D, drift boosts, item boxes, 3 tracks, Grand Prix and Time Trial). 🐦 New mini game: Sky Hopper. 🗺️ 2 new maps each for Blaster Arena (Lava Forge, Sky Station), Sumo Smash (Jungle Temple with a rolling boulder, Candy Clouds) and Basketball (Beach Court, Snow Park). 🏆 One shared leaderboard for everyone, with Coins, Ranked and Clans tabs. 🥇 Ranked mode for online matches (Bronze to Diamond). 👥 Friends list with online status, Join room and invites. 🛡️ Clans with tags. 🎉 Weekend events that switch on by themselves. 🎬 Replay highlights after every 3D match |
 | v33 | https://huntermelies2013-ai.github.io/four-keys-/?v=33 | Cleaned up this description |
 | v32 | https://huntermelies2013-ai.github.io/four-keys-/?v=32 | ☁️ Online accounts are switched on: sign in on any device with your email and password, and your coins, level, Locker and season pass come with you |
@@ -155,6 +156,8 @@ Race 3 laps. Your kart drives forward by itself, so you just steer: **A / D** (o
 - **Item boxes:** rainbow ? boxes give you one item. Racers in the back get better ones. 🚀 Boost, 🐚 Shell (flies down the track and spins out the first racer it hits), 🍌 Banana (drop it behind you), 🛡️ Shield (blocks one hit), ⚡ Lightning (spins out everyone ahead of you).
 - **Modes:** Grand Prix (4 racers, bots fill empty spots) and Time Trial (just you, no items; your best time on each track is saved).
 - **Tracks:** Sunny Speedway, Desert Canyon and Neon City. Driving on the grass or sand slows you down a lot.
+- You hold one item at a time, and it's gone once you use it. Driving through a box while you already have an item gives you nothing.
+- The race keeps going until you cross the line after lap 3, even if the bots finish first. Bots still racing are placed by how far they got.
 - Prizes: 1st 30 coins, 2nd 15, 3rd 8, 4th 3.
 
 ## 🏃 Track Race, ☁️ Sky Runner and the mini games
@@ -164,7 +167,7 @@ Race 3 laps. Your kart drives forward by itself, so you just steer: **A / D** (o
 - **Coin Rush:** grab coins for 60 seconds. Golden coins are worth 5, and bumping into rivals knocks their coins loose so you can steal them. Maps: Plaza, Garden and Neon City.
 - **Snake:** each apple is 1 coin when the game ends, up to 30 per game. Swiping works on phones.
 - **Stack Tower:** blocks slide in from the side; press Space, W, click or tap to drop one. Anything hanging over the edge gets sliced off, so the tower gets thinner unless you time it right. 3 perfect drops in a row makes the block grow back a little. You earn 1 coin for every 2 blocks, up to 30.
-- **Sky Hopper:** press Space, W, click or tap to flap. Fly through the gap between each pair of pillars; golden rings are a bonus. Touch a pillar or the sea and it's over. You earn about 1 coin per gate plus 1 per ring, up to 40.
+- **Sky Hopper:** you fly as your own character, wearing everything you have on in the Locker. Press Space, W, click or tap to flap. Fly through the gap between each pair of pillars; golden rings are a bonus. Touch a pillar or the sea and it's over. You earn about 1 coin per gate plus 1 per ring, up to 40.
 - **Guess the Number:** a win pays 20 coins for a 1-guess win, 2 less for each extra guess, and at least 2.
 
 ## 🎁 Daily rewards, challenges, achievements & season pass

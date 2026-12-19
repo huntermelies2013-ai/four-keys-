@@ -1,5 +1,5 @@
 // Kart Racer 3D: arcade kart racing with drifting, boosts and item boxes. Bots, online rooms, 3 tracks.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,addParticles,makeTree,canvasTex,rand} from "./engine3d.js?v=34";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,addParticles,makeTree,canvasTex,rand} from "./engine3d.js?v=35";
 
 const LAPS=3,W=7.5,N=480,VMAX=23,ACC=13,KR=1.15;
 const ITEMS={boost:{n:"Boost",icon:"🚀"},shell:{n:"Shell",icon:"🐚"},banana:{n:"Banana",icon:"🍌"},shield:{n:"Shield",icon:"🛡️"},bolt:{n:"Lightning",icon:"⚡"}};
@@ -60,7 +60,7 @@ const GAME={
     const T=track(map),p0=T.P[0],grid=[[-1.6,-6],[1.6,-6],[-1.6,-12],[1.6,-12]];
     const s={t:0,over:false,mode,ev:[],evn:0,fin1:0,p:[],pid:0,bx:Array.from({length:12},()=>0),
       e:players.map((pl,i)=>{const g=grid[i]||[0,-18],x=p0.x+p0.tx*g[1]+p0.nx*g[0]*2.4,z=p0.z+p0.tz*g[1]+p0.nz*g[0]*2.4;
-        return{x,z,a:Math.atan2(p0.tx,p0.tz),v:0,k:nearestAll(T,x,z),lap:-1,fin:0,drift:0,charge:0,boost:0,spin:0,shield:0,item:null,pa:false,steer:0,hits:0,best:0,lapT:0,lastLap:0,off:false,bl:rand(-2.5,2.5)}})};
+        return{h:!!pl.human,x,z,a:Math.atan2(p0.tx,p0.tz),v:0,k:nearestAll(T,x,z),lap:-1,fin:0,drift:0,charge:0,boost:0,spin:0,shield:0,item:null,pa:false,steer:0,hits:0,best:0,lapT:0,lastLap:0,off:false,bl:rand(-2.5,2.5)}})};
     s.e.forEach(e=>{if(e.k>N/2)e.lap=-1;else e.lap=0});
     return s;
   },
@@ -74,7 +74,7 @@ const GAME={
       if(e.fin){e.v*=Math.pow(.4,dt);e.x+=Math.sin(e.a)*e.v*dt;e.z+=Math.cos(e.a)*e.v*dt;e.k=nearest(T,e.x,e.z,e.k);return}
       if(e.boost>0)e.boost-=dt;if(e.shield>0)e.shield-=dt;
       const lat=lateral(T,e.k,e.x,e.z);e.off=Math.abs(lat)>W;
-      let max=VMAX*(s.ev==="turbo"?1.15:1)*(e.off?.5:1);
+      let max=VMAX*(s.wev==="turbo"?1.15:1)*(e.off?.5:1);
       if(e.boost>0)max=VMAX*1.45;
       const brake=inp.z>.4;
       if(e.spin>0){e.spin-=dt;e.v*=Math.pow(.15,dt);e.a+=dt*9}
@@ -102,7 +102,7 @@ const GAME={
       if(e.k>N*.85&&k<N*.15){e.lap++;if(e.lap>=1){const lt=s.t-3-e.lastLap;e.lastLap=s.t-3;if(!e.best||lt<e.best)e.best=lt;if(e.lap<LAPS)ev(s,"lap",e.x,e.z,{slot:i,lap:e.lap})}}
       else if(e.k<N*.15&&k>N*.85)e.lap--;
       e.k=k;
-      if(e.lap>=LAPS&&!e.fin){e.fin=Math.max(.01,s.t-3);if(!s.fin1)s.fin1=s.t;ev(s,"finish",e.x,e.z,{slot:i,place:placeOf(i)})}
+      if(e.lap>=LAPS&&!e.fin){e.fin=Math.max(.01,s.t-3);if(!s.fin1)s.fin1=s.t;if(e.h&&!s.fh)s.fh=s.t;ev(s,"finish",e.x,e.z,{slot:i,place:placeOf(i)})}
       // item boxes
       if(!trial)for(let b=0;b<12;b++){if(s.bx[b]>0)continue;const q=boxPos(T,b);if((e.x-q.x)**2+(e.z-q.z)**2<2.6){s.bx[b]=3;if(!e.item){e.item=pickItem(placeOf(i),s.e.length);ev(s,"box",q.x,q.z,{slot:i})}}}
     });
@@ -117,7 +117,9 @@ const GAME={
       for(let i=0;i<s.e.length;i++){const e=s.e[i];if(e.fin||(p.owner===i&&p.age<.5))continue;if((e.x-p.x)**2+(e.z-p.z)**2<2.2){if(spinOut(s,e,i,p.k)&&p.owner!==i)s.e[p.owner].hits++;return false}}
       p.age+=dt;return true;
     });
-    if(s.e.every(e=>e.fin)||(s.fin1&&s.t>s.fin1+20)||s.t>3+300)s.over=true;
+    // the race goes on until every real player has crossed the line (bots that are still racing get placed by how far they got)
+    const hum=s.e.filter(e=>e.h),done=hum.length?hum.every(e=>e.fin):s.e.every(e=>e.fin);
+    if(done||(hum.length>1&&s.fh&&s.t>s.fh+60)||s.t>3+420)s.over=true;
   },
   bot(s,i,sk,dt){
     const T=track(s.map),e=s.e[i];

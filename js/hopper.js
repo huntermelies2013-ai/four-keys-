@@ -1,6 +1,7 @@
 // Sky Hopper: flap through the gaps between floating sky pillars. One button.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+import {makeCharacter,animateCharacter} from "./engine3d.js?v=35";
 
 const $=id=>document.getElementById(id);
 const GRAV=26,FLAP=8.4,GAPX=9,R=.48,PR=1,TOP=9,SEA=-6.2;
@@ -39,17 +40,18 @@ function island(){const g=new THREE.Group();const rock=new THREE.Mesh(new THREE.
   return g}
 for(let k=0;k<7;k++){const i=island();i.position.set(-60+k*22,-1+Math.random()*10,-28-Math.random()*20);i.scale.setScalar(.7+Math.random()*.6);mid.add(i)}
 
-// the hopper: a round bird in your Locker color
+// the hopper: your own character with everything you wear from the Locker, plus flapping wings
 const bird=new THREE.Group();scene.add(bird);
-let bodyCol=0xffb23d;try{const e=FK.equipped(),it=e.color&&FK.cosItem(e.color);if(it&&it.col)bodyCol=it.col}catch(x){}
-const bodyM=Sm(bodyCol,{roughness:.35});
-const body=new THREE.Mesh(new THREE.SphereGeometry(R,24,18),bodyM);body.castShadow=true;bird.add(body);
-const belly=new THREE.Mesh(new THREE.SphereGeometry(R*.8,18,12),Sm(0xfff2dc,{roughness:.5}));belly.position.set(.06,-.1,.18);bird.add(belly);
-const eyeW=Sm(0xffffff,{roughness:.2}),eyeB=Sm(0x14141c);
-[.2,-.2].forEach(z=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),eyeW);e.position.set(.28,.16,z+.12);bird.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),eyeB);p.position.set(.4,.17,z+.14);bird.add(p)});
-const beak=new THREE.Mesh(new THREE.ConeGeometry(.12,.34,10),Sm(0xff7a2a,{roughness:.4}));beak.rotation.z=-Math.PI/2;beak.position.set(.55,0,.1);bird.add(beak);
-const wingG=new THREE.SphereGeometry(.32,12,8);const wings=[1,-1].map(sd=>{const w=new THREE.Group(),m=new THREE.Mesh(wingG,bodyM);m.scale.set(1,.25,.7);m.position.set(-.05,0,sd*.28);w.add(m);w.position.set(-.05,.05,sd*.25);bird.add(w);return w});
-const tail=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,6),bodyM);tail.rotation.z=Math.PI/2;tail.position.set(-.5,.08,0);bird.add(tail);
+let bodyCol=0xffb23d;let myCos={};try{myCos=FK.equipped();const it=myCos.color&&FK.cosItem(myCos.color);if(it&&it.col)bodyCol=it.col}catch(x){}
+const ch=makeCharacter(0xffb23d,"",myCos);ch.label.visible=false;ch.shadow.visible=false;ch.ring.visible=false;
+ch.g.scale.setScalar(.56);ch.g.position.y=-.72;ch.g.rotation.y=Math.PI/2;bird.add(ch.g);
+ch.g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+// feathered wings (hidden if you already wear wings or a cape from the Locker)
+const backItem=myCos.outfit&&FK.cosItem(myCos.outfit);
+const wingM=Sm(bodyCol,{roughness:.45}),tipM=Sm(0xffffff,{roughness:.5});
+const wings=[1,-1].map(sd=>{const w=new THREE.Group();w.position.set(-.12,.05,sd*.18);
+  for(let k=0;k<3;k++){const f=new THREE.Mesh(new THREE.SphereGeometry(.3-k*.05,12,8),k===2?tipM:wingM);f.scale.set(.5,.12,1);f.position.set(-k*.12,0,sd*(.25+k*.22));f.castShadow=true;w.add(f)}
+  bird.add(w);w.visible=!(backItem&&backItem.back);return w});
 
 // pillars
 const stripe=tex((x,S)=>{for(let k=0;k<8;k++){x.fillStyle=k%2?"#f4e8ff":"#b98aff";x.fillRect(0,k*S/8,S,S/8)}x.fillStyle="rgba(255,255,255,.25)";x.fillRect(S*.15,0,S*.12,S)},128);
@@ -140,7 +142,8 @@ function frame(t){
   bird.position.set(st.x,st.y,0);
   bird.rotation.z+=((st.dead?-1.4:Math.max(-1,Math.min(.6,st.vy*.08)))-bird.rotation.z)*Math.min(1,dt*10);
   st.flapT=Math.max(0,st.flapT-dt);const fl=st.flapT>0?Math.sin((1-st.flapT/.22)*Math.PI*2)*1.1:Math.sin(st.t*10)*.25;
-  wings[0].rotation.x=fl;wings[1].rotation.x=-fl;
+  wings[0].rotation.x=-fl;wings[1].rotation.x=fl;
+  animateCharacter(ch,st.dead?0:2,dt,true);
   for(const p of parts){p.vy-=9*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.life-=dt;p.m.material.opacity=Math.max(0,p.life)}
   parts=parts.filter(p=>{if(p.life>0)return true;scene.remove(p.m);return false});
   // camera: side view a little ahead of the bird

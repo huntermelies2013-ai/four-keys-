@@ -1,5 +1,5 @@
-import {startGame,THREE,COLORS,ZERO,rand,makeCharacter,animateCharacter,makeLabel,canvasTex,makeTree,addClouds,addParticles} from "./engine3d.js?v=34";
-import {drawChar,hexStr} from "./chars2d.js?v=34";
+import {startGame,THREE,COLORS,ZERO,rand,makeCharacter,animateCharacter,makeLabel,canvasTex,makeTree,addClouds,addParticles} from "./engine3d.js?v=35";
+import {drawChar,hexStr} from "./chars2d.js?v=35";
 const CW=24,HOOPX=[2.2,21.8],RIM_Y=3.05,RIM_R=.27,BB_X=[1.55,22.45],BB_Y=[2.8,4.0],BR=.13;
 const GP=20,JV=7.6,SPD=6.6,GB=9.8,DUR=120,WIN=21,THREE_D=6.75;
 const TEAM_COL=[0xff7a59,0x8ab4ff],TEAM_NAME=["Home","Away"];
@@ -96,12 +96,12 @@ startGame({
       const ground=e.y<=0,hold=b.held===i;
       e.turbo=!!inp.act2&&e.st>4&&Math.abs(inp.x)>.2;
       if(e.turbo)e.st=Math.max(0,e.st-38*dt);else e.st=Math.min(100,e.st+(inp.act2?6:20)*dt);
-      const target=inp.x*SPD*(hold?.92:1)*(e.stun>0?.3:1)*(e.turbo?1.38:1)*(s.ev==="turbo"?1.25:1);
+      const target=inp.x*SPD*(hold?.92:1)*(e.stun>0?.3:1)*(e.turbo?1.38:1)*(s.wev==="turbo"?1.25:1);
       e.vx+=(target-e.vx)*Math.min(1,(ground?14:4)*dt);
       if(Math.abs(inp.x)>.2)e.face=Math.sign(inp.x);
       const jump=inp.z<-.5,shoot=!!inp.act,pass=inp.z>.5;
       if(jump&&!e.pj&&ground&&e.stun<=0){e.vy=JV*(s.mode===3?1.2:1);if(s.mode===3&&hold){s.dk.jumpX=Math.abs(hx-e.x);s.dk.turbo=e.turbo;s.dk.spins=0}}
-      e.vy-=GP*(s.ev==="lowgrav"?.5:1)*dt;e.y+=e.vy*dt;if(e.y<0){e.y=0;e.vy=0}
+      e.vy-=GP*(s.wev==="lowgrav"?.5:1)*dt;e.y+=e.vy*dt;if(e.y<0){e.y=0;e.vy=0}
       e.x=Math.max(.4,Math.min(CW-.4,e.x+e.vx*dt));
       if(shoot&&!e.pa){
         if(hold){

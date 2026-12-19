@@ -4,8 +4,8 @@
 // and empty spots are played by bots.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {SFX} from "./sfx.js?v=34";
-import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=34";
+import {SFX} from "./sfx.js?v=35";
+import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=35";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -462,7 +462,7 @@ export function startGame(G){
     if(ctx.has3D){ctx.match=new THREE.Group();scene.add(ctx.match);ctx.applyMap(G.maps[st.map]||G.maps[0])}
     return G.createView(ctx,players,me,st);
   }
-  function makeState(players,map,diff){const e=hasFK()&&FK.event?FK.event():null;EVT=e?e.id:null;const st=G.init(players,map,modeIdx);st.ev=EVT;st.map=map;st.mode=modeIdx;st.diff=G.diffFor?G.diffFor(st,diff):diff;return st}
+  function makeState(players,map,diff){const e=hasFK()&&FK.event?FK.event():null;EVT=e?e.id:null;const st=G.init(players,map,modeIdx);st.wev=EVT;st.map=map;st.mode=modeIdx;st.diff=G.diffFor?G.diffFor(st,diff):diff;return st}
   function showPreview(){
     const players=Array.from({length:maxP()},(_,i)=>({name:i===0?myName():BOT_NAMES[i],human:i===0,cos:i===0?myCos():botCos(myDiff(),i)}));
     const st=makeState(players,mapIdx,myDiff());ctx.client=false;
@@ -584,7 +584,7 @@ export function startGame(G){
     endSession();menu();
   }
   function beginMatch(players,me,st,role){
-    preview=null;ctx.client=role==="client";EVT=st.ev||null;hl={buf:[],t:0,best:null,last:null,pend:null};
+    preview=null;ctx.client=role==="client";EVT=st.wev||null;hl={buf:[],t:0,best:null,last:null,pend:null};
     const view=newMatchView(players,me,st);
     session={players,me,state:st,role,view,acc:0,sendT:0,hudT:0,done:false,bots:{}};
     panel.classList.add("hidden");ui.classList.add("playing");board.classList.remove("hidden");timer.classList.remove("hidden");

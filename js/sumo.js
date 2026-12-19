@@ -1,5 +1,5 @@
 // Sumo Smash: shove-'em-off party brawler with three modes, power-ups and map hazards.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,norm,rand} from "./engine3d.js?v=34";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addRocks,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,norm,rand} from "./engine3d.js?v=35";
 const R0=19,RMIN=8,SPEED=8,CR=.62,HR=3.6,SHRINK=.26;
 const MAPS=[
   {name:"Sky Island",kind:"sky",hazard:"wind",grip:13,hole:0,sky:[0x2a1a6a,0xff9ab8,0x3a2a70],stars:.6,moon:0xfff1cf,sun:0xffe0c8,sunI:2.3,hemi:[0xffd8e8,0x3a2a60],hemiI:.7,fog:[70,260],fogColor:0xd890b8,plat:0xd8b48a,ring:0x8a6a4a,edge:0xff7a59,rock:0x4a3a7a,top:0x7fd08a,tree:"blossom",bloom:[.45,.4,1.4]},
@@ -92,7 +92,7 @@ startGame({
       if(e.pt>0){e.pt-=dt;if(e.pt<=0)e.p=null}
       if(e.inv>0)e.inv-=dt;
       if(!e.alive){
-        e.vy-=30*(s.ev==="lowgrav"?.35:1)*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;e.z+=e.vz*dt;
+        e.vy-=30*(s.wev==="lowgrav"?.35:1)*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;e.z+=e.vz*dt;
         if(koth){e.resp-=dt;if(e.resp<=0){const[x,z]=safeSpot(s);Object.assign(e,{x,z,y:0,vx:0,vz:0,vy:0,alive:true,inv:1.5,stun:0,dash:0,p:null,pt:0});ev(s,"spawn",x,z,{slot:i})}}
         return;
       }
