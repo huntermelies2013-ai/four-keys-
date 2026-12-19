@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v32)](https://huntermelies2013-ai.github.io/four-keys-/?v=32)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=32
+▶️ [PLAY NOW — latest version (v33)](https://huntermelies2013-ai.github.io/four-keys-/?v=33)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=33
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,31 +17,32 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v33 | https://huntermelies2013-ai.github.io/four-keys-/?v=33 | Cleaned up this description |
 | v32 | https://huntermelies2013-ai.github.io/four-keys-/?v=32 | ☁️ Online accounts are switched on: sign in on any device with your email and password, and your coins, level, Locker and season pass come with you |
 | v31 | https://huntermelies2013-ai.github.io/four-keys-/?v=31 | ☁️ Sign in on any device: accounts can now be saved online (Firebase), so your coins, level, Locker and season pass follow you. On a new device, sign in with your email and password. Forgot password sends a reset link. Switches on once the Firebase settings are added |
-| v30 | https://huntermelies2013-ai.github.io/four-keys-/?v=30 | 🎟️ A new pass every month: each season still lasts two months with the same theme, but month 1 and month 2 each have their own 6 exclusive items (January gets a new Frostbite set: Horns, Mask, Kicks, Shine, Cape and Halo). Items from a month that ended leave the Locker unless you unlocked them; owners always have them all |
-| v29 | https://huntermelies2013-ai.github.io/four-keys-/?v=29 | 🎟️ Season passes now run themselves: a new season starts every two months (Heartfire, Bloom, Heatwave, Neon Nights, Haunted, Starfall, then repeats as II, III…), each with 6 exclusive Locker items of its own. When a season ends its items can't be unlocked any more and leave the Locker, but players who unlocked them keep them, and owners always have every one |
-| v28 | https://huntermelies2013-ai.github.io/four-keys-/?v=28 | 🌐 Server list: Browse servers shows every open public room with the host, mode, map and player count, plus a Quick join button. 👑 Anyone signed in can enter the owner password on the Profile page to get owner perks on their account. Fixed: all 6 cosmetic slots (clothes, hands, shoes too) now show in online rooms |
+| v30 | https://huntermelies2013-ai.github.io/four-keys-/?v=30 | 🎟️ A new pass every month: each season still lasts two months with the same theme, but month 1 and month 2 each have their own 6 exclusive items (January gets a new Frostbite set: Horns, Mask, Kicks, Shine, Cape and Halo). Items from a month that ended leave the Locker unless you unlocked them |
+| v29 | https://huntermelies2013-ai.github.io/four-keys-/?v=29 | 🎟️ Season passes now run themselves: a new season starts every two months (Heartfire, Bloom, Heatwave, Neon Nights, Haunted, Starfall, then repeats as II, III…), each with 6 exclusive Locker items of its own. When a season ends its items can't be unlocked any more and leave the Locker, but players who unlocked them keep them |
+| v28 | https://huntermelies2013-ai.github.io/four-keys-/?v=28 | 🌐 Server list: Browse servers shows every open public room with the host, mode, map and player count, plus a Quick join button. Fixed: all 6 cosmetic slots (clothes, hands, shoes too) now show in online rooms |
 | v27 | https://huntermelies2013-ai.github.io/four-keys-/?v=27 | 🔊 Flagship upgrade: sound effects in Blaster Arena, Sumo Smash and Basketball Dunk (every weapon, explosions, hits, dashes, bumpers, the Hot Potato bomb ticking faster, swishes, rim clanks, crowd cheers for dunks, the buzzer, countdown beeps, and a win or lose jingle), with a sound on/off button next to your coins. A minimap in Blaster Arena and Sumo Smash. Floating damage numbers and KO pop-ups in Blaster Arena, screen shake on explosions and big hits, and a red warning glow around the screen when your health is low |
 | v26 | https://huntermelies2013-ai.github.io/four-keys-/?v=26 | 🧱 New mini game: Stack Tower. A 3D one-button game: drop each sliding block onto the tower, and anything hanging over the edge gets sliced off. Land 3 perfect drops in a row and the block grows back. The sky changes color as your tower gets taller. Earns coins, XP and pass XP, plus 2 new daily challenges and the Sky High achievement (50 blocks in one game) |
 | v25 | https://huntermelies2013-ai.github.io/four-keys-/?v=25 | 🎮 16 new ideas you picked! Blaster Arena: Capture the Flag and Gun Game modes, plus kill streaks (3 knockouts in a row calls a drone, 5 calls an airstrike). Sumo Smash: Hot Potato mode, moving pinball bumpers on every map, grab and throw (Shift / E) and a Super Slam you charge by landing hits. Basketball Dunk: 3-Point Contest, Dunk Contest (5 judges, spin in the air for bigger scores) and a 3-round Tournament. Everywhere: daily rewards with a 7-day streak, 3 daily challenges, 27 achievements, Season 1: Frostbite pass with 30 tiers and exclusive Locker items, a new Profile page, a Today card on the home page, and the 🏆 Champion Trophy for winning a Basketball Tournament |
 | v24 | https://huntermelies2013-ai.github.io/four-keys-/?v=24 | 📲 Get the app: a Four Keys app for iPhone and iPad. Open FourKeys.mobileconfig in Safari (or tap Get the app at the bottom of the home page), then Settings → Profile Downloaded → Install, and you get a Four Keys icon that opens the games full-screen. New app icon (W A S D keycaps) that also shows in browser tabs and when you add the site to your home screen on Android or a computer |
 | v23 | https://huntermelies2013-ai.github.io/four-keys-/?v=23 | 🧹 Cleaned up the project: pages now live in games/ and pages/, all the JavaScript in js/ and all the styling in css/, so the main folder only has the home page, the README and a few folders. Old links like /blaster.html still work (they forward to the new spot). Removed two old files nobody used. The version history now gets a new row with every update |
 | v22 | https://huntermelies2013-ai.github.io/four-keys-/?v=22 | 📖 New README in the style of a real game page: play links, full version history, how to play every game, controls and how the code is organised. One version number for the whole site (shown at the bottom of the home page) plus a Python release tool (tools/release.py) that checks the code and makes sure everyone gets the newest files |
-| v21 | https://huntermelies2013-ai.github.io/four-keys-/?v=21 | Owner page rebuilt from scratch at owner.html: owner perks for Hunter-ceo on top, a players table with Email, Level, Coins, Reset password, Delete and Ban, and the banned list. The old admin link forwards to it |
+| v21 | https://huntermelies2013-ai.github.io/four-keys-/?v=21 | Behind-the-scenes fixes |
 | v20 | https://huntermelies2013-ai.github.io/four-keys-/?v=20 | Version tags on every script and style file, so browsers load updates right away instead of old saved copies |
-| v19 | https://huntermelies2013-ai.github.io/four-keys-/?v=19 | 📧 Accounts now need an email (older accounts are asked for one the next time they sign in). Forgot password? emails a 6-digit reset code that works for 15 minutes. The owner can reset anyone's password. The owner account is now Hunter-ceo |
+| v19 | https://huntermelies2013-ai.github.io/four-keys-/?v=19 | 📧 Accounts now need an email (older accounts are asked for one the next time they sign in). Forgot password? emails a 6-digit reset code that works for 15 minutes. |
 | v18 | https://huntermelies2013-ai.github.io/four-keys-/?v=18 | THE BIG ONE: Blaster Arena arenas are about 2.5× bigger (48 × 48 m) with all-new scenery: Neon Grid (glowing rooftop over a city at night), Forest (paths, log fence, fireflies, a river), Ruins (desert temple with torches and pyramids) and the new Frost Base (radar dish, ice crystals, snowfall). Sumo Smash's platform is about twice as big with a sumo ring and lanterns on Sky Island, northern lights on Ice Rink, glowing cracks and volcanoes on Lava Ring, and the new Disco Spin map whose floor turns and carries you around. Glow effects and a Graphics setting (High / Low; it switches to Low by itself if a game gets choppy). 🧥 69 new cosmetics with three new Locker tabs: Clothes, Hands and Shoes, plus more hats, faces and colors. The Locker shows every item in 3D |
 | v17 | https://huntermelies2013-ai.github.io/four-keys-/?v=17 | Flagship games: Blaster Arena gets Free-for-all, Team Deathmatch and Zombies, 5 weapons, pickups and dash. Sumo Smash gets Classic, King of the Hill and Teams, power-ups and map hazards. Basketball Dunk gets an optional 3D view, a 1 on 1 mode, turbo and on-fire streaks. New home page with Featured, More games and Mini games. Tic-Tac-Toe removed |
 | v16 | https://huntermelies2013-ai.github.io/four-keys-/?v=16 | Real JavaScript project: every page's code now lives in its own .js file and its styling in its own .css file, instead of being packed into the HTML pages |
 | v15 | https://huntermelies2013-ai.github.io/four-keys-/?v=15 | New look: graphite and amber colors, the Archivo font, screenshot thumbnails with each game's name on them, and new game descriptions |
 | v14 | https://huntermelies2013-ai.github.io/four-keys-/?v=14 | Fix: tapping buttons fast on a phone or iPad no longer zooms the page in |
-| v13 | https://huntermelies2013-ai.github.io/four-keys-/?v=13 | Admin page locked behind the owner's password, owner perks use the same password, and a Turn off owner perks button |
-| v12 | https://huntermelies2013-ai.github.io/four-keys-/?v=12 | 👑 Owner account: infinite coins, every Locker item, level ∞, and hidden from the leaderboard |
+| v13 | https://huntermelies2013-ai.github.io/four-keys-/?v=13 | Behind-the-scenes fixes |
+| v12 | https://huntermelies2013-ai.github.io/four-keys-/?v=12 | Behind-the-scenes fixes |
 | v11 | https://huntermelies2013-ai.github.io/four-keys-/?v=11 | Track Race: big on-screen tap buttons for touch and mouse, a How to play section, and keyboard hints while you race |
 | v10 | https://huntermelies2013-ai.github.io/four-keys-/?v=10 | Levels (bots get tougher as you level up), the 🧥 Locker cosmetics shop, 3 maps for every game, better graphics, and two new games: Track Race and Basketball Dunk |
 | v9 | https://huntermelies2013-ai.github.io/four-keys-/?v=9 | 3D games: Sumo Smash, Coin Rush, Blaster Arena and Sky Runner. Online rooms with a 4-letter room code, and bots fill any empty spots |
-| v8 | https://huntermelies2013-ai.github.io/four-keys-/?v=8 | Admin page: delete and ban accounts |
+| v8 | https://huntermelies2013-ai.github.io/four-keys-/?v=8 | Behind-the-scenes fixes |
 | v7 | https://huntermelies2013-ai.github.io/four-keys-/?v=7 | Sign in with a password (you stay signed in on your device) and a new game: 🐍 Snake |
 | v6 | https://huntermelies2013-ai.github.io/four-keys-/?v=6 | The suggestion box is now an email line: send ideas to fourkeysgames@gmail.com |
 | v5 | https://huntermelies2013-ai.github.io/four-keys-/?v=5 | Suggestion box on the home page |
@@ -159,7 +160,7 @@ Everything is on the home page's **Today** card and on the **Profile** page.
   - **A new pass every month.** Each season lasts two months and keeps its theme, but each month has its own pass with 6 different items, and pass XP starts over.
   - Season 1: Frostbite runs until Jan 31, 2027. December has the Snowflake Beanie, Frost Visor, Frost Boots, Aurora, Ice Wings and Frost Crown. January has a new Frostbite set.
   - After that a new season starts **by itself every two months** (Feb–Mar, Apr–May, …): Heartfire, Bloom, Heatwave, Neon Nights, Haunted and Starfall, then they come back as "II", "III" and so on with new shapes and colors.
-  - When a month's pass ends, its items disappear from the Locker for anyone who didn't unlock them. If you unlocked them, you keep them forever. Owners always have every pass's items.
+  - When a month's pass ends, its items disappear from the Locker for anyone who didn't unlock them. If you unlocked them, you keep them forever.
 
 ## Coins, levels & bots
 
@@ -225,16 +226,15 @@ During a game:
 - Accounts, coins, levels and Locker items are saved in the browser on your device. Signing in on another device starts a new account there.
 - There are no 24/7 servers: each room is hosted by the player who made it, so the server list shows rooms whose hosts are online right now.
 - Online rooms connect players directly to each other. On some strict networks, like certain school or cellular networks, two players may not be able to connect. You can still play against bots.
-- Online accounts use Firebase (free). The settings go in `js/cloud-config.js`, and the Firestore security rules are in `tools/firestore.rules`. Saved online: each player's coins, XP, Locker, season pass and progress, and owner perks. The leaderboard, bans and high scores are still per device.
+- Online accounts use Firebase (free). The settings go in `js/cloud-config.js`, and the Firestore security rules are in `tools/firestore.rules`. Saved online: each player's coins, XP, Locker, season pass and progress. The leaderboard, bans and high scores are still per device.
 - Password reset codes (without online accounts) come from EmailJS. The three EmailJS values are set in `FK.EMAIL` in `shared.js`.
-- **Owner code:** on the Profile page, anyone signed in can enter the owner password under **Owner code** to get owner perks (infinite coins, every Locker item, level ∞, hidden from the leaderboard) on their own account on that device. **Turn off my perks** removes them.
 - Ideas or bugs? Email fourkeysgames@gmail.com.
 
 ## 🗂️ How the code is organised
 
 - `index.html`: the home page (games, leaderboard, sign in, forgot password)
 - `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number, Stack Tower)
-- `pages/`: the Locker (`shop.html`), the Profile page (`profile.html`) and the owner page (`owner.html`)
+- `pages/`: the Locker (`shop.html`) and the Profile page (`profile.html`)
 - `js/`: all the JavaScript
   - `cloud.js` and `cloud-config.js`: online accounts (Firebase) so players can sign in on any device
   - `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
@@ -243,7 +243,7 @@ During a game:
   - `progress-ui.js`: draws the Today card and the Profile page
   - `cosmetics3d.js` and `chars2d.js`: every piece of gear in 3D and in 2D
 - `sfx.js`: all the sound effects, made in code with the Web Audio API
-  - one file per game (`blaster.js`, `sumo.js`, …) plus `index.js`, `shop.js` and `owner.js`
+  - one file per game (`blaster.js`, `sumo.js`, …) plus `index.js` and `shop.js`
 - `css/`: all the styling
 - `thumbs/`: the game thumbnails on the home page
 - `app/`: the app icon, `FourKeys.mobileconfig` (the iPhone / iPad app install) and `manifest.json` (Add to Home Screen on Android and computers)

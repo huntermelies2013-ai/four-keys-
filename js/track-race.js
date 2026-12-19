@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,makeTree,canvasTex,rand} from "./engine3d.js?v=32";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,makeTree,canvasTex,rand} from "./engine3d.js?v=33";
 const LEN=150,LANES=[-4.5,-1.5,1.5,4.5],HURDLES=[22,44,66,88,110,132],VMAX=10.5,GRAV=24,JV=7.4;
 const MAPS=[
   {name:"Stadium",sky:[0x0e1640,0x3a4a9a,0x1a1840],stars:.8,moon:0xfff1cf,sun:0xfff0dc,sunI:2.3,hemiI:.7,track:"#c2452f",lines:"#f4f0e8",ground:0x2f7a3a,kind:"stadium"},
