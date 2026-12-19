@@ -1,8 +1,8 @@
 [Four Keys Games](https://huntermelies2013-ai.github.io/four-keys-/)
 Free browser games made for W, A, S, D.
 
-▶️ [PLAY NOW — latest version (v33)](https://huntermelies2013-ai.github.io/four-keys-/?v=33)
-Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=33
+▶️ [PLAY NOW — latest version (v34)](https://huntermelies2013-ai.github.io/four-keys-/?v=34)
+Latest: https://huntermelies2013-ai.github.io/four-keys-/?v=34
 
 🧥 Locker (spend your coins on gear): https://huntermelies2013-ai.github.io/four-keys-/pages/shop.html
 
@@ -17,6 +17,7 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Version | Link | What's new |
 |---|---|---|
+| v34 | https://huntermelies2013-ai.github.io/four-keys-/?v=34 | 🏎️ New game: Kart Racer (3D, drift boosts, item boxes, 3 tracks, Grand Prix and Time Trial). 🐦 New mini game: Sky Hopper. 🗺️ 2 new maps each for Blaster Arena (Lava Forge, Sky Station), Sumo Smash (Jungle Temple with a rolling boulder, Candy Clouds) and Basketball (Beach Court, Snow Park). 🏆 One shared leaderboard for everyone, with Coins, Ranked and Clans tabs. 🥇 Ranked mode for online matches (Bronze to Diamond). 👥 Friends list with online status, Join room and invites. 🛡️ Clans with tags. 🎉 Weekend events that switch on by themselves. 🎬 Replay highlights after every 3D match |
 | v33 | https://huntermelies2013-ai.github.io/four-keys-/?v=33 | Cleaned up this description |
 | v32 | https://huntermelies2013-ai.github.io/four-keys-/?v=32 | ☁️ Online accounts are switched on: sign in on any device with your email and password, and your coins, level, Locker and season pass come with you |
 | v31 | https://huntermelies2013-ai.github.io/four-keys-/?v=31 | ☁️ Sign in on any device: accounts can now be saved online (Firebase), so your coins, level, Locker and season pass follow you. On a new device, sign in with your email and password. Forgot password sends a reset link. Switches on once the Firebase settings are added |
@@ -69,14 +70,16 @@ On Android, open the site in Chrome, tap ⋮ and then **Add to Home screen**. On
 
 | Game | Type | Players | Description |
 |---|---|---|---|
-| 🔫 Blaster Arena | Featured | 1–4 + bots | Top-down shooter with five modes, kill streaks, pickups and four big arenas |
-| 🤼 Sumo Smash | Featured | 1–4 + bots | Shove, grab and throw everyone off a huge floating platform. Four modes, power-ups, bumpers and four maps |
+| 🔫 Blaster Arena | Featured | 1–4 + bots | Top-down shooter with five modes, kill streaks, pickups and six big arenas |
+| 🤼 Sumo Smash | Featured | 1–4 + bots | Shove, grab and throw everyone off a huge floating platform. Four modes, power-ups, bumpers and six maps |
 | 🏀 Basketball Dunk | Featured | 1–4 + bots | Street ball in 2D or full 3D: 2 on 2, 1 on 1, a 3-Point Contest, a Dunk Contest and a Tournament |
+| 🏎️ Kart Racer | Featured | 1–4 + bots | 3D kart racing with drift boosts, item boxes and 3 tracks: Grand Prix or Time Trial |
 | 🏃 Track Race | More games | 1–4 + bots | A 150 m hurdle sprint: tap left and right as fast as you can |
 | ☁️ Sky Runner | More games | Solo | Endless runner on a path floating in the sky |
 | 🪙 Coin Rush | Mini game | 1–4 + bots | Grab the most coins in 60 seconds |
 | 🐍 Snake | Mini game | Solo | Eat, grow, and never cross your own tail |
 | 🧱 Stack Tower | Mini game | Solo | Drop sliding blocks to build the tallest tower you can |
+| 🐦 Sky Hopper | Mini game | Solo | Flap through the gaps between sky pillars and grab golden rings |
 | 🔢 Guess the Number | Mini game | Solo | Find the number from 1 to 100 in as few guesses as you can |
 
 ## 🔫 Blaster Arena
@@ -101,7 +104,7 @@ You have 100 health, and shields soak up damage first. Green crosses heal 45, bl
 | Railgun | 5 | Huge damage that goes through everyone in a line |
 | Rockets | 4 | Splash damage that knocks people back |
 
-**Maps:** Neon Grid (a glowing rooftop above a city at night), Forest (a clearing with dirt paths, fireflies and a river), Ruins (a desert temple at sunset) and Frost Base (a snowy outpost with a spinning radar dish). Every arena is 48 × 48 m and the same on every side, so no spawn has an advantage.
+**Maps:** Neon Grid (a glowing rooftop above a city at night), Forest (a clearing with dirt paths, fireflies and a river), Ruins (a desert temple at sunset) and Frost Base (a snowy outpost with a spinning radar dish). Lava Forge (a stone platform in a volcano, with glowing cracks, lava vents and a sea of lava) and Sky Station (a metal deck on a space station above a ringed planet). Every arena is 48 × 48 m and the same on every side, so no spawn has an advantage.
 
 ## 🤼 Sumo Smash
 
@@ -128,6 +131,8 @@ You have 100 health, and shields soak up damage first. Green crosses heal 45, bl
 | Lava Ring | A hole in the middle, and fireballs that land in the red circles |
 | Disco Spin | The floor turns and carries you around, and switches direction every 20 seconds |
 
+**Sumo maps:** Sky Island (wind gusts), Ice Rink (slippery), Lava Ring (fireballs), Disco Spin (the floor turns), Jungle Temple (a giant boulder rolls across the floor; a yellow line warns you where) and Candy Clouds (a little slippery, with wind gusts).
+
 ## 🏀 Basketball Dunk
 
 | Mode | Description |
@@ -140,6 +145,18 @@ You have 100 health, and shields soak up damage first. Green crosses heal 45, bl
 
 Shots from beyond the 3-point line are worth 3, everything else 2. Jump shots are most accurate at the top of your jump. Score 3 baskets in a row and you're **on fire**: your shots get way more accurate and dunks are worth 3, until the other team scores. Turbo makes you faster but drains stamina. Press V anytime to switch between 2D and 3D. If it's tied when time runs out, the next basket wins.
 
+**Courts:** Playground, School Gym, Rooftop, Beach Court and Snow Park.
+
+## 🏎️ Kart Racer
+
+Race 3 laps. Your kart drives forward by itself, so you just steer: **A / D** (or ← →) to turn, **S** to brake, **hold Shift or E** while turning to drift, and **Space** to use your item.
+
+- **Drift boosts:** hold the drift through a corner. Blue sparks = small boost when you let go, orange sparks = big boost.
+- **Item boxes:** rainbow ? boxes give you one item. Racers in the back get better ones. 🚀 Boost, 🐚 Shell (flies down the track and spins out the first racer it hits), 🍌 Banana (drop it behind you), 🛡️ Shield (blocks one hit), ⚡ Lightning (spins out everyone ahead of you).
+- **Modes:** Grand Prix (4 racers, bots fill empty spots) and Time Trial (just you, no items; your best time on each track is saved).
+- **Tracks:** Sunny Speedway, Desert Canyon and Neon City. Driving on the grass or sand slows you down a lot.
+- Prizes: 1st 30 coins, 2nd 15, 3rd 8, 4th 3.
+
 ## 🏃 Track Race, ☁️ Sky Runner and the mini games
 
 - **Track Race:** everyone races 150 m in their own lane over 6 hurdles. Tap A, D, A, D (or ← →) to run; pressing the same key twice doesn't count. Jump just before a hurdle, or you stumble. Prizes: 1st 25 coins, 2nd 12, 3rd 6, 4th 2. Maps: Stadium, Park and Beach.
@@ -147,6 +164,7 @@ Shots from beyond the 3-point line are worth 3, everything else 2. Jump shots ar
 - **Coin Rush:** grab coins for 60 seconds. Golden coins are worth 5, and bumping into rivals knocks their coins loose so you can steal them. Maps: Plaza, Garden and Neon City.
 - **Snake:** each apple is 1 coin when the game ends, up to 30 per game. Swiping works on phones.
 - **Stack Tower:** blocks slide in from the side; press Space, W, click or tap to drop one. Anything hanging over the edge gets sliced off, so the tower gets thinner unless you time it right. 3 perfect drops in a row makes the block grow back a little. You earn 1 coin for every 2 blocks, up to 30.
+- **Sky Hopper:** press Space, W, click or tap to flap. Fly through the gap between each pair of pillars; golden rings are a bonus. Touch a pillar or the sea and it's over. You earn about 1 coin per gate plus 1 per ring, up to 40.
 - **Guess the Number:** a win pays 20 coins for a 1-guess win, 2 less for each extra guess, and at least 2.
 
 ## 🎁 Daily rewards, challenges, achievements & season pass
@@ -175,7 +193,20 @@ Bots follow your level:
 | 51–100 | Hard |
 | 101+ | You pick: Easy, Normal, Hard or Extreme |
 
-The leaderboard on the home page shows the top 10 players on that device.
+## 🏆 Leaderboards, ranked, friends & clans
+
+- **Leaderboard:** the home page shows the top players everywhere, with three tabs: **Coins**, **Ranked** and **Clans**. (Without internet it falls back to the players on your device.)
+- **Ranked:** every online match against at least one other real player counts. Win to earn rank points (RP), finish in the top half for a few, and lose a few if you finish lower. Ranks go 🥉 Bronze, 🥈 Silver (200 RP), 🥇 Gold (500), 💠 Platinum (900) and 💎 Diamond (1400). Your rank shows on your Profile page and on the Ranked leaderboard.
+- **Friends:** on your Profile page, add friends by their player name. You can see who's online and what they're playing, and tap **Join room** to hop into their room. From any game's room screen, tap **👥 Invite friends** to send an invite; they get a pop-up with a Join button on whatever page they're on.
+- **Clans:** on your Profile page, make a clan with a 2 to 4 letter tag, or join one with its tag (up to 20 players). Your tag shows next to your name in games, like **[ABC] Hunter**, and the Clans leaderboard adds up everyone's coins.
+
+## 🎉 Weekend events
+
+Every Friday, Saturday and Sunday a different event switches on by itself, rotating every week: 💰 **Double Coins**, 🪐 **Low Gravity** (floaty jumps), ⚡ **Turbo** (everyone runs 30% faster in the 3D games) and 🦖 **Giants** (every character is super-sized). The home page shows what's on now, or what's coming next weekend. In online rooms, the host's event is the one that counts.
+
+## 🎬 Replay highlights
+
+The 3D games keep the last few seconds of every match and save your best moment (a knockout, a basket, an overtake, a coin grab). On the results screen, tap **▶ Watch your highlight** to replay it. Tap or press any key to skip.
 
 ## 🧥 Locker
 
@@ -219,24 +250,24 @@ Every 3D game's menu has:
 During a game:
 
 - **🔊 Sound on/off:** the button next to your coins (top right). Every sound is made in code, so nothing extra has to download, and your choice is remembered.
-- **Minimap** (Blaster Arena and Sumo Smash): top right. It shows the arena, cover, pickups, flags, zombies, bumpers, the hill zone and every player, with an arrow for you.
+- **Minimap** (Blaster Arena, Sumo Smash and Kart Racer): top right. It shows the arena, cover, pickups, flags, zombies, bumpers, the hill zone and every player, with an arrow for you.
 
 ## Notes
 
-- Accounts, coins, levels and Locker items are saved in the browser on your device. Signing in on another device starts a new account there.
 - There are no 24/7 servers: each room is hosted by the player who made it, so the server list shows rooms whose hosts are online right now.
 - Online rooms connect players directly to each other. On some strict networks, like certain school or cellular networks, two players may not be able to connect. You can still play against bots.
-- Online accounts use Firebase (free). The settings go in `js/cloud-config.js`, and the Firestore security rules are in `tools/firestore.rules`. Saved online: each player's coins, XP, Locker, season pass and progress. The leaderboard, bans and high scores are still per device.
+- Online accounts use Firebase (free). The settings go in `js/cloud-config.js`, and the Firestore security rules are in `tools/firestore.rules`. Saved online: each player's coins, XP, Locker, season pass, rank, friends and clan, plus the shared leaderboard, online status for friends, room invites and clans. Bans and high scores are still per device.
 - Password reset codes (without online accounts) come from EmailJS. The three EmailJS values are set in `FK.EMAIL` in `shared.js`.
 - Ideas or bugs? Email fourkeysgames@gmail.com.
 
 ## 🗂️ How the code is organised
 
 - `index.html`: the home page (games, leaderboard, sign in, forgot password)
-- `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number, Stack Tower)
+- `games/`: one page per game (Blaster Arena, Sumo Smash, Basketball Dunk, Kart Racer, Track Race, Sky Runner, Coin Rush, Snake, Guess the Number, Stack Tower, Sky Hopper)
 - `pages/`: the Locker (`shop.html`) and the Profile page (`profile.html`)
 - `js/`: all the JavaScript
-  - `cloud.js` and `cloud-config.js`: online accounts (Firebase) so players can sign in on any device
+  - `cloud.js` and `cloud-config.js`: online accounts (Firebase) so players can sign in on any device, plus the shared leaderboard, friends, invites and clans
+  - `social.js`: the Ranked, Friends and Clan sections of the Profile page
   - `engine3d.js`: the shared 3D game engine (three.js): menus, bots, online rooms (PeerJS), graphics settings, glow effects, particles and the HUD
   - `shared.js`: accounts, coins, levels, the Locker item list, the leaderboard and password resets, used by every page
   - `progress.js`: daily rewards, daily challenges, achievements and the season pass (every game reports its results here)

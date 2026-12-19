@@ -4,8 +4,8 @@
 // and empty spots are played by bots.
 import * as THREE from "three";
 import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {SFX} from "./sfx.js?v=33";
-import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=33";
+import {SFX} from "./sfx.js?v=34";
+import {addCosmetics,animateCosmetics} from "./cosmetics3d.js?v=34";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
 import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
@@ -27,6 +27,8 @@ const BOT_NAMES=["Bot Nova","Bot Rex","Bot Pixel","Bot Echo"];
 const CODE_CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const PEER_OPTS=window.FK_PEER_OPTS||{};
 const hasFK=()=>typeof FK!=="undefined";
+// the weekend event for the match being played (set from the match state, so online players all get the host's)
+let EVT=null;
 const hex=c=>"#"+new THREE.Color(c).getHexString();
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const ord=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
@@ -94,7 +96,8 @@ export function norm(x,z){const m=Math.hypot(x,z);return m>1e-6?[x/m,z/m]:[0,0]}
 export function steer(e,inp,dt,o){
   const k=e.dash>0?0:(e.stun>0?1.2:(o.control||13));
   const a=Math.min(1,k*dt);
-  e.vx+=(inp.x*o.speed-e.vx)*a;e.vz+=(inp.z*o.speed-e.vz)*a;
+  const sp=o.speed*(EVT==="turbo"?1.3:1);
+  e.vx+=(inp.x*sp-e.vx)*a;e.vz+=(inp.z*sp-e.vz)*a;
   e.x+=e.vx*dt;e.z+=e.vz*dt;
   if(Math.abs(inp.x)+Math.abs(inp.z)>.1)e.ry=Math.atan2(inp.x,inp.z);
   if(e.stun>0)e.stun-=dt;if(e.dash>0)e.dash-=dt;if(e.cd>0)e.cd-=dt;
@@ -165,7 +168,8 @@ export function makeCharacter(slotColor,name,cos){
   const a1=new THREE.Mesh(armG,mat);a1.position.set(-.69,1.0,0);a1.castShadow=true;const a2=a1.clone();a2.position.x=.69;
   inner.add(body,visor,e1,e2,f1,f2,a1,a2);g.add(inner);
   const extra=addCosmetics(inner,cos,{feet:[f1,f2],arms:[a1,a2]});
-  const label=makeLabel(name,slotColor);label.position.y=2.95;g.add(label);
+  if(EVT==="giants")inner.scale.setScalar(1.45);
+  const label=makeLabel(name,slotColor);label.position.y=EVT==="giants"?3.9:2.95;g.add(label);
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.62,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.02;g.add(shadow);
   const ring=new THREE.Mesh(new THREE.RingGeometry(.66,.78,32),new THREE.MeshBasicMaterial({color:slotColor,transparent:true,opacity:.9,depthWrite:false}));
@@ -414,7 +418,7 @@ export function startGame(G){
     const m=G.minimap(session.state,session.me);if(!m)return;
     const S=mini.clientWidth||150,dpr=Math.min(2,devicePixelRatio||1);if(mini.width!==S*dpr){mini.width=mini.height=S*dpr}
     const g=mini.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,S);
-    const pad=8,sc=(S/2-pad)/m.size,X=x=>S/2+x*sc,Y=z=>S/2+z*sc;
+    const pad=8,sc=(S/2-pad)/m.size,cx=m.center?m.center.x:0,cz=m.center?m.center.z:0,X=x=>S/2+(x-cx)*sc,Y=z=>S/2+(z-cz)*sc;
     g.fillStyle="rgba(15,18,23,.72)";g.strokeStyle="rgba(235,231,222,.25)";g.lineWidth=1.5;
     g.beginPath();if(m.round)g.arc(S/2,S/2,S/2-2,0,7);else g.roundRect(2,2,S-4,S-4,10);g.fill();g.stroke();
     if(m.area){g.fillStyle=m.area.fill||"rgba(235,231,222,.08)";g.strokeStyle=m.area.stroke||"rgba(235,231,222,.35)";g.beginPath();if(m.area.r!=null)g.arc(S/2,S/2,m.area.r*sc,0,7);else g.rect(X(-m.size),Y(-m.size),m.size*2*sc,m.size*2*sc);g.fill();g.stroke();
@@ -426,7 +430,7 @@ export function startGame(G){
     g.globalAlpha=1;
   }
 
-  const myName=()=>((hasFK()&&FK.name())||"Player").slice(0,20);
+  const myName=()=>(hasFK()&&FK.name()?(FK.displayName?FK.displayName():FK.name()):"Player").slice(0,26);
   const myCos=()=>hasFK()?FK.equipped():{};
   const myDiff=()=>hasFK()?FK.botDiff():"easy";
   const updCoins=()=>{const n=hasFK()&&FK.name();coinsTag.textContent=n?"Lv "+FK.levelLabel()+"   "+FK.coinsLabel()+" coins":"Not signed in"};
@@ -435,7 +439,7 @@ export function startGame(G){
   const modeKey="fk-mode-"+G.id;
   let modeIdx=G.modes?Math.min(G.modes.length-1,Math.max(0,+(localStorage.getItem(modeKey)||0)||0)):0;
   const maxP=()=>(G.modes&&G.modes[modeIdx].players)||G.maxPlayers;
-  let net=null,session=null,errMsg="",preview=null;
+  let net=null,session=null,errMsg="",preview=null,hl=null,replay=null;
   const btn=(t,c,f)=>{const b=el("button",c,t);b.onclick=f;return b};
   const dot=i=>{const d=el("span","dot");d.style.background=hex(COLORS[i]);return d};
   function show(build){panel.replaceChildren();panel.classList.remove("hidden");build(panel)}
@@ -458,7 +462,7 @@ export function startGame(G){
     if(ctx.has3D){ctx.match=new THREE.Group();scene.add(ctx.match);ctx.applyMap(G.maps[st.map]||G.maps[0])}
     return G.createView(ctx,players,me,st);
   }
-  function makeState(players,map,diff){const st=G.init(players,map,modeIdx);st.map=map;st.mode=modeIdx;st.diff=G.diffFor?G.diffFor(st,diff):diff;return st}
+  function makeState(players,map,diff){const e=hasFK()&&FK.event?FK.event():null;EVT=e?e.id:null;const st=G.init(players,map,modeIdx);st.ev=EVT;st.map=map;st.mode=modeIdx;st.diff=G.diffFor?G.diffFor(st,diff):diff;return st}
   function showPreview(){
     const players=Array.from({length:maxP()},(_,i)=>({name:i===0?myName():BOT_NAMES[i],human:i===0,cos:i===0?myCos():botCos(myDiff(),i)}));
     const st=makeState(players,mapIdx,myDiff());ctx.client=false;
@@ -510,6 +514,7 @@ export function startGame(G){
     if(!session&&!preview)showPreview();
     show(p=>{
       p.append(el("h1",null,G.title),el("p",null,G.howTo),el("p","keys",G.controls));
+      {const e=hasFK()&&FK.event?FK.event():null;if(e)p.append(el("p","evline",e.icon+" Weekend event: "+e.name+". "+e.desc))}
       if(G.keyGuide||G.rules){
         const how=el("details","how");how.open=!!G.openHow;how.append(el("summary",null,"How to play"));
         if(G.keyGuide){const kg=el("div","kguide");G.keyGuide.forEach(([ks,label])=>{const row=el("div","krow"),caps=el("span","caps");ks.forEach((k,i)=>{if(k==="/")caps.append(el("span","or","or"));else if(k==="then")caps.append(el("span","or","then"));else caps.append(el("kbd",null,k))});row.append(caps,el("span",null,label));kg.append(row)});how.append(el("p","sub2","With a keyboard"),kg)}
@@ -555,12 +560,21 @@ export function startGame(G){
         if(net.map!=null&&G.maps[net.map])p.append(el("p","muted",(G.modes&&net.mode!=null&&G.modes[net.mode]?"Mode: "+G.modes[net.mode].name+". ":"")+"Map: "+G.maps[net.map].name+(G.hasBots&&net.diff?". Bots: "+DIFF_NAME[net.diff]+" (the host's level sets this).":"")));
         p.append(el("p",null,"Waiting for the host to start the game."));
       }
+      if(window.FKCloud&&FKCloud.on&&FKCloud.isLinked&&FKCloud.isLinked()){
+        const box=el("div","invite");const ib=btn("👥 Invite friends","",async()=>{
+          box.replaceChildren(el("p","muted","Looking for friends who are online…"));
+          let list=[];try{list=await FKCloud.onlineFriends()}catch(e){}
+          box.replaceChildren();if(!list.length){box.append(el("p","muted","None of your friends are online right now. Add friends on your Profile page."));return}
+          list.forEach(f=>{const r=el("div","frow");const b=btn("Invite","",async()=>{b.disabled=true;b.textContent=await FKCloud.invite(f.uid,{game:G.id,title:G.title,code:net.code,page:location.pathname})?"Invited ✓":"Couldn't send"});r.append(el("span",null,f.name+(f.title?" · in "+f.title:"")),b);box.append(r)});
+        });box.append(ib);p.append(box);
+      }
       viewPicker(p,roomView);gfxPicker(p,roomView);
       const row=el("div","btns");if(net.role==="host")row.append(btn("Start game","solid",hostStart));
       row.append(btn("Leave room","",leave));p.append(row,el("p","err",errMsg));errMsg="";
     });
   }
   function endSession(){
+    if(replay)endReplay();hl=null;
     session=null;preview=null;clearMatch();
     board.classList.add("hidden");timer.classList.add("hidden");banner.classList.add("hidden");keyHint.classList.add("hidden");feedEl.classList.add("hidden");statusEl.classList.add("hidden");ui.classList.remove("playing");
   }
@@ -570,7 +584,7 @@ export function startGame(G){
     endSession();menu();
   }
   function beginMatch(players,me,st,role){
-    preview=null;ctx.client=role==="client";
+    preview=null;ctx.client=role==="client";EVT=st.ev||null;hl={buf:[],t:0,best:null,last:null,pend:null};
     const view=newMatchView(players,me,st);
     session={players,me,state:st,role,view,acc:0,sendT:0,hudT:0,done:false,bots:{}};
     panel.classList.add("hidden");ui.classList.add("playing");board.classList.remove("hidden");timer.classList.remove("hidden");
@@ -596,8 +610,12 @@ export function startGame(G){
     const lv=hasFK()?FK.addXP(xp):null;
     let awards=[];
     if(hasFK()&&FK.name()&&FK.track){try{const ev=Object.assign({win:rank===0?1:0},G.stats?G.stats(s.state,s.me,rank):{});ev.xp=xp;awards=FK.track(G.id,ev)}catch(e){console.warn(e)}}
+    // ranked: online matches with at least 2 real players
+    const humans=s.players.filter(pl=>pl.human).length;let rk=null;
+    if(s.role!=="solo"&&humans>=2&&hasFK()&&FK.rankResult){try{rk=FK.rankResult(rank,humans)}catch(e){console.warn(e)}}
+    if(hl&&hl.pend)finishHighlight();
     updCoins();
-    show(p=>{
+    show(s.resultsBuild=p=>{
       p.append(el("h1",null,sum?sum.title:(rank===0?"You win!":"You placed "+ord(rank+1))));
       if(sum)sum.lines.forEach(l=>p.append(el("p",null,l)));
       if(!sum||sum.list){
@@ -607,6 +625,7 @@ export function startGame(G){
       }
       p.append(el("p","earn",earned+(lv?"   +"+lv.gained+" XP":"")));
       if(awards.length){const ul=el("ul","awards");awards.forEach(a=>{const li=el("li",a.kind);li.append(el("span",null,a.text));if(a.coins)li.append(el("span","val","+"+a.coins+" coins"));ul.append(li)});p.append(ul)}
+      if(rk){const line=el("p","rankline");line.append(el("span","rkb",rk.after.icon+" "+rk.after.name),document.createTextNode(" Ranked "+(rk.delta>0?"+":"")+rk.delta+" RP ("+rk.rp+" RP)"));line.style.setProperty("--rk",rk.after.col);p.append(line);if(rk.up)p.append(el("p","lvlup","Rank up! You're now "+rk.after.name+"."))}
       if(G.after){const extra=G.after(s.state,s.me,rank);if(extra)p.append(el("p","muted",extra))}
       if(lv&&lv.after>lv.before){
         p.append(el("p","lvlup","Level up! You're now level "+lv.after+"."));
@@ -615,12 +634,37 @@ export function startGame(G){
         else if(d0!==d1&&G.hasBots)p.append(el("p","muted","Bots will now play on "+DIFF_NAME[d1]+"."));
       }
       const row=el("div","btns");
+      if(hl&&hl.best)p.append(btn("▶ Watch your highlight","hlbtn",playHighlight));
       if(s.role==="solo")row.append(btn((G.againLabel&&G.againLabel(s.state,s.me,rank))||"Play again","solid",startSolo),btn("Menu","",()=>{endSession();menu()}));
       else if(s.role==="host")row.append(btn("Play again","solid",hostStart),btn("Back to room","",()=>{endSession();cleanLobby();sendLobby();roomView()}));
       else{p.append(el("p","muted","Waiting for the host to start another round."));row.append(btn("Leave room","",leave))}
       p.append(row);
     });
   }
+  /* ---------- replay highlights: keeps the last few seconds of the match and saves your best moment ---------- */
+  const snap=st=>{try{return structuredClone(st)}catch(e){return JSON.parse(JSON.stringify(st))}};
+  function recordHighlight(s,dt){
+    if(!G.highlight||!hl)return;
+    hl.t+=dt;if(hl.t<.05)return;hl.t=0;
+    hl.buf.push(snap(s.state));if(hl.buf.length>150)hl.buf.shift();
+    let v=0;try{v=+G.highlight(s.state,s.me)||0}catch(e){}
+    if(hl.last!=null&&v>hl.last){const gain=v-hl.last;if(!hl.pend||gain>=hl.pend.gain)hl.pend={gain,need:30}}
+    hl.last=v;
+    if(hl.pend&&--hl.pend.need<=0)finishHighlight();
+  }
+  function finishHighlight(){const P=hl.pend;hl.pend=null;if(!P||hl.buf.length<10)return;if(!hl.best||P.gain>=hl.best.gain)hl.best={gain:P.gain,frames:hl.buf.slice(-140)}}
+  function playHighlight(){
+    if(!session||!hl||!hl.best)return;
+    replay={frames:hl.best.frames,t0:performance.now()};panel.classList.add("hidden");
+    banner.textContent="▶ HIGHLIGHT · tap or press any key to skip";banner.classList.remove("hidden");banner.classList.add("replay");
+    const stop=()=>endReplay();setTimeout(()=>{addEventListener("keydown",stop,{once:true});root.addEventListener("pointerdown",stop,{once:true})},300);replay.stop=stop;
+  }
+  function endReplay(){
+    if(!replay)return;const r=replay;replay=null;removeEventListener("keydown",r.stop);root.removeEventListener("pointerdown",r.stop);
+    banner.classList.add("hidden");banner.classList.remove("replay");
+    if(session&&session.resultsBuild)show(session.resultsBuild);
+  }
+
   function drawHud(){
     const s=session,h=G.hud(s.state,s.me,s.players);
     board.replaceChildren(...h.rows.map(r=>{
@@ -680,7 +724,7 @@ export function startGame(G){
       if(session){conn.send({t:"busy"});return}
       cleanLobby();
       if(net.lobby.length>=maxP()){conn.send({t:"full"});return}
-      net.lobby.push({name:String(m.name||"Player").slice(0,20),conn,cos:cleanCos(m.cos)});sendLobby();roomView();
+      net.lobby.push({name:String(m.name||"Player").slice(0,26),conn,cos:cleanCos(m.cos)});sendLobby();roomView();
     }else if(m.t==="i"&&m.in){
       const i=net.slotConn.get(conn),c=v=>Math.max(-1,Math.min(1,+v||0));
       if(i!=null)net.inputs[i]={x:c(m.in.x),z:c(m.in.z),act:!!m.in.act,act2:!!m.in.act2,tp:Math.max(0,+m.in.tp||0),jp:Math.max(0,+m.in.jp||0)};
@@ -819,7 +863,7 @@ export function startGame(G){
   addEventListener("pagehide",()=>{stopRegistry();stopBrowse();if(net&&net.peer)net.peer.destroy()});
 
   /* ----- main loop ----- */
-  let last=performance.now(),idle=0;
+  let last=performance.now(),idle=0,presT=0;
   function frame(now){
     requestAnimationFrame(frame);
     const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -839,19 +883,24 @@ export function startGame(G){
         if(s.role==="host")broadcast({t:"s",st:s.state});
         else if(s.role==="client"&&net&&net.conn&&net.conn.open)net.conn.send({t:"i",in:readInput()});
       }
-      if(G.introBeeps){const t=s.state.t,pt=s.prevT??t;for(const k of [1,2,3])if(pt<k&&t>=k)ctx.sfx(k<3?"beep":"go");s.prevT=t}
-      G.render(ctx,s.state,dt,s.view,s.me);
+      let rs=s.state;
+      if(replay){const i=Math.max(0,Math.floor((now-replay.t0)/50));if(i>=replay.frames.length){rs=replay.frames[replay.frames.length-1];endReplay()}else rs=replay.frames[i]}
+      else{
+        if(G.introBeeps){const t=s.state.t,pt=s.prevT??t;for(const k of [1,2,3])if(pt<k&&t>=k)ctx.sfx(k<3?"beep":"go");s.prevT=t}
+        if(!s.done)recordHighlight(s,dt);
+      }
+      G.render(ctx,rs,dt,s.view,s.me);
       if(ctx.has3D&&!is2D()){
-        if(G.camera)G.camera(ctx,s.state,s.me,dt);
+        if(G.camera)G.camera(ctx,rs,s.me,dt);
         else{
-          const f=G.focus(s.state,s.me),k=1-Math.exp(-4.5*dt),o=G.camOffset||{y:15,z:12};
+          const f=G.focus(rs,s.me),k=1-Math.exp(-4.5*dt),o=G.camOffset||{y:15,z:12};
           ctx.look.x+=(f.x-ctx.look.x)*k;ctx.look.y+=((f.y||0)-ctx.look.y)*k;ctx.look.z+=(f.z-ctx.look.z)*k;
           camera.position.set(ctx.look.x,ctx.look.y+o.y,ctx.look.z+o.z);camera.lookAt(ctx.look.x,ctx.look.y+.6,ctx.look.z);
         }
         if(ctx.shakeAmt>0){const a=ctx.shakeAmt;camera.position.x+=(Math.random()-.5)*a;camera.position.y+=(Math.random()-.5)*a*.6;camera.position.z+=(Math.random()-.5)*a;ctx.shakeAmt=Math.max(0,a-dt*a*6-dt*.4)}
         updatePops(dt);drawMinimap();
       }
-      s.hudT-=dt;if(s.hudT<=0){s.hudT=.1;drawHud()}
+      s.hudT-=dt;if(s.hudT<=0&&!replay){s.hudT=.1;drawHud()}
       if(s.state.over&&!s.done)showResults();
     }else if(preview){
       if(ctx.has3D&&!is2D()){
@@ -861,6 +910,7 @@ export function startGame(G){
       G.render(ctx,preview.st,dt,preview.view,0);
     }
     for(const f of ctx.tick)f(dt,now);
+    presT-=dt;if(presT<=0){presT=1;const old=JSON.stringify(window.FKPresence||{});window.FKPresence={game:G.id,title:G.title,page:location.pathname,code:net&&net.code||null,host:!!(net&&net.role==="host"),open:!!(net&&net.role==="host"&&!(session&&!session.done)&&net.lobby.length<maxP()),playing:!!(session&&!session.done)};if(JSON.stringify(window.FKPresence)!==old)dispatchEvent(new Event("fk-presence"))}
     if(ctx.has3D&&!is2D()){
       ctx.env.sun.position.set(ctx.look.x+12,ctx.look.y+26,ctx.look.z+10);ctx.env.sun.target.position.copy(ctx.look);
       for(const f of ctx.onFrame)f(dt,now);
@@ -870,4 +920,6 @@ export function startGame(G){
     }
   }
   updCoins();menu();requestAnimationFrame(frame);
+  // links from a friend's invite or the friends list: games/x.html?room=CODE
+  {const q=new URLSearchParams(location.search).get("room");if(q&&/^[A-Z0-9]{4}$/i.test(q)&&G.online)setTimeout(()=>joinRoom(q.toUpperCase()),300)}
 }

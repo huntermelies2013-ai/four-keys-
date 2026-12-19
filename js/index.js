@@ -70,10 +70,46 @@ function refresh(){
   const sb=load("snake-best");
   document.getElementById("snakebest").textContent=sb?"Best: "+sb:"";
   const stb=load("stack-best");document.getElementById("stackbest").textContent=stb?"Best: "+stb:"";
-  const lb=document.getElementById("lb"), rows=FK.board();
-  lb.replaceChildren();
-  if(!rows.length){const li=document.createElement("li");li.className="empty";li.textContent="No players yet. Sign in and win a game to get on the board.";lb.appendChild(li)}
-  rows.forEach(([name,c,l],i)=>{const li=document.createElement("li");const mk=(cls,t)=>{const e=document.createElement("span");e.className=cls;e.textContent=t;return e};li.append(mk("rk",String(i+1).padStart(2,"0")),mk("nm",name),mk("lv","Lv "+l),mk("cn",c+" coins"));lb.appendChild(li)});
+  const hb=load("hopper-best");const hbe=document.getElementById("hopperbest");if(hbe)hbe.textContent=hb?"Best: "+hb+" gates":"";
+  renderBoard();renderEvent();
+}
+
+/* ---------- leaderboard: everyone online (coins, ranked, clans), or this device when offline ---------- */
+var lbKind="coins",lbSeq=0;
+function waitCloud(){return new Promise(r=>{const t=()=>window.FKCloud?r(window.FKCloud):setTimeout(t,50);t()})}
+document.querySelectorAll(".lbtabs button").forEach(b=>b.onclick=()=>{lbKind=b.dataset.k;document.querySelectorAll(".lbtabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});renderBoard()});
+async function renderBoard(){
+  const seq=++lbSeq,lb=document.getElementById("lb"),sub=document.getElementById("lbsub");
+  const mk=(cls,t)=>{const e=document.createElement("span");e.className=cls;e.textContent=t;return e};
+  const row=(...parts)=>{const li=document.createElement("li");li.append(...parts);lb.appendChild(li)};
+  const empty=t=>{const li=document.createElement("li");li.className="empty";li.textContent=t;lb.appendChild(li)};
+  let rows=null;
+  if(window.FK_FIREBASE){try{rows=await (await waitCloud()).board(lbKind)}catch(e){console.warn(e)}}
+  if(seq!==lbSeq)return;
+  lb.replaceChildren();lb.dataset.k=lbKind;
+  const tag=c=>c?"["+c+"] ":"";
+  if(rows){
+    sub.textContent=lbKind==="clans"?"Top clans, everyone's coins added up.":lbKind==="rp"?"Top ranked players everywhere. Win online matches to climb.":"Top players everywhere.";
+    if(!rows.length)empty(lbKind==="clans"?"No clans yet. Make one on your Profile page.":"No players yet. Sign in and win a game to get on the board.");
+    rows.forEach((r,i)=>{const rk=mk("rk",String(i+1).padStart(2,"0"));
+      if(lbKind==="clans")row(rk,mk("nm","["+r.tag+"]"),mk("lv",r.members+(r.members===1?" player":" players")),mk("cn",r.coins+" coins"));
+      else if(lbKind==="rp"){const ri=FK.rankInfo(r.rp||0);const b=mk("lv",ri.icon+" "+ri.name);b.style.color=ri.col;row(rk,mk("nm",tag(r.clan)+r.name),b,mk("cn",(r.rp||0)+" RP"))}
+      else row(rk,mk("nm",tag(r.clan)+r.name),mk("lv","Lv "+r.level),mk("cn",r.coins+" coins"));});
+    return;
+  }
+  sub.textContent="Top players on this device.";
+  if(lbKind!=="coins"){empty("Ranked and clan leaderboards need the internet. Check your connection and try again.");return}
+  const local=FK.board();
+  if(!local.length)empty("No players yet. Sign in and win a game to get on the board.");
+  local.forEach(([name,c,l],i)=>row(mk("rk",String(i+1).padStart(2,"0")),mk("nm",name),mk("lv","Lv "+l),mk("cn",c+" coins")));
+}
+function renderEvent(){
+  const bar=document.getElementById("eventbar");if(!bar)return;const e=FK.event(),nx=e?null:FK.nextEvent();
+  bar.hidden=false;bar.classList.toggle("on",!!e);
+  bar.replaceChildren();const b=document.createElement("b"),p=document.createElement("span");
+  if(e){b.textContent=e.icon+" Weekend event: "+e.name;p.textContent=e.desc+" On until Sunday night."}
+  else if(nx){b.textContent="Next weekend event: "+nx.icon+" "+nx.name;p.textContent="Starts Friday. "+nx.desc}
+  bar.append(b,p);
 }
 
 const pwInput=document.getElementById("pw"), authErr=document.getElementById("autherr");
@@ -104,6 +140,7 @@ async function auth(create){
     if(acc){ authErr.textContent="That name is taken on this device. Try signing in."; return; }
     if(!FK.emailOk(em)){ authErr.textContent="Enter your email. You'll need it to sign in on other devices and if you ever forget your password."; emailInput.focus(); return; }
     if(pw.length<6){ authErr.textContent="Use a password with at least 6 characters."; return; }
+    if(FK.isOwnerName(n)){const code=prompt("That name is saved for the site owner. Enter the owner password to make it.");if(code==null||!await FK.checkOwnerCode(code)){authErr.textContent="That name is saved for the site owner. Pick another one.";return}}
     if(CLOUD){const r=await (await cloud()).create(n,em,pw);if(r){authErr.textContent=r;return}}
     await saveLocal(n,em,pw);
     finishSignIn(n);

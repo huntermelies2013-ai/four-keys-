@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,makeTree,canvasTex,rand} from "./engine3d.js?v=33";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,animateCharacter,addClouds,makeTree,canvasTex,rand} from "./engine3d.js?v=34";
 const LEN=150,LANES=[-4.5,-1.5,1.5,4.5],HURDLES=[22,44,66,88,110,132],VMAX=10.5,GRAV=24,JV=7.4;
 const MAPS=[
   {name:"Stadium",sky:[0x0e1640,0x3a4a9a,0x1a1840],stars:.8,moon:0xfff1cf,sun:0xfff0dc,sunI:2.3,hemiI:.7,track:"#c2452f",lines:"#f4f0e8",ground:0x2f7a3a,kind:"stadium"},
@@ -25,10 +25,10 @@ startGame({
       if(s.t<3||e.fin){td=0;jd=0}
       if(e.stun>0){e.stun-=dt;td*=.3}
       e.heat+=td;e.heat-=e.heat*2.2*dt;
-      const target=e.fin?2:VMAX*Math.min(1,e.heat/4.6);
+      const target=e.fin?2:VMAX*(s.ev==="turbo"?1.3:1)*Math.min(1,e.heat/4.6);
       e.v+=(target-e.v)*Math.min(1,(target>e.v?2.6:1.6)*dt);
       if(jd>0&&e.y<=0){e.vy=JV}
-      e.vy-=GRAV*dt;e.y=Math.max(0,e.y+e.vy*dt);if(e.y<=0)e.vy=Math.max(0,e.vy);
+      e.vy-=GRAV*(s.ev==="lowgrav"?.5:1)*dt;e.y=Math.max(0,e.y+e.vy*dt);if(e.y<=0)e.vy=Math.max(0,e.vy);
       const prev=e.d;e.d+=e.v*dt;
       HURDLES.forEach((h,k)=>{if(!e.kn[k]&&prev<h&&e.d>=h&&e.y<.72){e.kn[k]=true;e.stun=.6;e.v*=.4;e.heat*=.4}});
       if(!e.fin&&e.d>=LEN){e.fin=Math.max(.01,s.t-3);if(!s.fin1)s.fin1=s.t}
@@ -68,6 +68,7 @@ startGame({
       tapHint:near?"Tap Jump!":coach?"Tap ◀ Left, then Right ▶, over and over!":null,
       banner:s.t<1?"On your marks":s.t<2?"Get set":s.t<3?"Ready…":s.t<4.2?"GO!":e.fin?"Finished! "+["1st","2nd","3rd","4th"][place-1]:e.stun>0?"Stumble!":""};
   },
+  highlight(s,me){const m=s.e[me];return s.e.filter((o,j)=>j!==me&&o.d<m.d).length},
   results(s){return s.e.map((e,i)=>i).sort((a,b)=>(s.e[a].fin&&s.e[b].fin)?s.e[a].fin-s.e[b].fin:s.e[a].fin?-1:s.e[b].fin?1:s.e[b].d-s.e[a].d)},
   resultText(s,i){const e=s.e[i];return e.fin?e.fin.toFixed(2)+" s":Math.floor(e.d)+" m"},
   reward(s,me,rank){return[25,12,6,2][rank]||0},

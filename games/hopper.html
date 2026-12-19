@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" type="image/png" href="../app/icon-32.png">
+<link rel="apple-touch-icon" href="../app/icon-180.png">
+<link rel="manifest" href="../app/manifest.json">
+<meta name="theme-color" content="#0f1217">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Four Keys">
+<title>Sky Hopper</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/game.css?v=34">
+<link rel="stylesheet" href="../css/hopper.css?v=34">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="bar"><a href="../index.html">Back to games</a><span class="coins" id="coins"></span></div>
+<main class="stage tower hopper" id="stage">
+  <div class="sky" id="sky">
+    <canvas id="c" aria-label="Sky Hopper game" tabindex="0"></canvas>
+    <div class="score" id="score" aria-live="polite">0</div>
+    <div class="combo" id="combo"></div>
+    <div class="overlay" id="start">
+      <h1>Sky Hopper</h1>
+      <p>Flap through the gaps between the sky pillars. Every gate is a point, and golden rings are worth a bonus. Don't touch the pillars or the sea.</p>
+      <button id="go" class="solid" type="button">Play</button>
+      <p class="keys"><kbd>Space</kbd>, <kbd>W</kbd>, a click or a tap to flap.</p>
+      <p class="bestline" id="bestline"></p>
+    </div>
+    <div class="overlay" id="over" hidden>
+      <h2 id="otitle">Splash!</h2>
+      <div class="hud"><div><b id="ofinal">0</b><small>Gates</small></div><div><b id="obest">0</b><small>Best</small></div><div><b id="orings">0</b><small>Rings</small></div></div>
+      <p class="earn" id="oearn"></p>
+      <ul class="awards" id="oawards"></ul>
+      <button id="again" class="solid" type="button">Play again</button>
+    </div>
+  </div>
+  <p class="note" id="note"></p>
+</main>
+<script src="../js/shared.js?v=34"></script>
+<script src="../js/cloud-config.js?v=34"></script>
+<script type="module" src="../js/cloud.js?v=34"></script>
+<script src="../js/progress.js?v=34"></script>
+<script src="../js/nozoom.js?v=34"></script>
+<script type="module" src="../js/hopper.js?v=34"></script>
+</body>
+</html>

@@ -12,8 +12,10 @@ function render(){
 render();
 
 // owner code: gives owner perks to whoever is signed in
-function ownerBox(){const n=FK.name(),on=n&&FK.isOwner(n);$("ownerpw").disabled=!n;$("ownerform").querySelector("button.solid").hidden=!!on;$("ownerpw").hidden=!!on;$("owneroff").hidden=!on;
-  $("ownersub").textContent=!n?"Sign in on the home page to use an owner code.":on?"You have owner perks: infinite coins, every Locker item and level ∞.":"Have the owner password? Enter it to get owner perks on your account: infinite coins, every Locker item and level ∞."}
-$("ownerform").onsubmit=async e=>{e.preventDefault();const ok=await FK.unlockOwner($("ownerpw").value);$("ownerpw").value="";$("ownermsg").textContent=ok?"Owner perks unlocked for "+FK.name()+"!":"That password isn't right.";render();ownerBox()};
+// the owner code box only shows for the owner account
+function ownerBox(){const n=FK.name(),me=n&&FK.isOwnerName(n),on=me&&FK.isOwner(n);document.querySelector(".ownercode").hidden=!me;if(!me)return;
+  $("ownerform").querySelector("button.solid").hidden=!!on;$("ownerpw").hidden=!!on;$("owneroff").hidden=!on;
+  $("ownersub").textContent=on?"You have owner perks: infinite coins, every Locker item and level ∞. They follow your account to every device.":"Enter the owner password to turn on your owner perks."}
+$("ownerform").onsubmit=async e=>{e.preventDefault();const ok=await FK.unlockOwner($("ownerpw").value);$("ownerpw").value="";$("ownermsg").textContent=ok?"Owner perks are on!":"That password isn't right.";render();ownerBox()};
 $("owneroff").onclick=()=>{FK.lockOwner();$("ownermsg").textContent="Your owner perks are off.";render();ownerBox()};
 ownerBox();

@@ -12,12 +12,13 @@ $("lockform").onsubmit=async e=>{
   else $("lockmsg").textContent="Wrong password.";
 };
 
-/* owner perks: anyone who knows the owner password can turn them on for their own account */
+/* owner perks: only for the owner account (FK.OWNER); saved with the online account so they work on every device */
 function perks(){
-  const me=FK.name(),on=me&&FK.isOwner(me),list=FK.owners();
+  const me=FK.name(),on=me&&FK.isOwner(me);
   $("ownername").textContent=me||"nobody (sign in on the home page first)";
-  $("perkstate").textContent=(on?"Owner perks are ON for "+me+": infinite coins, every item, and level ∞. Owners never show on the leaderboard.":me?"Owner perks are off for "+me+".":"Sign in on the home page, then come back here.")+(list.length?"  Accounts with owner perks on this device: "+list.join(", ")+".":"");
-  $("perkon").hidden=!me||on;$("perkoff").hidden=!on;
+  const own=me&&FK.isOwnerName(me);
+  $("perkstate").textContent=on?"Owner perks are ON for "+me+": infinite coins, every item, and level ∞, on every device you sign in on. You never show on the leaderboard.":own?"Owner perks are off.":me?"Owner perks only work on the "+FK.OWNER+" account. Sign in as "+FK.OWNER+" on the home page.":"Sign in as "+FK.OWNER+" on the home page, then come back here.";
+  $("perkon").hidden=!own||on;$("perkoff").hidden=!on;
 }
 $("perkon").onclick=async()=>{
   const pw=prompt("Enter the owner password to give "+FK.name()+" owner perks.");if(pw==null)return;

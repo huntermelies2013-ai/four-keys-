@@ -12,27 +12,33 @@
 <meta name="apple-mobile-web-app-title" content="Four Keys">
 <title>Profile</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/shop.css?v=33">
-<link rel="stylesheet" href="../css/progress.css?v=33">
-<link rel="stylesheet" href="../css/profile.css?v=33">
+<link rel="stylesheet" href="../css/shop.css?v=34">
+<link rel="stylesheet" href="../css/progress.css?v=34">
+<link rel="stylesheet" href="../css/profile.css?v=34">
 </head>
 <body>
 <nav><div class="wrap"><a href="../index.html">Back to games</a><div class="stat"><a href="shop.html">Locker</a><span class="lv" id="lv"></span><span class="c" id="coins"></span></div></div></nav>
 <main class="prof">
   <header><h1 id="who">Profile</h1><p class="sub" id="sub"></p></header>
   <section><h2>Today</h2><div class="pgrid" id="today"></div></section>
+  <section><h2>Ranked</h2><p class="sub">Online matches against other real players count. Win to earn rank points (RP); lose and you drop a few.</p><div id="rank" class="rankcard"></div></section>
+  <section id="friendsec"><h2>Friends</h2><p class="sub">Add friends by their player name. See who's online, join their room, or invite them to yours from a game's room screen.</p>
+    <form id="addfriend" class="srow"><input id="fname" maxlength="20" placeholder="Player name" aria-label="Friend's player name" autocomplete="off"><button class="solid" type="submit">Add friend</button></form>
+    <p class="msg" id="fmsg" role="status"></p><ul id="friends" class="flist"></ul></section>
+  <section id="clansec"><h2>Clan</h2><div id="clan"></div><p class="msg" id="cmsg" role="status"></p></section>
   <section><h2 id="passname">Season pass</h2><p class="sub">Every game you play earns pass XP. Reach a tier to get its reward right away. The big tiers unlock exclusive Locker items you can't buy.</p><div id="pass"></div></section>
   <section><h2>Achievements</h2><div id="ach"></div></section>
   <section><h2>Your stats</h2><div id="stats"></div></section>
-  <section class="ownercode"><h2>Owner code</h2><p class="sub" id="ownersub">Have the owner password? Enter it to get owner perks on your account: infinite coins, every Locker item and level ∞.</p>
+  <section class="ownercode" hidden><h2>Owner code</h2><p class="sub" id="ownersub">Have the owner password? Enter it to get owner perks on your account: infinite coins, every Locker item and level ∞.</p>
     <form id="ownerform"><input id="ownerpw" type="password" autocomplete="off" placeholder="Owner password" aria-label="Owner password"><button class="solid" type="submit">Unlock perks</button><button id="owneroff" type="button" hidden>Turn off my perks</button></form>
     <p class="msg" id="ownermsg" role="status"></p></section>
 </main>
-<script src="../js/shared.js?v=33"></script>
-<script src="../js/cloud-config.js?v=33"></script>
-<script type="module" src="../js/cloud.js?v=33"></script>
-<script src="../js/progress.js?v=33"></script>
-<script src="../js/progress-ui.js?v=33"></script>
-<script src="../js/profile.js?v=33"></script>
+<script src="../js/shared.js?v=34"></script>
+<script src="../js/cloud-config.js?v=34"></script>
+<script type="module" src="../js/cloud.js?v=34"></script>
+<script src="../js/progress.js?v=34"></script>
+<script src="../js/progress-ui.js?v=34"></script>
+<script src="../js/social.js?v=34"></script>
+<script src="../js/profile.js?v=34"></script>
 </body>
 </html>

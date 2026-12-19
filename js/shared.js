@@ -6,28 +6,60 @@ const FK={
   ownerUnlocked(){try{return localStorage.getItem("fk-owner-ok")==="1"}catch(e){return false}},
   // Anyone who enters the owner password gets owner perks on their own account (saved on this device).
   owners(){return this.get("fk-owners",[])},
-  isOwner(n){n=n===undefined?this.name():n;if(!n)return false;const k=String(n).trim().toLowerCase();return this.owners().includes(k)||(this.isOwnerName(n)&&this.ownerUnlocked())},
+  // owner perks only ever work for the owner account (Hunter-ceo); its perks are saved with the online account too
+  isOwner(n){n=n===undefined?this.name():n;if(!n||!this.isOwnerName(n))return false;return this.owners().includes(this.OWNER.toLowerCase())||this.ownerUnlocked()},
   async checkOwnerCode(code){return await this.hash(String(code||"").trim(),this.OWNER_SALT)===this.OWNER_HASH},
-  async unlockOwner(code,who){if(!await this.checkOwnerCode(code))return false;const n=who||this.name();if(n){const o=this.owners(),k=n.trim().toLowerCase();if(!o.includes(k)){o.push(k);this.set("fk-owners",o)}}if(this.isOwnerName(n||""))try{localStorage.setItem("fk-owner-ok","1")}catch(e){}return true},
+  async unlockOwner(code,who){const n=who||this.name();if(!n||!this.isOwnerName(n))return false;if(!await this.checkOwnerCode(code))return false;const o=this.owners().filter(x=>x!==this.OWNER.toLowerCase());o.push(this.OWNER.toLowerCase());this.set("fk-owners",o);try{localStorage.setItem("fk-owner-ok","1")}catch(e){}return true},
   lockOwner(who){const n=who||this.name();if(n){const k=n.trim().toLowerCase();this.set("fk-owners",this.owners().filter(x=>x!==k));if(this.isOwnerName(n))try{localStorage.removeItem("fk-owner-ok")}catch(e){}}},
   levelLabel(){return this.isOwner()?"∞":String(this.level())},
   coinsLabel(){return this.isOwner()?"∞":String(this.coins())},
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(this.SYNC.includes(k))this.touch()},
   /* ---------- online accounts (cloud.js keeps these in sync with Firebase) ---------- */
-  SYNC:["fk-coins","fk-xp","fk-cos","fk-prog","fk-botpref","fk-owners"],
+  SYNC:["fk-coins","fk-xp","fk-cos","fk-prog","fk-botpref","fk-owners","fk-social"],
+
+  /* ---------- weekend events: switch on by themselves Friday to Sunday, a different one each week ---------- */
+  EVENTS:[
+    {id:"double",icon:"💰",name:"Double Coins",desc:"Every coin you earn counts twice."},
+    {id:"lowgrav",icon:"🪐",name:"Low Gravity",desc:"Jumps, shots and bounces float in every game with jumping."},
+    {id:"turbo",icon:"⚡",name:"Turbo",desc:"Everyone runs 30% faster in the 3D games."},
+    {id:"giants",icon:"🦖",name:"Giants",desc:"Every character is super-sized."}
+  ],
+  eventFor(d){d=d||new Date();const day=d.getDay();if(day!==5&&day!==6&&day!==0)return null;
+    const fri=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(day===0?2:day-5));const wk=Math.round((fri-new Date(2026,11,4))/6048e5);
+    return{...this.EVENTS[((wk%4)+4)%4],ends:new Date(fri.getFullYear(),fri.getMonth(),fri.getDate()+3)}},
+  event(){return this.eventFor()},
+  nextEvent(){const d=new Date();for(let i=1;i<8;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if(x.getDay()===5)return{...this.eventFor(x),starts:x}}return null},
+  eventOn(id){const e=this.event();return!!e&&e.id===id},
+
+  /* ---------- ranked: online matches against other players earn or lose rank points (RP) ---------- */
+  RANKS:[{name:"Bronze",icon:"🥉",min:0,col:"#c98a4b"},{name:"Silver",icon:"🥈",min:200,col:"#c9d3e0"},{name:"Gold",icon:"🥇",min:500,col:"#ffc23d"},{name:"Platinum",icon:"💠",min:900,col:"#5fe3d0"},{name:"Diamond",icon:"💎",min:1400,col:"#7fb6ff"}],
+  rankInfo(rp){rp=Math.max(0,rp|0);let i=0;while(i<this.RANKS.length-1&&rp>=this.RANKS[i+1].min)i++;const r=this.RANKS[i],nx=this.RANKS[i+1];return{...r,i,rp,next:nx?nx.min:null,into:nx?(rp-r.min)/(nx.min-r.min):1}},
+  ranked(){const p=this.prog&&this.prog();return(p&&p.rank)||{rp:0,w:0,l:0}},
+  rankResult(place,humans){
+    if(!this.name()||!this.prog)return null;const p=this.prog();const r=p.rank||{rp:0,w:0,l:0};const before=this.rankInfo(r.rp);
+    const win=place===0,delta=win?20+5*Math.min(4,humans-1):place<Math.ceil(humans/2)?6:-12;
+    r.rp=Math.max(0,r.rp+delta);if(win)r.w++;else r.l++;p.rank=r;this.saveProg(p);
+    const after=this.rankInfo(r.rp);return{delta,rp:r.rp,before,after,up:after.i>before.i,down:after.i<before.i};
+  },
+
+  /* ---------- friends and clans (saved per player; online lookups live in cloud.js) ---------- */
+  social(n){n=n||this.name();return Object.assign({friends:[],clan:null},(n&&this.get("fk-social",{})[n])||{})},
+  saveSocial(d){const n=this.name();if(!n)return;const m=this.get("fk-social",{});m[n]=d;this.set("fk-social",m)},
+  clanTag(n){const c=this.social(n).clan;return c?String(c):""},
+  displayName(n){n=n||this.name()||"";const t=this.clanTag(n);return(t?"["+t+"] ":"")+n},
   raw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
   stampOf(n){return this.get("fk-stamp",{})[String(n||"").toLowerCase()]||0},
   touch(){const n=this.name();if(!n)return;const st=this.get("fk-stamp",{});st[n.toLowerCase()]=Date.now();this.raw("fk-stamp",st);try{dispatchEvent(new Event("fk-dirty"))}catch(e){}},
   // everything saved for one player, as one object
   exportPlayer(n){
     const k=String(n).toLowerCase(),pick=key=>this.get(key,{})[n];
-    return{name:n,coins:pick("fk-coins")||0,xp:pick("fk-xp")||0,cos:this.get("fk-cos",{})[n]||null,prog:pick("fk-prog")||null,botpref:pick("fk-botpref")||null,owner:this.owners().includes(k),stamp:this.stampOf(n)};
+    return{name:n,coins:pick("fk-coins")||0,xp:pick("fk-xp")||0,cos:this.get("fk-cos",{})[n]||null,prog:pick("fk-prog")||null,botpref:pick("fk-botpref")||null,social:this.get("fk-social",{})[n]||null,owner:this.isOwner(n),stamp:this.stampOf(n)};
   },
   importPlayer(d){
     const n=d.name,k=String(n).toLowerCase();
     const put=(key,v)=>{const m=this.get(key,{});if(v==null)delete m[n];else m[n]=v;this.raw(key,m)};
-    put("fk-coins",d.coins||0);put("fk-xp",d.xp||0);put("fk-cos",d.cos||null);put("fk-prog",d.prog||null);put("fk-botpref",d.botpref||null);
+    put("fk-coins",d.coins||0);put("fk-xp",d.xp||0);put("fk-cos",d.cos||null);put("fk-prog",d.prog||null);put("fk-botpref",d.botpref||null);put("fk-social",d.social||null);
     let o=this.owners().filter(x=>x!==k);if(d.owner)o.push(k);this.raw("fk-owners",o);
     const st=this.get("fk-stamp",{});st[k]=d.stamp||Date.now();this.raw("fk-stamp",st);
   },
@@ -36,7 +68,7 @@ const FK={
 
   /* coins */
   coins(){const n=this.name();if(this.isOwner(n))return 1e9;return n?(this.get("fk-coins",{})[n]||0):0},
-  add(n){const p=this.name();if(!p)return false;const c=this.get("fk-coins",{});c[p]=(c[p]||0)+n;this.set("fk-coins",c);return true},
+  add(n){const p=this.name();if(!p)return false;if(n>0&&this.eventOn("double"))n*=2;const c=this.get("fk-coins",{});c[p]=(c[p]||0)+n;this.set("fk-coins",c);return true},
   spend(n){const p=this.name();if(!p)return false;if(this.isOwner(p))return true;const c=this.get("fk-coins",{});if((c[p]||0)<n)return false;c[p]-=n;this.set("fk-coins",c);return true},
 
   /* levels: each level needs a bit more XP than the last */

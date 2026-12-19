@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Four Keys">
 <title>Four Keys Games</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/progress.css?v=33">
-<link rel="stylesheet" href="css/index.css?v=33">
+<link rel="stylesheet" href="css/progress.css?v=34">
+<link rel="stylesheet" href="css/index.css?v=34">
 </head>
 <body>
 <nav>
@@ -47,6 +47,7 @@
 <main class="wrap">
   <section id="today">
     <div class="head"><h2>Today</h2><p><a href="pages/profile.html">Profile</a></p></div>
+    <div class="eventbar" id="eventbar" hidden></div>
     <div class="pgrid" id="todaygrid"></div>
   </section>
 
@@ -58,7 +59,7 @@
         <div class="fi">
           <h3>Blaster Arena</h3>
           <p>A full top-down shooter. Fight for weapon crates, stack shields, dash through fire, and outplay everyone, or team up to hold off endless zombie waves.</p>
-          <ul class="feats"><li>Free-for-all, Team Deathmatch, Zombies, Capture the Flag and Gun Game</li><li>Kill streaks: drones and airstrikes</li><li>SMG, Shotgun, Railgun and Rockets</li><li>Health, shields and dash</li><li>Big arenas: Neon Grid, Forest, Ruins and Frost Base</li><li>1 to 4 players, online rooms</li></ul>
+          <ul class="feats"><li>Free-for-all, Team Deathmatch, Zombies, Capture the Flag and Gun Game</li><li>Kill streaks: drones and airstrikes</li><li>SMG, Shotgun, Railgun and Rockets</li><li>Health, shields and dash</li><li>Big arenas: Neon Grid, Forest, Ruins, Frost Base, Lava Forge and Sky Station</li><li>1 to 4 players, online rooms</li></ul>
           <a class="play big" href="games/blaster.html">Play Blaster Arena</a>
         </div>
       </article>
@@ -67,7 +68,7 @@
         <div class="fi">
           <h3>Sumo Smash</h3>
           <p>A party brawler on a huge floating platform. Grab power-ups, dodge wind gusts and fireballs, ride the spinning disco floor, and shove everyone into the void.</p>
-          <ul class="feats"><li>Classic, King of the Hill, Teams and Hot Potato</li><li>Grab and throw, Super Slam and moving bumpers</li><li>Mega, Speed, Shockwave and Shield</li><li>Wind, fireballs, ice and a spinning disco floor</li><li>1 to 4 players, online rooms, 4 maps</li></ul>
+          <ul class="feats"><li>Classic, King of the Hill, Teams and Hot Potato</li><li>Grab and throw, Super Slam and moving bumpers</li><li>Mega, Speed, Shockwave and Shield</li><li>Wind, fireballs, ice, a spinning disco floor and rolling boulders</li><li>1 to 4 players, online rooms, 6 maps</li></ul>
           <a class="play big" href="games/sumo.html">Play Sumo Smash</a>
         </div>
       </article>
@@ -76,8 +77,17 @@
         <div class="fi">
           <h3>Basketball Dunk</h3>
           <p>Street ball you can play in 2D or full 3D. Drive the lane for dunks, pull up from deep, chain baskets to catch fire, and burn past defenders on turbo.</p>
-          <ul class="feats"><li>2 on 2, 1 on 1, 3-Point Contest, Dunk Contest and a Tournament</li><li>2D or 3D view, switch anytime</li><li>Turbo, steals, blocks and on-fire streaks</li><li>Online rooms, 3 courts</li></ul>
+          <ul class="feats"><li>2 on 2, 1 on 1, 3-Point Contest, Dunk Contest and a Tournament</li><li>2D or 3D view, switch anytime</li><li>Turbo, steals, blocks and on-fire streaks</li><li>Online rooms, 5 courts</li></ul>
           <a class="play big" href="games/basketball.html">Play Basketball Dunk</a>
+        </div>
+      </article>
+      <article class="feat">
+        <a class="thumb" href="games/kart.html" tabindex="-1" aria-hidden="true"><img src="thumbs/kart.jpg" alt="" width="960" height="540" loading="lazy"></a>
+        <div class="fi">
+          <h3>Kart Racer <span class="newtag">New</span></h3>
+          <p>Arcade kart racing in full 3D. Drift around corners to charge a boost, grab item boxes, and knock rivals into a spin on the last lap.</p>
+          <ul class="feats"><li>Grand Prix and Time Trial</li><li>Drift boosts, shells, bananas, shields and lightning</li><li>Sunny Speedway, Desert Canyon and Neon City</li><li>1 to 4 players, online rooms</li></ul>
+          <a class="play big" href="games/kart.html">Play Kart Racer</a>
         </div>
       </article>
     </div>
@@ -122,6 +132,10 @@
         <img src="thumbs/stack.jpg" alt="" width="960" height="540" loading="lazy">
         <span class="mt"><b>Stack Tower</b><span>Drop sliding blocks to build the tallest tower. One button, perfect timing.</span><span class="best" id="stackbest"></span></span>
       </a>
+      <a class="mini" href="games/hopper.html">
+        <img src="thumbs/hopper.jpg" alt="" width="960" height="540" loading="lazy">
+        <span class="mt"><b>Sky Hopper</b><span>Flap through the gaps between sky pillars and grab golden rings. One button.</span><span class="best" id="hopperbest"></span></span>
+      </a>
       <a class="mini" href="games/guess-the-number.html">
         <img src="thumbs/guess-the-number.jpg" alt="" width="960" height="540" loading="lazy">
         <span class="mt"><b>Guess the Number</b><span>Find the number from 1 to 100 in as few guesses as you can.</span><span class="best" id="best"></span></span>
@@ -130,13 +144,14 @@
   </section>
 
   <section id="board">
-    <div class="head"><h2>Leaderboard</h2><p>Top players on this device.</p></div>
+    <div class="head"><h2>Leaderboard</h2><p id="lbsub">Top players on this device.</p></div>
+    <div class="lbtabs" role="tablist" aria-label="Leaderboard type"><button type="button" role="tab" data-k="coins" class="on" aria-selected="true">Coins</button><button type="button" role="tab" data-k="rp" aria-selected="false">Ranked</button><button type="button" role="tab" data-k="clans" aria-selected="false">Clans</button></div>
     <ol class="lb" id="lb"></ol>
     <p class="contact">Ideas for new games or fixes? Email <a href="mailto:fourkeysgames@gmail.com">fourkeysgames@gmail.com</a></p>
   </section>
 </main>
 
-<footer><div class="wrap"><span>Four Keys Games</span><button id="getapp" class="appbtn" type="button">📲 Get the app</button><span>Made for W, A, S, D. · <span id="ver">v33</span></span></div></footer>
+<footer><div class="wrap"><span>Four Keys Games</span><button id="getapp" class="appbtn" type="button">📲 Get the app</button><span>Made for W, A, S, D. · <span id="ver">v34</span></span></div></footer>
 
 <dialog id="dlg">
   <form id="authform">
@@ -190,11 +205,11 @@
     <div class="row"><button type="button" class="closeapp">Close</button></div>
   </div>
 </dialog>
-<script src="js/shared.js?v=33"></script>
-<script src="js/cloud-config.js?v=33"></script>
-<script type="module" src="js/cloud.js?v=33"></script>
-<script src="js/progress.js?v=33"></script>
-<script src="js/progress-ui.js?v=33"></script>
-<script src="js/index.js?v=33"></script>
+<script src="js/shared.js?v=34"></script>
+<script src="js/cloud-config.js?v=34"></script>
+<script type="module" src="js/cloud.js?v=34"></script>
+<script src="js/progress.js?v=34"></script>
+<script src="js/progress-ui.js?v=34"></script>
+<script src="js/index.js?v=34"></script>
 </body>
 </html>

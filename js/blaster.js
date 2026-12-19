@@ -1,5 +1,5 @@
 // Blaster Arena: top-down shooter with three modes, weapons, pickups and a co-op zombie survival mode.
-import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=33";
+import {startGame,THREE,COLORS,ZERO,makeCharacter,driveCharacter,addClouds,addParticles,makeTree,canvasTex,steer,collideChars,pushOutCircle,clampBox,avoidPillars,blockedBy,norm,rand} from "./engine3d.js?v=34";
 const H=24,SPEED=7.8,CR=.6;
 // Obstacles are [x, z, radius, look]. Each map lists one quarter (Q) that is copied around the centre four times, so every side is fair.
 const rot4=l=>l.flatMap(p=>[[p[0],p[1]],[-p[1],p[0]],[-p[0],-p[1]],[p[1],-p[0]]].map(([x,z])=>[x,z,...p.slice(2)]));
@@ -15,7 +15,13 @@ const MAPS=[
    PK:[[0,6,"w"],[10,9,"h"],[19,3,"s"],[14,14,"w"]]},
   {name:"Frost Base",kind:"frost",sky:[0x5a8ad0,0xdcecff,0x9ab4d8],stars:0,sun:0xfff4e8,sunI:2.1,hemi:[0xdceaff,0x6a84a8],hemiI:.6,fog:[60,230],fogColor:0xc8dcf2,exposure:.82,bloom:[.3,.4,2.2],
    C:[[0,0,2.3,"dish"]],Q:[[8,4,1.1,"crystal"],[4,9,1.0,"crate"],[14,10,1.1,"pine"],[16,2,1.0,"crate"],[9,17,1.15,"crystal"],[20,14,1.0,"pine"]],
-   PK:[[0,5.5,"w"],[12,6,"h"],[20,6,"s"],[6,13,"w"]]}
+   PK:[[0,5.5,"w"],[12,6,"h"],[20,6,"s"],[6,13,"w"]]},
+  {name:"Lava Forge",kind:"lava",sky:[0x1a0505,0x7a220c,0x140404],stars:.15,sun:0xffa060,sunI:1.9,hemi:[0xff9a6a,0x2a0808],hemiI:.6,fog:[55,230],fogColor:0x3a0e08,bloom:[.65,.35,.75],
+   C:[[0,0,2.5,"forge"]],Q:[[8,3,1.15,"basalt"],[4,9,1.0,"vent"],[13,10,1.2,"basalt"],[17,3,1.0,"crate"],[9,17,1.1,"vent"],[19,14,1.05,"basalt"],[13,15,.9,"crate"]],
+   PK:[[0,5,"w"],[11,7,"h"],[20,8,"s"],[6,12,"w"]]},
+  {name:"Sky Station",kind:"space",sky:[0x02030c,0x0b1236,0x000004],stars:1,moon:0xcfe0ff,sun:0xe4ecff,sunI:2.0,hemi:[0xa4b8ff,0x0c1028],hemiI:.55,fog:[90,420],fogColor:0x060a1e,bloom:[.5,.3,.85],
+   C:[[0,0,2.4,"reactor"]],Q:[[9,2,1.15,"pod"],[4,8,1.0,"crate"],[14,9,1.2,"panel"],[18,2,1.0,"crate"],[8,15,1.15,"pod"],[16,16,1.2,"panel"],[21,10,.9,"crate"]],
+   PK:[[0,5,"w"],[12,5,"h"],[19,6,"s"],[5,13,"w"]]}
 ];
 MAPS.forEach(M=>{M.pil=[...M.C,...rot4(M.Q)];M.pk=rot4(M.PK)});
 const MODES=[
@@ -170,6 +176,23 @@ function buildMap(ctx,g,M){
     x.restore();x.strokeStyle="rgba(120,80,40,.45)";x.lineWidth=10;x.beginPath();x.arc(S/2,S/2,11.5/(2*H)*S,0,7);x.stroke();
     noise(x,S,700,["rgba(120,90,60,.8)","rgba(200,170,130,.9)"],7,5);
   });
+  else if(K==="lava")tex=floorTex((x,S,w)=>{
+    x.fillStyle="#2a2224";x.fillRect(0,0,S,S);noise(x,S,40000,["rgba(70,55,55,.5)","rgba(15,10,12,.5)","rgba(110,80,70,.25)"],3,3);
+    const t=2.4/(2*H)*S;for(let i=0;i<S/t+1;i++)for(let j=0;j<S/t+1;j++){x.strokeStyle="rgba(10,6,8,.7)";x.lineWidth=5;x.beginPath();const ox=(j%2)*t/2;x.moveTo(i*t+ox,j*t);x.lineTo(i*t+ox+t*.5,j*t+t*.3);x.lineTo(i*t+ox+t*.5,j*t+t*.9);x.stroke()}
+    x.lineCap="round";for(let k=0;k<70;k++){let a=Math.random()*S,b=Math.random()*S;const pts=[[a,b]];for(let q=0;q<7;q++){a+=rand(-70,70);b+=rand(-70,70);pts.push([a,b])}
+      [[16,"rgba(255,90,20,.25)"],[7,"rgba(255,140,40,.9)"],[2.5,"rgba(255,230,140,1)"]].forEach(([lw,c])=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()})}
+    x.strokeStyle="rgba(255,120,30,.85)";x.lineWidth=12;x.beginPath();x.arc(S/2,S/2,4.8/(2*H)*S,0,7);x.stroke();
+    SP.forEach(p=>{x.strokeStyle="rgba(255,200,80,.8)";x.lineWidth=6;x.beginPath();x.arc(w(p[0]),w(p[1]),1.4/(2*H)*S,0,7);x.stroke()});
+  });
+  else if(K==="space")tex=floorTex((x,S,w)=>{
+    x.fillStyle="#5a6476";x.fillRect(0,0,S,S);const t=3/(2*H)*S;
+    for(let i=0;i<S/t;i++)for(let j=0;j<S/t;j++){const v=90+Math.random()*30|0;x.fillStyle=`rgb(${v},${v+8},${v+22})`;x.fillRect(i*t+3,j*t+3,t-6,t-6);x.fillStyle="rgba(30,36,50,.8)";[[8,8],[t-12,8],[8,t-12],[t-12,t-12]].forEach(([a,b])=>{x.beginPath();x.arc(i*t+a,j*t+b,3,0,7);x.fill()})}
+    noise(x,S,20000,["rgba(255,255,255,.05)","rgba(0,0,0,.12)"],3,3);
+    const stripe=(x0,y0,ww,hh)=>{x.save();x.beginPath();x.rect(x0,y0,ww,hh);x.clip();x.fillStyle="#ffc23d";x.fillRect(x0,y0,ww,hh);x.fillStyle="#1a1a1a";for(let k=-hh;k<ww+hh;k+=40){x.beginPath();x.moveTo(x0+k,y0);x.lineTo(x0+k+20,y0);x.lineTo(x0+k+20-hh,y0+hh);x.lineTo(x0+k-hh,y0+hh);x.fill()}x.restore()};
+    const e=w(-H+1.2),f=w(H-1.2);stripe(e,e,f-e,22);stripe(e,f-22,f-e,22);stripe(e,e,22,f-e);stripe(f-22,e,22,f-e);
+    x.strokeStyle="rgba(90,200,255,.9)";x.lineWidth=10;x.beginPath();x.arc(S/2,S/2,5/(2*H)*S,0,7);x.stroke();x.lineWidth=4;x.beginPath();x.arc(S/2,S/2,6.2/(2*H)*S,0,7);x.stroke();
+    SP.forEach(p=>{x.strokeStyle="rgba(90,200,255,.85)";x.lineWidth=5;x.beginPath();x.arc(w(p[0]),w(p[1]),1.4/(2*H)*S,0,7);x.stroke()});
+  });
   else tex=floorTex((x,S,w)=>{
     x.fillStyle="#dde7f2";x.fillRect(0,0,S,S);noise(x,S,30000,["rgba(170,195,225,.35)","rgba(255,255,255,.7)","rgba(190,210,235,.3)"],3,3);
     for(let k=0;k<26;k++){x.fillStyle="rgba(160,205,240,.55)";x.beginPath();x.ellipse(Math.random()*S,Math.random()*S,rand(40,140),rand(25,80),Math.random()*3,0,7);x.fill()}
@@ -177,16 +200,16 @@ function buildMap(ctx,g,M){
     x.strokeStyle="rgba(240,190,40,.55)";x.lineWidth=10;x.beginPath();x.arc(S/2,S/2,5.4/(2*H)*S,0,7);x.stroke();
     [[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>{x.beginPath();x.moveTo(w(a*7),w(b*7));x.lineTo(w(a*20),w(b*20));x.stroke()});
   });
-  const top=K==="neon"?Sm(0xffffff,{map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.45,roughness:.5,metalness:.15}):Sm(0xffffff,{map:tex,roughness:K==="frost"?.55:.9});
-  const sideC={neon:0x12183a,forest:0x4a3420,ruins:0xa07848,frost:0xbfd0e4}[K],side=Sm(sideC);
+  const top=K==="lava"?Sm(0xffffff,{map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.55,roughness:.85}):K==="space"?Sm(0xffffff,{map:tex,roughness:.45,metalness:.55}):K==="neon"?Sm(0xffffff,{map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.45,roughness:.5,metalness:.15}):Sm(0xffffff,{map:tex,roughness:K==="frost"?.55:.9});
+  const sideC={neon:0x12183a,forest:0x4a3420,ruins:0xa07848,frost:0xbfd0e4,lava:0x1c1416,space:0x3a4256}[K],side=Sm(sideC);
   const floor=new THREE.Mesh(new THREE.BoxGeometry(H*2,1,H*2),[side,side,top,side,side,side]);floor.position.y=-.5;floor.receiveShadow=true;g.add(floor);
   // ground around the arena
-  if(K!=="neon"){
+  if(K!=="neon"&&K!=="lava"&&K!=="space"){
     const gc={forest:0x3f7a32,ruins:0xd2a868,frost:0xe6eef7}[K];
     const gt=canvasTex((x,S)=>{const c=new THREE.Color(gc);x.fillStyle="#"+c.getHexString();x.fillRect(0,0,S,S);noise(x,S,9000,["rgba(0,0,0,.08)","rgba(255,255,255,.08)"],3,3)},256,[60,60]);
     put(g,new THREE.CircleGeometry(420,48),Sm(0xffffff,{map:gt,roughness:1}),0,-.03,0,{r:[-Math.PI/2,0,0],cast:false});
   }
-  ({neon:buildNeon,forest:buildForest,ruins:buildRuins,frost:buildFrost})[K](ctx,g,M,anim);
+  ({neon:buildNeon,forest:buildForest,ruins:buildRuins,frost:buildFrost,lava:buildLava,space:buildSpace})[K](ctx,g,M,anim);
 }
 
 /* Neon Grid: a glowing rooftop arena above a city at night */
@@ -307,6 +330,83 @@ function buildFrost(ctx,g,M,anim){
   ring(16,130,230,(x,z)=>{const h=rand(60,110);put(g,new THREE.ConeGeometry(h*.75,h,8),Sm(0x8494ac,{flatShading:true,roughness:1}),x,h/2-6,z,{cast:false});put(g,new THREE.ConeGeometry(h*.32,h*.43,8),Sm(0xf6f9fc,{flatShading:true,roughness:.8}),x,h-6-h*.215+.5,z,{cast:false})});
   put(g,new THREE.CircleGeometry(22,40),Sm(0xbfe6ff,{roughness:.05,metalness:.3}),46,.01,0,{r:[-Math.PI/2,0,0],cast:false});
   addParticles(ctx,g,{n:700,box:[34,0,26,34],mode:"fall",speed:2.2,sway:.8,color:0xffffff,size:.2,opacity:.9});
+}
+
+/* Lava Forge: a stone platform in the middle of a volcano */
+function buildLava(ctx,g,M,anim){
+  const basalt=Sm(0x2c2428,{roughness:.9,flatShading:true}),iron=Sm(0x3a3438,{metalness:.7,roughness:.4}),hot=Glow(0xff6a1a,2.2),ember=Glow(0xffb040,2.6);
+  // walls: basalt blocks with glowing seams
+  const blocks=[];for(let a=-H;a<H;a+=2.4)[[a+1.2,-H,0],[a+1.2,H,0],[-H,a+1.2,1],[H,a+1.2,1]].forEach(([x,z,r])=>{const h=rand(.9,1.5);blocks.push([x,h/2,z,r?Math.PI/2:0,1,h,1,[0x2c2428,0x342a2c,0x241e22][Math.floor(Math.random()*3)]])});
+  inst(g,new THREE.BoxGeometry(2.3,1,.8),Sm(0xffffff,{roughness:.9,flatShading:true}),blocks,true);
+  [[0,-H,H*2,.1],[0,H,H*2,.1],[-H,0,.1,H*2],[H,0,.1,H*2]].forEach(([x,z,sx,sz])=>put(g,new THREE.BoxGeometry(sx+.9,.08,sz+.9),hot,x,.05,z,{cast:false}));
+  // lava sea all around
+  const lt=canvasTex((x,S)=>{const gr=x.createRadialGradient(S/2,S/2,10,S/2,S/2,S*.7);gr.addColorStop(0,"#ffb040");gr.addColorStop(1,"#c22a08");x.fillStyle=gr;x.fillRect(0,0,S,S);
+    for(let k=0;k<90;k++){x.fillStyle=k%3?"rgba(60,10,5,.5)":"rgba(255,230,140,.55)";x.beginPath();x.ellipse(Math.random()*S,Math.random()*S,rand(10,50),rand(6,26),Math.random()*3,0,7);x.fill()}},256,[30,30]);
+  const sea=put(g,new THREE.CircleGeometry(420,48),Sm(0xffffff,{map:lt,emissiveMap:lt,emissive:0xffffff,emissiveIntensity:.9,roughness:.6}),0,-2.2,0,{r:[-Math.PI/2,0,0],cast:false});
+  put(g,new THREE.BoxGeometry(H*2+3,6,H*2+3),basalt,0,-4,0,{cast:false});
+  anim.push(dt=>{lt.offset.x+=dt*.012;lt.offset.y+=dt*.008});
+  // volcano cones with glowing tops
+  ring(9,110,200,(x,z)=>{const h=rand(50,95);put(g,new THREE.ConeGeometry(h*.9,h,9,1,true),Sm(0x2a1e1e,{flatShading:true,roughness:1}),x,h/2-4,z,{cast:false});put(g,new THREE.SphereGeometry(h*.12,10,8),ember,x,h-4,z,{cast:false})});
+  ring(22,32,70,(x,z)=>put(g,new THREE.DodecahedronGeometry(rand(2,6),0),basalt,x,-1.5,z,{s:[1,rand(.5,1.4),1],r:[0,Math.random()*3,0],cast:false}));
+  M.pil.forEach(([x,z,r,t],k)=>{
+    if(t==="forge"){
+      put(g,new THREE.CylinderGeometry(r+.3,r+.5,.6,10),basalt,x,.3,z);
+      const pool=put(g,new THREE.CylinderGeometry(r-.2,r-.2,.1,24),hot,x,.62,z,{cast:false});
+      put(g,new THREE.BoxGeometry(1.6,.9,.8),iron,x,1.15,z);put(g,new THREE.BoxGeometry(2.2,.35,1),iron,x,1.75,z);
+      [[-1,-1],[1,1],[-1,1],[1,-1]].forEach(([a,b])=>{put(g,new THREE.CylinderGeometry(.18,.24,3.2,8),iron,x+a*r*.9,1.6,z+b*r*.9);put(g,new THREE.SphereGeometry(.28,10,8),ember,x+a*r*.9,3.35,z+b*r*.9,{cast:false})});
+      anim.push((dt,tt)=>{pool.material.emissiveIntensity=2+Math.sin(tt*2.3)*.6});
+    }else if(t==="basalt"){
+      [[0,0,3.2],[.55,.35,2.3],[-.5,.3,2.7],[.1,-.6,1.8]].forEach(([a,b,h])=>put(g,new THREE.CylinderGeometry(r*.45,r*.5,h,6),basalt,x+a,h/2,z+b,{r:[0,k,0]}));
+      put(g,new THREE.CylinderGeometry(r*.46,r*.46,.06,6),hot,x,3.22,z,{cast:false});
+    }else if(t==="vent"){
+      put(g,new THREE.CylinderGeometry(r*.9,r*1.2,1.2,9),basalt,x,.6,z);const v=put(g,new THREE.CylinderGeometry(r*.55,r*.55,.08,16),hot,x,1.22,z,{cast:false});
+      const sm=put(g,new THREE.ConeGeometry(r*.6,3,12,1,true),Add(0xff7a2a,.18),x,2.8,z,{cast:false});sm.material.side=THREE.DoubleSide;
+      anim.push((dt,tt)=>{const f=.5+.5*Math.sin(tt*3+k);v.material.emissiveIntensity=1.5+f;sm.scale.set(1,.7+f*.5,1)});
+    }else{
+      put(g,new THREE.BoxGeometry(1.4,1.1,1.4),iron,x,.55,z,{r:[0,k*.6,0]});put(g,new THREE.BoxGeometry(1.46,.14,1.46),hot,x,.55,z,{r:[0,k*.6,0],cast:false});
+    }
+  });
+  addParticles(ctx,g,{n:220,box:[H+8,0,14,H+8],mode:"rise",speed:1.6,sway:.8,color:0xff8a2a,size:.18,additive:true,twinkle:true,opacity:.9});
+  addParticles(ctx,g,{n:90,box:[H,2,12,H],mode:"fall",speed:.5,sway:1,color:0x4a4040,size:.22,opacity:.6});
+}
+
+/* Sky Station: a metal deck on a space station above a ringed planet */
+function buildSpace(ctx,g,M,anim){
+  const hull=Sm(0x8a94a8,{metalness:.75,roughness:.3}),dark=Sm(0x2a3040,{metalness:.6,roughness:.4}),blue=Glow(0x4ac8ff,1.6),white=Glow(0xffffff,1.2);
+  [[0,-H,H*2+.6,.5],[0,H,H*2+.6,.5],[-H,0,.5,H*2],[H,0,.5,H*2]].forEach(([x,z,sx,sz])=>{put(g,new THREE.BoxGeometry(sx,.9,sz),dark,x,.45,z);put(g,new THREE.BoxGeometry(sx+.06,.08,sz+.06),blue,x,.95,z,{cast:false})});
+  // glass rail posts
+  for(let a=-H;a<=H;a+=4)[[a,-H],[a,H],[-H,a],[H,a]].forEach(([x,z])=>put(g,new THREE.CylinderGeometry(.08,.08,1.6,6),hull,x,1.6,z,{cast:false}));
+  // trusses under the deck
+  put(g,new THREE.BoxGeometry(H*2,2.5,H*2),dark,0,-1.8,0,{cast:false});
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>{const arm=put(g,new THREE.BoxGeometry(a?60:3,2,b?60:3),hull,a*(H+30),-2,b*(H+30),{cast:false});const tip=put(g,new THREE.SphereGeometry(1.2,12,8),Glow(0xff4040,3),a*(H+60),-1,b*(H+60),{cast:false});anim.push((dt,tt)=>{tip.visible=Math.floor(tt*1.2+a+b)%2===0})});
+  // planet with rings, and a moon
+  const pt=canvasTex((x,S)=>{const c=["#3a6ad8","#4a8af0","#7ab4ff","#2a4aa8","#9ad0ff"];for(let y=0;y<S;y+=6){x.fillStyle=c[Math.floor(Math.random()*c.length)];x.fillRect(0,y,S,6+Math.random()*10)}x.fillStyle="rgba(255,255,255,.2)";for(let k=0;k<20;k++){x.beginPath();x.ellipse(Math.random()*S,Math.random()*S,rand(20,80),rand(4,10),0,0,7);x.fill()}},512);
+  const planet=put(g,new THREE.SphereGeometry(95,48,32),Sm(0xffffff,{map:pt,roughness:.8,emissive:0x1a3a8a,emissiveIntensity:.35}),-170,-120,-260,{cast:false,recv:false});
+  const rg=put(g,new THREE.RingGeometry(120,175,96),Add(0xbfd8ff,.25),-170,-120,-260,{r:[-1.2,.2,0],cast:false});rg.material.side=THREE.DoubleSide;
+  put(g,new THREE.SphereGeometry(14,24,16),Sm(0xcfd4dc,{roughness:1}),180,40,-200,{cast:false,recv:false});
+  anim.push(dt=>{planet.rotation.y+=dt*.01});
+  ring(30,60,190,(x,z)=>{const a=put(g,new THREE.DodecahedronGeometry(rand(1,5),0),Sm(0x6a6470,{flatShading:true,roughness:1}),x,rand(-30,30),z,{cast:false,recv:false});anim.push(dt=>{a.rotation.x+=dt*.2;a.rotation.y+=dt*.15})});
+  M.pil.forEach(([x,z,r,t],k)=>{
+    if(t==="reactor"){
+      put(g,new THREE.CylinderGeometry(r+.2,r+.4,.7,16),dark,x,.35,z);put(g,new THREE.CylinderGeometry(r*.55,r*.55,3.6,16),Sm(0x9fe6ff,{transparent:true,opacity:.35,roughness:.05}),x,2.5,z,{cast:false});
+      const core=put(g,new THREE.SphereGeometry(r*.38,20,14),blue,x,2.5,z,{cast:false});
+      const rings=[1.3,2.5,3.7].map(y=>put(g,new THREE.TorusGeometry(r*.75,.1,8,40),hull,x,y,z,{r:[Math.PI/2,0,0]}));
+      put(g,new THREE.CylinderGeometry(r*.7,r*.6,.4,16),dark,x,4.4,z);
+      anim.push((dt,tt)=>{core.scale.setScalar(1+Math.sin(tt*4)*.12);core.material.emissiveIntensity=1.8+Math.sin(tt*4)*.7;rings.forEach((m,i)=>m.rotation.z+=dt*(i%2?.6:-.6))});
+    }else if(t==="pod"){
+      put(g,new THREE.CapsuleGeometry(r*.75,1.4,8,16),hull,x,1.5,z,{r:[0,0,0]});put(g,new THREE.SphereGeometry(r*.5,16,10,0,Math.PI*2,0,Math.PI/2),Sm(0x9fe6ff,{transparent:true,opacity:.6,roughness:.05,emissive:0x2a7ab0,emissiveIntensity:.6}),x,2.7,z,{cast:false});
+      put(g,new THREE.TorusGeometry(r*.78,.07,6,24),blue,x,1.2,z,{r:[Math.PI/2,0,0],cast:false});
+    }else if(t==="panel"){
+      const pg=new THREE.Group();pg.position.set(x,0,z);pg.rotation.y=k*.8;g.add(pg);
+      put(pg,new THREE.CylinderGeometry(.18,.25,2.2,8),hull,0,1.1,0);
+      const st=canvasTex((x2,S)=>{x2.fillStyle="#0c1a3a";x2.fillRect(0,0,S,S);x2.strokeStyle="#5a8ad8";x2.lineWidth=3;for(let i=0;i<=8;i++){x2.beginPath();x2.moveTo(i*S/8,0);x2.lineTo(i*S/8,S);x2.moveTo(0,i*S/8);x2.lineTo(S,i*S/8);x2.stroke()}},128);
+      put(pg,new THREE.BoxGeometry(r*2.6,.08,r*1.6),Sm(0xffffff,{map:st,metalness:.6,roughness:.25,emissive:0x1a3a8a,emissiveIntensity:.4}),0,2.3,0,{r:[.5,0,0]});
+    }else{
+      put(g,new THREE.BoxGeometry(1.4,1.1,1.4),dark,x,.55,z,{r:[0,k*.6,0]});put(g,new THREE.BoxGeometry(1.0,.8,1.0),hull,x+.1,1.5,z-.1,{r:[0,k*.6+.5,0]});
+      put(g,new THREE.BoxGeometry(1.44,.08,1.44),white,x,.8,z,{r:[0,k*.6,0],cast:false});
+    }
+  });
+  addParticles(ctx,g,{n:240,box:[120,-40,60,120],mode:"float",speed:.3,sway:.2,color:0xffffff,size:.35,additive:true,twinkle:true,opacity:.9});
 }
 
 startGame({
@@ -503,6 +603,7 @@ startGame({
     if(!banner&&zm&&s.brk>0&&s.wave>0)banner="Wave "+(s.wave+1)+" in "+Math.ceil(s.brk);
     return{rows,timer,banner,status,feed:s.feed.filter(f=>s.t-f.t<6).map(f=>f.text)};
   },
+  highlight(s,me){const e=s.e[me];return(e.kills||0)*2+(e.caps||0)*3+(e.zk||0)+(e.gg||0)},
   results(s){
     const ix=s.e.map((e,i)=>i);
     if(s.mode===3){const w=s.caps[0]>=s.caps[1]?0:1;return ix.sort((a,b)=>(a%2===w?0:1)-(b%2===w?0:1)||s.e[b].caps-s.e[a].caps||s.e[b].kills-s.e[a].kills)}

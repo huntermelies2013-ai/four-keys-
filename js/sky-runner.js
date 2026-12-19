@@ -1,4 +1,4 @@
-import {startGame,THREE,COLORS,makeCharacter,animateCharacter,makeCoin,makeTree,canvasTex,rand} from "./engine3d.js?v=33";
+import {startGame,THREE,COLORS,makeCharacter,animateCharacter,makeCoin,makeTree,canvasTex,rand} from "./engine3d.js?v=34";
 const LANE=2.4,GRAV=28,JV=9.8,TILE=4,POOL=48;
 const MAPS=[
   {name:"Clouds",sky:[0x1c2a6a,0x8aa8f0,0x4a5aa0],stars:.5,moon:0xfff1cf,sun:0xfff0dc,sunI:2.4,fog:[45,160],tile:[0x2f4489,0x34509b],line:0x8ab4ff,edge:0xff7a59,deco:"clouds"},
@@ -55,11 +55,11 @@ startGame({
     if(j&&!s.pj&&ground){s.vy=JV;s.sl=0}
     if(sl&&!s.ps){if(ground)s.sl=.7;else if(s.vy>-12)s.vy=-16}
     s.pj=j;s.ps=sl;if(s.sl>0)s.sl-=dt;
-    s.sp=Math.min(30,12+(s.t-2)*.22);
+    s.sp=Math.min(30,12+(s.t-2)*.22)*(s.ev==="turbo"?1.2:1);
     s.z+=s.sp*dt;
     s.x+=(s.lane*LANE-s.x)*Math.min(1,14*dt);
     const wasAir=s.y>.001;
-    s.vy-=GRAV*dt;s.y+=s.vy*dt;
+    s.vy-=GRAV*(s.ev==="lowgrav"?.55:1)*dt;s.y+=s.vy*dt;
     if(overGap&&s.y<-.3)s.fall=true;
     if(!s.fall&&s.y<0){s.y=0;s.vy=0;if(wasAir)s.land=(s.land||0)+1}
     if(s.fall&&s.y<-7){s.over=true;s.cause="fell";return}
@@ -86,6 +86,7 @@ startGame({
     ctx.look.set(s.x,0,-s.z);
   },
   hud(s){return{rows:[{slot:0,text:Math.floor(s.z)+" m"}],timer:"Coins grabbed: "+s.coins,banner:s.t<1.2?"Ready…":s.t<2?"Go!":""}},
+  highlight(s){return s.coins||0},
   results(){return[0]},
   summary(s){
     const m=Math.floor(s.z),b=Math.max(best(),m);
